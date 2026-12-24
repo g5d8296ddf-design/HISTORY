@@ -9,7 +9,7 @@
   <meta name="theme-color" content="#05080a" />
   <meta name="color-scheme" content="dark light" />
   <link rel="apple-touch-startup-image" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAAAFklEQVR42mNg5eAiCTGMahjVMHw1AAA4HRcBUoTOrgAAAABJRU5ErkJggg==" />
-  <title>世界史 記述・論述演習スタジオ | v2.9</title>
+  <title>世界史 記述・論述演習スタジオ | v3.0</title>
 
   <!-- Critical Zero-White-Flash CSS (Runs at 0ms BEFORE any external CDN!) -->
   <style>
@@ -101,6 +101,53 @@
       width: 100%;
       height: 100%;
       pointer-events: none;
+      transition: opacity 0.28s ease;
+    }
+    /* ===== Full-Screen Intro Video (./assets/intro.mp4) & Fire Exit Overlay (v3.0) ===== */
+    .loader-intro-video {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center center;
+      background-color: #05080a;
+      z-index: 2;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.28s ease;
+    }
+    #medieval-loader.video-active .loader-intro-video {
+      opacity: 1;
+    }
+    #medieval-loader.video-active .throne-mist-layer,
+    #medieval-loader.video-active #loader-embers-canvas,
+    #medieval-loader.video-active .throne-svg-el,
+    #medieval-loader.video-active .ember-progress-track {
+      opacity: 0 !important;
+      pointer-events: none;
+      transition: opacity 0.22s ease;
+    }
+    #medieval-loader.video-active .history-title-overlay {
+      bottom: 13%;
+      transition: opacity 0.5s ease;
+    }
+    #medieval-loader.video-hide-title .history-title-overlay {
+      opacity: 0 !important;
+      transition: opacity 0.45s ease;
+    }
+    .loader-fire-flash {
+      position: absolute;
+      inset: 0;
+      z-index: 20;
+      pointer-events: none;
+      opacity: 0;
+      background: radial-gradient(ellipse at 50% 60%, rgba(255, 224, 130, 0.52) 0%, rgba(249, 115, 22, 0.38) 38%, rgba(185, 28, 28, 0.24) 72%, rgba(5, 8, 10, 0.06) 100%);
+      transition: opacity 0.34s ease-out;
+    }
+    #medieval-loader.loader-fire-exit .loader-fire-flash {
+      opacity: 1;
     }
     .throne-stage {
       position: relative;
@@ -245,6 +292,10 @@
   <div id="medieval-loader" onclick="dismissMedievalLoader()">
     <!-- Drifting Smoky Teal Mist Layer -->
     <div class="throne-mist-layer"></div>
+
+    <!-- Full-Screen Intro Video (./assets/intro.mp4 — auto-falls back to SVG throne if absent) -->
+    <video id="loader-intro-video" class="loader-intro-video" playsinline webkit-playsinline muted preload="auto" aria-hidden="true"></video>
+    <div id="loader-fire-flash" class="loader-fire-flash" aria-hidden="true"></div>
 
     <!-- Real-time Rising Embers & Fire Sparks Canvas -->
     <canvas id="loader-embers-canvas"></canvas>
@@ -649,7 +700,7 @@
         <div class="min-w-0">
           <div class="font-bold text-[13px] sm:text-base leading-tight flex items-center gap-1.5">
             <span class="truncate">世界史 記述スタジオ</span>
-            <span class="text-[9px] sm:text-[10px] font-bold bg-amber-500/25 text-amber-200 border border-amber-400/30 px-1.5 py-0.5 rounded shrink-0">v2.9</span>
+            <span class="text-[9px] sm:text-[10px] font-bold bg-amber-500/25 text-amber-200 border border-amber-400/30 px-1.5 py-0.5 rounded shrink-0">v3.0</span>
           </div>
           <div id="header-repo-label" class="text-[10px] sm:text-[11px] text-slate-400 truncate">GitHub: 検出中...</div>
         </div>
@@ -2041,15 +2092,30 @@
               切替
             </button>
           </div>
-          <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
-            <label class="flex items-center gap-2 cursor-pointer font-bold text-slate-700 dark:text-slate-200">
-              <input id="chk-medieval-loader" type="checkbox" checked onchange="saveLoaderPref()" class="w-4 h-4 rounded accent-amber-500" />
-              <span>起動時の中世ロード演出</span>
-            </label>
-            <button type="button" onclick="replayMedievalLoader()"
-              class="px-2.5 py-1 rounded-lg bg-amber-100 dark:bg-amber-900/50 text-amber-800 dark:text-amber-300 font-bold text-[11px] transition active:scale-95">
-              <i class="fa-solid fa-play mr-1"></i>再生
-            </button>
+          <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <label class="flex items-center gap-2 cursor-pointer font-bold text-slate-700 dark:text-slate-200">
+                <input id="chk-medieval-loader" type="checkbox" checked onchange="saveLoaderPref()" class="w-4 h-4 rounded accent-amber-500" />
+                <span>起動時の中世ロード演出</span>
+              </label>
+              <button type="button" onclick="replayMedievalLoader()"
+                class="px-2.5 py-1 rounded-lg bg-amber-100 dark:bg-amber-900/50 text-amber-800 dark:text-amber-300 font-bold text-[11px] transition active:scale-95">
+                <i class="fa-solid fa-play mr-1"></i>再生
+              </button>
+            </div>
+            <div class="pt-2 border-t border-slate-200/80 dark:border-slate-700/80 space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <label class="flex items-center gap-2 cursor-pointer font-semibold text-slate-600 dark:text-slate-300">
+                  <input id="chk-video-loader" type="checkbox" checked onchange="saveVideoLoaderPrefs()" class="w-4 h-4 rounded accent-amber-500" />
+                  <span>動画ロードを使う（./assets/intro.mp4）</span>
+                </label>
+                <span id="video-loader-status" class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300 shrink-0">未確認</span>
+              </div>
+              <label class="flex items-center gap-2 cursor-pointer font-semibold text-slate-600 dark:text-slate-300">
+                <input id="chk-video-title" type="checkbox" checked onchange="saveVideoLoaderPrefs()" class="w-4 h-4 rounded accent-amber-500" />
+                <span>動画上に「History」ロゴを重ねる</span>
+              </label>
+            </div>
           </div>
 
           <!-- System Sound Effects Settings (NEW in v2.9) -->
@@ -2351,7 +2417,9 @@
         audioChime: true,
         sfxEnabled: true,
         sfxStyle: 'modern',   // 'modern' | 'classic' | 'soft'
-        sfxVolume: 0.6        // 0.1 .. 1.0
+        sfxVolume: 0.6,       // 0.1 .. 1.0
+        useVideoLoader: true, // NEW in v3.0: play ./assets/intro.mp4 if available
+        videoShowTitle: true  // NEW in v3.0: overlay "History" title over video
       },
       audio: {
         active: false,
@@ -2372,6 +2440,7 @@
       lectureFilter: 'ALL',  // NEW in v2.5: 'ALL' or lecture group key
       tierFilter: 'ALL',
       heatmapOpen: false,
+      introVideoStatus: 'unknown', // NEW in v3.0: 'unknown' | 'ready' | 'missing' | 'blocked' 
 
       // Practice Queue & Current Item
       queue: [],
@@ -2747,6 +2816,8 @@
           if (typeof prefs.sfxEnabled === 'boolean') state.prefs.sfxEnabled = prefs.sfxEnabled;
           if (['modern', 'classic', 'soft'].includes(prefs.sfxStyle)) state.prefs.sfxStyle = prefs.sfxStyle;
           if (Number(prefs.sfxVolume) >= 0.1 && Number(prefs.sfxVolume) <= 1.0) state.prefs.sfxVolume = Number(prefs.sfxVolume);
+          if (typeof prefs.useVideoLoader === 'boolean') state.prefs.useVideoLoader = prefs.useVideoLoader;
+          if (typeof prefs.videoShowTitle === 'boolean') state.prefs.videoShowTitle = prefs.videoShowTitle;
         }
       } catch (e) {}
 
@@ -2758,6 +2829,7 @@
       applyReviewPaceUI();
       applyAudioPrefsUI();
       applySfxUI();
+      applyVideoLoaderUI();
 
       try {
         const cached = JSON.parse(localStorage.getItem(KEYS.CACHE) || 'null');
@@ -4436,6 +4508,8 @@
         if (typeof data.prefs.sfxEnabled === 'boolean') state.prefs.sfxEnabled = data.prefs.sfxEnabled;
         if (['modern', 'classic', 'soft'].includes(data.prefs.sfxStyle)) state.prefs.sfxStyle = data.prefs.sfxStyle;
         if (Number(data.prefs.sfxVolume) >= 0.1 && Number(data.prefs.sfxVolume) <= 1.0) state.prefs.sfxVolume = Number(data.prefs.sfxVolume);
+        if (typeof data.prefs.useVideoLoader === 'boolean') state.prefs.useVideoLoader = data.prefs.useVideoLoader;
+        if (typeof data.prefs.videoShowTitle === 'boolean') state.prefs.videoShowTitle = data.prefs.videoShowTitle;
         const chkAuto = document.getElementById('chk-auto-next');
         if (chkAuto) chkAuto.checked = state.prefs.autoNext;
         localStorage.setItem(KEYS.PREFS, JSON.stringify(state.prefs));
@@ -4504,6 +4578,7 @@
       document.getElementById('cfg-exam-date').value = state.prefs.examDate || '2027-02-13';
       document.getElementById('cfg-exam-label').value = state.prefs.examLabel || '慶應入試まで';
       applySfxUI();
+      applyVideoLoaderUI();
       document.getElementById('modal-cache-info').textContent = state.cacheMeta
         ? `最終同期: ${formatDateTime(state.cacheMeta.syncedAt)} / ${state.cacheMeta.fileCount}ファイル / ${state.cacheMeta.questionCount}問キャッシュ済`
         : 'まだキャッシュされていません（下のボタンで同期してください）';
@@ -4543,8 +4618,10 @@
     // =========================================================================
     // 10.7. MEDIEVAL LOADER, DARK MODE & BOTTOM NAVIGATION (NEW in v2.4)
     // =========================================================================
+    const INTRO_VIDEO_URL = './assets/intro.mp4';
     let loaderTimers = [];
     let emberAnimFrame = null;
+    let loaderRunId = 0;
 
     function stopEmberCanvas() {
       if (emberAnimFrame !== null) {
@@ -4584,7 +4661,7 @@
 
       function tick() {
         const loader = document.getElementById('medieval-loader');
-        if (!loader || loader.classList.contains('loader-hidden')) {
+        if (!loader || loader.classList.contains('loader-hidden') || loader.classList.contains('video-active')) {
           stopEmberCanvas();
           return;
         }
@@ -4623,9 +4700,114 @@
       emberAnimFrame = requestAnimationFrame(tick);
     }
 
+    function clearLoaderTimers() {
+      loaderTimers.forEach(t => clearTimeout(t));
+      loaderTimers = [];
+    }
+
+    function cleanupIntroVideo(video) {
+      if (!video) return;
+      video.onplaying = null;
+      video.onloadedmetadata = null;
+      video.ontimeupdate = null;
+      video.onended = null;
+      video.onerror = null;
+      try { video.pause(); } catch (e) {}
+    }
+
+    function dismissWhenTailwindReady(myRun) {
+      if (myRun !== loaderRunId) return;
+      if (window.__twReady) {
+        dismissMedievalLoader();
+      } else {
+        let waits = 0;
+        const poll = setInterval(() => {
+          if (myRun !== loaderRunId) {
+            clearInterval(poll);
+            return;
+          }
+          waits++;
+          if (window.__twReady || waits >= 15) {
+            clearInterval(poll);
+            dismissMedievalLoader();
+          }
+        }, 80);
+      }
+    }
+
+    function triggerFireExitAndDismiss(myRun) {
+      if (myRun !== loaderRunId) return;
+      const el = document.getElementById('medieval-loader');
+      if (el) el.classList.add('loader-fire-exit');
+      clearLoaderTimers();
+      loaderTimers.push(setTimeout(() => {
+        dismissWhenTailwindReady(myRun);
+      }, 220));
+    }
+
+    function applyVideoLoaderUI() {
+      const chkVid = document.getElementById('chk-video-loader');
+      if (chkVid) chkVid.checked = state.prefs.useVideoLoader !== false;
+      const chkTitle = document.getElementById('chk-video-title');
+      if (chkTitle) chkTitle.checked = state.prefs.videoShowTitle !== false;
+      const statusEl = document.getElementById('video-loader-status');
+      if (!statusEl) return;
+
+      if (state.prefs.useVideoLoader === false) {
+        statusEl.textContent = 'OFF（SVG演出）';
+        statusEl.className = 'text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300 shrink-0';
+      } else if (state.introVideoStatus === 'ready') {
+        statusEl.textContent = '動画OK';
+        statusEl.className = 'text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300 shrink-0';
+      } else if (state.introVideoStatus === 'missing') {
+        statusEl.textContent = '未配置（SVG代替）';
+        statusEl.className = 'text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-950/70 text-amber-800 dark:text-amber-300 shrink-0';
+      } else if (state.introVideoStatus === 'blocked') {
+        statusEl.textContent = '省電力等で停止';
+        statusEl.className = 'text-[10px] font-bold px-1.5 py-0.5 rounded bg-rose-100 dark:bg-rose-950/70 text-rose-700 dark:text-rose-300 shrink-0';
+      } else {
+        statusEl.textContent = '確認中';
+        statusEl.className = 'text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300 shrink-0';
+      }
+    }
+
+    function saveVideoLoaderPrefs() {
+      const chkVid = document.getElementById('chk-video-loader');
+      const chkTitle = document.getElementById('chk-video-title');
+      if (chkVid) state.prefs.useVideoLoader = chkVid.checked;
+      if (chkTitle) state.prefs.videoShowTitle = chkTitle.checked;
+      localStorage.setItem(KEYS.PREFS, JSON.stringify(state.prefs));
+      if (state.prefs.useVideoLoader && state.introVideoStatus === 'missing') {
+        state.introVideoStatus = 'unknown';
+      }
+      applyVideoLoaderUI();
+      showToast('動画ロード設定を保存しました（「再生」で確認できます）', 'info');
+    }
+
+    function startSvgFallbackTimeline(myRun, delayMs = 1850) {
+      const barEl = document.getElementById('loader-progress-bar');
+      clearLoaderTimers();
+      loaderTimers.push(setTimeout(() => {
+        if (myRun === loaderRunId && barEl) barEl.style.width = '64%';
+      }, Math.min(420, Math.floor(delayMs * 0.25))));
+      loaderTimers.push(setTimeout(() => {
+        if (myRun === loaderRunId && barEl) barEl.style.width = '100%';
+      }, Math.min(1200, Math.floor(delayMs * 0.65))));
+      loaderTimers.push(setTimeout(() => {
+        dismissWhenTailwindReady(myRun);
+      }, delayMs));
+    }
+
     function startMedievalLoader(forcePlay = false) {
       const el = document.getElementById('medieval-loader');
+      const video = document.getElementById('loader-intro-video');
       if (!el) return;
+
+      loaderRunId++;
+      const myRun = loaderRunId;
+      clearLoaderTimers();
+      cleanupIntroVideo(video);
+
       if (!forcePlay && state.prefs.showLoader === false) {
         document.documentElement.style.backgroundColor = '';
         document.body.style.backgroundColor = '';
@@ -4635,52 +4817,161 @@
         applyThemeUI();
         return;
       }
+
       document.documentElement.classList.remove('no-splash', 'splash-done');
       const metaTheme = document.querySelector('meta[name="theme-color"]');
       if (metaTheme) metaTheme.setAttribute('content', '#05080a');
 
-      loaderTimers.forEach(t => clearTimeout(t));
-      loaderTimers = [];
-
       const barEl = document.getElementById('loader-progress-bar');
       if (barEl) barEl.style.width = '14%';
 
-      el.classList.remove('loader-hidden');
+      el.classList.remove('loader-hidden', 'video-active', 'video-hide-title', 'loader-fire-exit');
+      if (state.prefs.videoShowTitle === false) {
+        el.classList.add('video-hide-title');
+      }
       startEmberCanvas();
 
-      loaderTimers.push(setTimeout(() => {
-        if (barEl) barEl.style.width = '64%';
-      }, 420));
+      const shouldTryVideo = video && state.prefs.useVideoLoader !== false;
+      if (!shouldTryVideo) {
+        startSvgFallbackTimeline(myRun, 1850);
+        return;
+      }
 
-      loaderTimers.push(setTimeout(() => {
-        if (barEl) barEl.style.width = '100%';
-      }, 1200));
+      let videoStarted = false;
+      let fireExitStarted = false;
+      let fallbackUsed = false;
+      let maxSafetyTimer = null;
 
-      loaderTimers.push(setTimeout(() => {
-        if (window.__twReady) {
-          dismissMedievalLoader();
-        } else {
-          let waits = 0;
-          const poll = setInterval(() => {
-            waits++;
-            if (window.__twReady || waits >= 15) {
-              clearInterval(poll);
-              dismissMedievalLoader();
-            }
-          }, 80);
+      const clearVideoSafety = () => {
+        if (maxSafetyTimer !== null) {
+          clearTimeout(maxSafetyTimer);
+          maxSafetyTimer = null;
         }
-      }, 1850));
+      };
+
+      const scheduleMaxSafety = (ms) => {
+        clearVideoSafety();
+        maxSafetyTimer = setTimeout(() => {
+          if (myRun === loaderRunId && !fireExitStarted) {
+            fireExitStarted = true;
+            triggerFireExitAndDismiss(myRun);
+          }
+        }, ms);
+      };
+
+      const fallbackToSvg = (reason) => {
+        if (myRun !== loaderRunId || videoStarted || fallbackUsed) return;
+        fallbackUsed = true;
+        clearVideoSafety();
+        cleanupIntroVideo(video);
+        state.introVideoStatus = reason;
+        applyVideoLoaderUI();
+        el.classList.remove('video-active', 'loader-fire-exit');
+        if (state.prefs.videoShowTitle === false) el.classList.remove('video-hide-title');
+        startSvgFallbackTimeline(myRun, 1300);
+      };
+
+      // If video doesn't begin playing swiftly (missing file / slow mobile network), stay smoothly on SVG
+      const startWatchdog = setTimeout(() => {
+        if (!videoStarted) fallbackToSvg(state.introVideoStatus === 'ready' ? 'unknown' : 'missing');
+      }, forcePlay ? 2600 : 1800);
+      loaderTimers.push(startWatchdog);
+
+      video.muted = true;
+      video.defaultMuted = true;
+      video.playsInline = true;
+      video.setAttribute('playsinline', '');
+      video.setAttribute('webkit-playsinline', '');
+      video.setAttribute('muted', '');
+
+      video.onloadedmetadata = () => {
+        if (myRun !== loaderRunId) return;
+        if (videoStarted && video.duration > 0 && isFinite(video.duration)) {
+          scheduleMaxSafety(Math.min(10000, Math.round(video.duration * 1000) + 1200));
+        }
+      };
+
+      video.onplaying = () => {
+        if (myRun !== loaderRunId) return;
+        videoStarted = true;
+        clearLoaderTimers();
+        state.introVideoStatus = 'ready';
+        applyVideoLoaderUI();
+        stopEmberCanvas();
+        el.classList.add('video-active');
+        if (state.prefs.videoShowTitle === false) el.classList.add('video-hide-title');
+        const durMs = (video.duration > 0 && isFinite(video.duration)) ? Math.round(video.duration * 1000) : 6000;
+        scheduleMaxSafety(Math.min(10000, durMs + 1200));
+      };
+
+      video.ontimeupdate = () => {
+        if (myRun !== loaderRunId || !videoStarted || fireExitStarted) return;
+        if (video.duration > 0 && isFinite(video.duration)) {
+          // Smoothly fade the "History" title right before the dragon fire engulfs the lens
+          if (state.prefs.videoShowTitle !== false && video.currentTime >= Math.max(0.6, video.duration - 1.15)) {
+            el.classList.add('video-hide-title');
+          }
+          // Begin warm fire-flash transition into the app in the final ~0.38s
+          if (video.currentTime >= Math.max(0.5, video.duration - 0.38)) {
+            fireExitStarted = true;
+            clearVideoSafety();
+            triggerFireExitAndDismiss(myRun);
+          }
+        }
+      };
+
+      video.onended = () => {
+        if (myRun !== loaderRunId || fireExitStarted) return;
+        fireExitStarted = true;
+        clearVideoSafety();
+        triggerFireExitAndDismiss(myRun);
+      };
+
+      video.onerror = () => {
+        if (myRun !== loaderRunId) return;
+        fallbackToSvg('missing');
+      };
+
+      // Assign src cleanly so browser caches intro.mp4 after first download
+      if (video.getAttribute('src') !== INTRO_VIDEO_URL || (forcePlay && state.introVideoStatus === 'missing')) {
+        video.setAttribute('src', INTRO_VIDEO_URL);
+        try { video.load(); } catch (e) {}
+      } else {
+        try { video.currentTime = 0; } catch (e) {}
+      }
+
+      try {
+        const playPromise = video.play();
+        if (playPromise && typeof playPromise.catch === 'function') {
+          playPromise.catch((err) => {
+            if (myRun === loaderRunId && !videoStarted) {
+              const isBlocked = err && err.name === 'NotAllowedError';
+              fallbackToSvg(isBlocked ? 'blocked' : 'missing');
+            }
+          });
+        }
+      } catch (e) {
+        fallbackToSvg('blocked');
+      }
     }
 
     function dismissMedievalLoader() {
-      loaderTimers.forEach(t => clearTimeout(t));
-      loaderTimers = [];
+      loaderRunId++;
+      clearLoaderTimers();
       stopEmberCanvas();
+      cleanupIntroVideo(document.getElementById('loader-intro-video'));
       document.documentElement.style.backgroundColor = '';
       document.body.style.backgroundColor = '';
       document.documentElement.classList.add('splash-done');
       const el = document.getElementById('medieval-loader');
-      if (el) el.classList.add('loader-hidden');
+      if (el) {
+        el.classList.add('loader-hidden');
+        setTimeout(() => {
+          if (el.classList.contains('loader-hidden')) {
+            el.classList.remove('loader-fire-exit');
+          }
+        }, 700);
+      }
       applyThemeUI();
     }
 
