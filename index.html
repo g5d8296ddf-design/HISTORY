@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ja">
+<html lang="ja" style="background-color:#05080a;">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
@@ -7,7 +7,9 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="世界史論述" />
   <meta name="theme-color" content="#05080a" />
-  <title>世界史 記述・論述演習スタジオ | v2.7.1</title>
+  <meta name="color-scheme" content="dark light" />
+  <link rel="apple-touch-startup-image" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAAAFklEQVR42mNg5eAiCTGMahjVMHw1AAA4HRcBUoTOrgAAAABJRU5ErkJggg==" />
+  <title>世界史 記述・論述演習スタジオ | v2.7.2</title>
 
   <!-- Critical Zero-White-Flash CSS (Runs at 0ms BEFORE any external CDN!) -->
   <style>
@@ -203,6 +205,7 @@
         }
         if (p && p.showLoader === false) {
           document.documentElement.classList.add('no-splash', 'splash-done');
+          document.documentElement.style.backgroundColor = '';
         }
       } catch (e) {}
     })();
@@ -218,7 +221,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
   </noscript>
 </head>
-<body class="text-slate-800 dark:text-slate-100 antialiased pb-28">
+<body style="background-color:#05080a;" class="text-slate-800 dark:text-slate-100 antialiased pb-28">
 
   <!-- ==================== IRON THRONE & RAVENS LOADER ("History" ONLY, Zero-White-Flash) ==================== -->
   <div id="medieval-loader" onclick="dismissMedievalLoader()">
@@ -628,7 +631,7 @@
         <div class="min-w-0">
           <div class="font-bold text-sm sm:text-base leading-tight truncate flex items-center gap-1.5">
             <span>世界史 記述スタジオ</span>
-            <span class="text-[10px] font-bold bg-amber-500/25 text-amber-200 border border-amber-400/30 px-1.5 py-0.5 rounded">v2.7.1</span>
+            <span class="text-[10px] font-bold bg-amber-500/25 text-amber-200 border border-amber-400/30 px-1.5 py-0.5 rounded">v2.7.2</span>
           </div>
           <div id="header-repo-label" class="text-[11px] text-slate-400 truncate">GitHub: 検出中...</div>
         </div>
@@ -2061,29 +2064,39 @@
     </div>
   </div>
 
-  <!-- Tailwind CSS (Loaded at bottom so #medieval-loader paints at 0ms with zero white flash!) -->
-  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Async Non-Blocking Tailwind CSS Loader (Zero synchronous external script = 0ms First Paint!) -->
   <script>
-    if (typeof tailwind !== 'undefined') {
-      tailwind.config = {
-        darkMode: 'class',
-        theme: {
-          extend: {
-            fontFamily: {
-              sans: ['"Inter"', '"Noto Sans JP"', 'sans-serif'],
-              medieval: ['"Cinzel"', '"Noto Serif JP"', 'Georgia', 'serif'],
-            },
-            colors: {
-              navy: {
-                900: '#0f172a',
-                800: '#1e293b',
-                700: '#334155',
+    window.__twReady = false;
+    (function() {
+      var s = document.createElement('script');
+      s.src = 'https://cdn.tailwindcss.com';
+      s.async = true;
+      s.onload = function() {
+        if (typeof tailwind !== 'undefined') {
+          tailwind.config = {
+            darkMode: 'class',
+            theme: {
+              extend: {
+                fontFamily: {
+                  sans: ['"Inter"', '"Noto Sans JP"', 'sans-serif'],
+                  medieval: ['"Cinzel"', '"Noto Serif JP"', 'Georgia', 'serif'],
+                },
+                colors: {
+                  navy: {
+                    900: '#0f172a',
+                    800: '#1e293b',
+                    700: '#334155',
+                  }
+                }
               }
             }
-          }
+          };
         }
+        window.__twReady = true;
       };
-    }
+      s.onerror = function() { window.__twReady = true; };
+      document.head.appendChild(s);
+    })();
   </script>
 
   <script>
@@ -4378,6 +4391,8 @@
       const el = document.getElementById('medieval-loader');
       if (!el) return;
       if (!forcePlay && state.prefs.showLoader === false) {
+        document.documentElement.style.backgroundColor = '';
+        document.body.style.backgroundColor = '';
         document.documentElement.classList.add('no-splash', 'splash-done');
         el.classList.add('loader-hidden');
         stopEmberCanvas();
@@ -4406,7 +4421,18 @@
       }, 1200));
 
       loaderTimers.push(setTimeout(() => {
-        dismissMedievalLoader();
+        if (window.__twReady) {
+          dismissMedievalLoader();
+        } else {
+          let waits = 0;
+          const poll = setInterval(() => {
+            waits++;
+            if (window.__twReady || waits >= 15) {
+              clearInterval(poll);
+              dismissMedievalLoader();
+            }
+          }, 80);
+        }
       }, 1850));
     }
 
@@ -4414,6 +4440,8 @@
       loaderTimers.forEach(t => clearTimeout(t));
       loaderTimers = [];
       stopEmberCanvas();
+      document.documentElement.style.backgroundColor = '';
+      document.body.style.backgroundColor = '';
       document.documentElement.classList.add('splash-done');
       const el = document.getElementById('medieval-loader');
       if (el) el.classList.add('loader-hidden');
