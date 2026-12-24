@@ -9,7 +9,7 @@
   <meta name="theme-color" content="#05080a" />
   <meta name="color-scheme" content="dark light" />
   <link rel="apple-touch-startup-image" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAAAFklEQVR42mNg5eAiCTGMahjVMHw1AAA4HRcBUoTOrgAAAABJRU5ErkJggg==" />
-  <title>世界史 記述・論述演習スタジオ | v2.7.2</title>
+  <title>世界史 記述・論述演習スタジオ | v2.7.3</title>
 
   <!-- Critical Zero-White-Flash CSS (Runs at 0ms BEFORE any external CDN!) -->
   <style>
@@ -33,6 +33,17 @@
     html.no-splash #medieval-loader {
       display: none !important;
     }
+    /* Prevent underneath page UI from leaking or scrolling during splash on iOS PWA */
+    html:not(.splash-done), html:not(.splash-done) body {
+      overflow: hidden !important;
+      height: 100% !important;
+    }
+    html:not(.splash-done) header,
+    html:not(.splash-done) main,
+    html:not(.splash-done) nav,
+    html:not(.splash-done) #toast {
+      visibility: hidden !important;
+    }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     @keyframes fadeIn {
@@ -48,6 +59,10 @@
       right: 0;
       bottom: 0;
       left: 0;
+      width: 100vw;
+      height: 100vh;
+      height: 100lvh;
+      min-height: 100%;
       z-index: 9999;
       display: flex;
       flex-direction: column;
@@ -188,7 +203,10 @@
     .throne-fire-pulse { animation: throneFirePulse 2.1s ease-in-out infinite; }
     .raven-flight { animation: ravenTakeFlight 2.6s ease-out infinite alternate; }
 
-    /* Safe Area for Bottom Tab Bar on iOS */
+    /* Safe Areas for iOS Notch / Dynamic Island & Bottom Home Indicator */
+    .safe-pt {
+      padding-top: env(safe-area-inset-top);
+    }
     .safe-pb {
       padding-bottom: max(0.45rem, env(safe-area-inset-bottom));
     }
@@ -621,52 +639,52 @@
     <span id="toast-msg"></span>
   </div>
 
-  <!-- Top Header -->
-  <header class="sticky top-0 z-40 bg-navy-900 text-white shadow-md">
-    <div class="max-w-5xl mx-auto px-3 sm:px-5 h-16 flex items-center justify-between gap-2">
-      <button onclick="showListView()" class="flex items-center gap-2.5 text-left min-w-0">
-        <div class="w-9 h-9 rounded-xl bg-blue-600 flex items-center justify-center shrink-0 shadow-inner">
-          <i class="fa-solid fa-pen-nib text-white text-base"></i>
+  <!-- Top Header (with iOS Status Bar Safe Area Padding) -->
+  <header class="sticky top-0 z-40 bg-navy-900 text-white shadow-md safe-pt">
+    <div class="max-w-5xl mx-auto px-3 sm:px-5 h-14 sm:h-16 flex items-center justify-between gap-2">
+      <button onclick="showListView()" class="flex items-center gap-2 text-left min-w-0">
+        <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-blue-600 flex items-center justify-center shrink-0 shadow-inner">
+          <i class="fa-solid fa-pen-nib text-white text-sm sm:text-base"></i>
         </div>
         <div class="min-w-0">
-          <div class="font-bold text-sm sm:text-base leading-tight truncate flex items-center gap-1.5">
-            <span>世界史 記述スタジオ</span>
-            <span class="text-[10px] font-bold bg-amber-500/25 text-amber-200 border border-amber-400/30 px-1.5 py-0.5 rounded">v2.7.2</span>
+          <div class="font-bold text-[13px] sm:text-base leading-tight flex items-center gap-1.5">
+            <span class="truncate">世界史 記述スタジオ</span>
+            <span class="text-[9px] sm:text-[10px] font-bold bg-amber-500/25 text-amber-200 border border-amber-400/30 px-1.5 py-0.5 rounded shrink-0">v2.7.3</span>
           </div>
-          <div id="header-repo-label" class="text-[11px] text-slate-400 truncate">GitHub: 検出中...</div>
+          <div id="header-repo-label" class="text-[10px] sm:text-[11px] text-slate-400 truncate">GitHub: 検出中...</div>
         </div>
       </button>
 
-      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-        <!-- Dark Mode Toggle (NEW in v2.4) -->
+      <div class="flex items-center gap-1 sm:gap-2 shrink-0">
+        <!-- Dark Mode Toggle -->
         <button id="btn-theme-toggle" onclick="toggleDarkMode()" title="ダークモード切替"
-          class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 flex items-center justify-center text-amber-300 transition active:scale-95">
-          <i id="theme-icon" class="fa-solid fa-moon text-sm"></i>
+          class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 flex items-center justify-center text-amber-300 transition active:scale-95">
+          <i id="theme-icon" class="fa-solid fa-moon text-xs sm:text-sm"></i>
         </button>
 
         <!-- Manual Sync Button -->
         <button id="btn-sync" onclick="syncFromGitHub(true)" title="GitHubから最新JSONを同期"
-          class="h-9 px-2.5 sm:px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 flex items-center gap-1.5 text-xs font-semibold transition active:scale-95">
-          <i id="sync-icon" class="fa-solid fa-rotate text-slate-300"></i>
+          class="h-8 sm:h-9 px-2 sm:px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 flex items-center gap-1 text-xs font-semibold transition active:scale-95">
+          <i id="sync-icon" class="fa-solid fa-rotate text-slate-300 text-xs"></i>
           <span id="sync-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
           <span class="hidden sm:inline">同期</span>
         </button>
 
-        <!-- Backup / Restore Modal Trigger (NEW in v2.3) -->
+        <!-- Backup / Restore Modal Trigger -->
         <button onclick="openSettingsModal('backup')" title="学習履歴・メモのバックアップと復元"
-          class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 flex items-center justify-center text-slate-300 transition active:scale-95">
-          <i class="fa-solid fa-floppy-disk text-sm"></i>
+          class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 flex items-center justify-center text-slate-300 transition active:scale-95">
+          <i class="fa-solid fa-floppy-disk text-xs sm:text-sm"></i>
         </button>
 
         <!-- GitHub Settings Modal Trigger -->
         <button onclick="openSettingsModal('github')" title="同期設定・キャッシュ情報"
-          class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 flex items-center justify-center text-slate-300 transition active:scale-95">
+          class="hidden sm:flex w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 items-center justify-center text-slate-300 transition active:scale-95">
           <i class="fa-brands fa-github text-base"></i>
         </button>
 
         <!-- Add / Back Button -->
         <button id="btn-toggle-creator" onclick="toggleCreatorView()"
-          class="h-9 px-3 sm:px-3.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs sm:text-sm font-bold flex items-center gap-1.5 shadow transition active:scale-95">
+          class="h-8 sm:h-9 px-2.5 sm:px-3.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs sm:text-sm font-bold flex items-center gap-1.5 shadow transition active:scale-95">
           <i class="fa-solid fa-plus"></i>
           <span class="hidden sm:inline">問題追加</span>
         </button>
@@ -775,10 +793,12 @@
       <!-- Resume Saved Session Banner (NEW in v2.5) -->
       <div id="resume-session-banner" class="hidden bg-gradient-to-r from-blue-600 to-indigo-600 text-white rounded-2xl p-3.5 shadow-md flex items-center justify-between gap-3 animate-fade-in">
         <div class="min-w-0 flex-1">
-          <div class="flex items-center gap-1.5 text-[11px] font-bold text-blue-100">
-            <i class="fa-solid fa-rotate-right"></i>
-            <span>前回の連続演習を途中から再開</span>
-            <span id="resume-session-progress" class="px-1.5 py-0.5 rounded bg-white/20 text-white font-mono">1 / 1</span>
+          <div class="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[11px] font-bold text-blue-100">
+            <span class="flex items-center gap-1 whitespace-nowrap">
+              <i class="fa-solid fa-rotate-right"></i>
+              <span>前回の途中から再開</span>
+            </span>
+            <span id="resume-session-progress" class="px-1.5 py-0.5 rounded bg-white/20 text-white font-mono whitespace-nowrap shrink-0">1 / 1</span>
           </div>
           <div id="resume-session-title" class="text-xs sm:text-sm font-extrabold truncate mt-0.5">読み込み中...</div>
         </div>
@@ -919,32 +939,34 @@
           </select>
         </div>
 
-        <!-- Continuous Study Launch Bar -->
-        <div class="pt-2 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
+        <!-- Continuous Study Launch Bar (Clean 2-row layout on mobile, 1-row on desktop) -->
+        <div class="pt-2.5 border-t border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
           <div class="text-xs text-slate-500 font-medium">
             該当: <span id="filtered-count" class="font-bold text-slate-900 dark:text-white">0</span> 問
           </div>
-          <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full sm:w-auto">
             <button onclick="startContinuousSession(false)"
-              class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-bold shadow-sm flex items-center justify-center gap-1.5 transition active:scale-95">
+              class="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-bold shadow-sm flex items-center justify-center gap-1.5 whitespace-nowrap transition active:scale-95">
               <i class="fa-solid fa-play"></i>
               <span>連続演習スタート</span>
             </button>
-            <button onclick="startContinuousSession(true)"
-              class="px-3 py-2.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition active:scale-95">
-              <i class="fa-solid fa-shuffle"></i>
-              <span>シャッフル</span>
-            </button>
-            <button onclick="openMockLauncherModal()"
-              class="px-3 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-600 hover:to-orange-700 text-white text-xs sm:text-sm font-extrabold shadow-sm flex items-center justify-center gap-1.5 transition active:scale-95">
-              <i class="fa-solid fa-bolt"></i>
-              <span>ミニ模試</span>
-            </button>
-            <button onclick="startAudioSessionFromList()" title="音声読み上げ・耳学ハンズフリーモード"
-              class="px-3 py-2.5 rounded-xl bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white text-xs sm:text-sm font-extrabold shadow-sm flex items-center justify-center gap-1.5 transition active:scale-95">
-              <i class="fa-solid fa-headphones"></i>
-              <span>耳学</span>
-            </button>
+            <div class="grid grid-cols-3 sm:flex items-center gap-2">
+              <button onclick="startContinuousSession(true)"
+                class="px-2.5 sm:px-3 py-2.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 text-xs sm:text-sm font-bold flex items-center justify-center gap-1 whitespace-nowrap transition active:scale-95">
+                <i class="fa-solid fa-shuffle text-[11px]"></i>
+                <span>シャッフル</span>
+              </button>
+              <button onclick="openMockLauncherModal()"
+                class="px-2.5 sm:px-3 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-600 hover:to-orange-700 text-white text-xs sm:text-sm font-extrabold shadow-sm flex items-center justify-center gap-1 whitespace-nowrap transition active:scale-95">
+                <i class="fa-solid fa-bolt text-[11px]"></i>
+                <span>ミニ模試</span>
+              </button>
+              <button onclick="startAudioSessionFromList()" title="音声読み上げ・耳学ハンズフリーモード"
+                class="px-2.5 sm:px-3 py-2.5 rounded-xl bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white text-xs sm:text-sm font-extrabold shadow-sm flex items-center justify-center gap-1 whitespace-nowrap transition active:scale-95">
+                <i class="fa-solid fa-headphones text-[11px]"></i>
+                <span>耳学</span>
+              </button>
+            </div>
           </div>
         </div>
       </div>
