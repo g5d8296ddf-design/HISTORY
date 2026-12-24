@@ -6,58 +6,30 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="世界史論述" />
-  <meta name="theme-color" content="#0f172a" />
-  <title>世界史 記述・論述演習スタジオ | v2.7</title>
-  <!-- Early Dark Mode Init (Prevent Flash) -->
-  <script>
-    (function() {
-      try {
-        var p = JSON.parse(localStorage.getItem('wh_studio_prefs_v21') || 'null');
-        var theme = p && p.theme ? p.theme : null;
-        if (theme === 'dark' || (!theme && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
-          document.documentElement.classList.add('dark');
-        }
-      } catch (e) {}
-    })();
-  </script>
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts: Inter, Noto Sans JP & Cinzel (Medieval Serif) -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Cinzel:wght@600;700;900&family=Inter:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;700;800&display=swap" rel="stylesheet" />
-  <!-- Font Awesome -->
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['"Inter"', '"Noto Sans JP"', 'sans-serif'],
-            medieval: ['"Cinzel"', '"Noto Serif JP"', 'Georgia', 'serif'],
-          },
-          colors: {
-            navy: {
-              900: '#0f172a',
-              800: '#1e293b',
-              700: '#334155',
-            }
-          }
-        }
-      }
-    }
-  </script>
+  <meta name="theme-color" content="#05080a" />
+  <title>世界史 記述・論述演習スタジオ | v2.7.1</title>
+
+  <!-- Critical Zero-White-Flash CSS (Runs at 0ms BEFORE any external CDN!) -->
   <style>
-    body {
-      font-family: 'Inter', 'Noto Sans JP', sans-serif;
-      background-color: #f1f5f9;
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: #05080a;
+      color: #e2e8f0;
+      font-family: 'Inter', 'Noto Sans JP', -apple-system, BlinkMacSystemFont, sans-serif;
       -webkit-tap-highlight-color: transparent;
+    }
+    html.splash-done, html.splash-done body {
+      background-color: #f1f5f9;
+      color: #1e293b;
       transition: background-color 0.25s ease, color 0.25s ease;
     }
-    html.dark body {
+    html.dark.splash-done, html.dark.splash-done body {
       background-color: #090d16;
       color: #e2e8f0;
+    }
+    html.no-splash #medieval-loader {
+      display: none !important;
     }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
@@ -67,12 +39,28 @@
     }
     .animate-fade-in { animation: fadeIn 0.2s ease-out forwards; }
 
-    /* ===== Iron Throne & Ravens Splash Loader (Zero-Text, v2.4.1) ===== */
+    /* ===== Iron Throne & Ravens Splash Loader (100% Standalone CSS, Zero Tailwind Wait) ===== */
     #medieval-loader {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      user-select: none;
+      -webkit-user-select: none;
+      cursor: pointer;
       background:
         radial-gradient(ellipse at 50% 96%, rgba(185, 28, 28, 0.52) 0%, rgba(127, 29, 29, 0.24) 26%, transparent 56%),
         radial-gradient(ellipse at 56% 36%, rgba(45, 92, 96, 0.48) 0%, rgba(17, 38, 42, 0.72) 48%, #05080a 100%),
         #05080a;
+      opacity: 1;
+      visibility: visible;
       transition: opacity 0.65s ease, visibility 0.65s ease;
     }
     #medieval-loader.loader-hidden {
@@ -80,75 +68,67 @@
       visibility: hidden;
       pointer-events: none;
     }
-    @keyframes mistDrift {
-      0% { transform: translate3d(-4%, 0, 0) scale(1.04); opacity: 0.45; }
-      50% { transform: translate3d(4%, -2%, 0) scale(1.1); opacity: 0.68; }
-      100% { transform: translate3d(-4%, 0, 0) scale(1.04); opacity: 0.45; }
-    }
-    @keyframes throneRise {
-      0% { opacity: 0; transform: scale(0.95) translateY(10px); }
-      100% { opacity: 1; transform: scale(1) translateY(0); }
-    }
-    @keyframes throneFirePulse {
-      0%, 100% { opacity: 0.55; }
-      50% { opacity: 0.92; }
-    }
-    @keyframes ravenTakeFlight {
-      0% {
-        transform: translate(0, 0) scale(0.92);
-        opacity: 0.72;
-      }
-      55% {
-        transform: translate(calc(var(--dx) * 0.6), calc(var(--dy) * 0.6)) scale(1.02);
-        opacity: 1;
-      }
-      100% {
-        transform: translate(var(--dx), var(--dy)) scale(1.06);
-        opacity: 0.92;
-      }
-    }
-    @keyframes emberLineShimmer {
-      0% { background-position: 200% 0; }
-      100% { background-position: -200% 0; }
-    }
     .throne-mist-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
       background:
         radial-gradient(circle at 25% 30%, rgba(74, 128, 128, 0.25) 0%, transparent 50%),
         radial-gradient(circle at 78% 44%, rgba(62, 108, 106, 0.28) 0%, transparent 52%),
         radial-gradient(circle at 50% 88%, rgba(220, 38, 38, 0.26) 0%, transparent 45%);
       animation: mistDrift 6.5s ease-in-out infinite;
     }
+    #loader-embers-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
     .throne-stage {
-      animation: throneRise 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 0 16px;
+      box-sizing: border-box;
+      animation: throneRise 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
-    .throne-fire-pulse {
-      animation: throneFirePulse 2.1s ease-in-out infinite;
+    .throne-svg-wrap {
+      position: relative;
+      width: 100%;
+      max-width: 400px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
-    .raven-flight {
-      animation: ravenTakeFlight 2.6s ease-out infinite alternate;
+    .throne-svg-el {
+      width: 100%;
+      height: auto;
+      max-height: 76vh;
+      overflow: visible;
+      filter: drop-shadow(0 18px 38px rgba(0, 0, 0, 0.9));
     }
-    .ember-progress-fill {
-      background: linear-gradient(90deg, #7f1d1d 0%, #dc2626 35%, #f59e0b 52%, #fef08a 60%, #dc2626 80%, #7f1d1d 100%);
-      background-size: 200% 100%;
-      animation: emberLineShimmer 1.6s linear infinite;
-      transition: width 0.3s ease-out;
-    }
-
-    @keyframes historyTitleReveal {
-      0% {
-        opacity: 0;
-        letter-spacing: 0.30em;
-        transform: translateY(6px) scale(0.97);
-      }
-      100% {
-        opacity: 1;
-        letter-spacing: 0.16em;
-        transform: translateY(0) scale(1);
-      }
+    .history-title-overlay {
+      pointer-events: none;
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 10.5%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
     .got-history-title {
-      font-family: 'Cinzel Decorative', 'Cinzel', Georgia, serif;
+      font-family: 'Cinzel Decorative', 'Cinzel', Georgia, 'Times New Roman', serif;
       font-weight: 900;
+      font-size: clamp(2.15rem, 8.5vw, 3rem);
+      line-height: 1;
+      letter-spacing: 0.16em;
+      padding-left: 0.16em;
       font-variant-caps: small-caps;
       background: linear-gradient(180deg, #ffffff 0%, #f5f2ea 46%, #cdd6d9 76%, #9b8868 100%);
       -webkit-background-clip: text;
@@ -157,30 +137,101 @@
         drop-shadow(0 2px 3px rgba(0, 0, 0, 0.98))
         drop-shadow(0 0 18px rgba(0, 0, 0, 0.92))
         drop-shadow(0 0 24px rgba(220, 38, 38, 0.32));
-      animation: historyTitleReveal 0.95s cubic-bezier(0.22, 1, 0.36, 1) 0.18s both;
+      animation: historyTitleReveal 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.12s both;
     }
+    .ember-progress-track {
+      width: 176px;
+      height: 3px;
+      border-radius: 9999px;
+      background: rgba(0, 0, 0, 0.6);
+      border: 1px solid rgba(120, 53, 15, 0.55);
+      overflow: hidden;
+      margin-top: 12px;
+      box-shadow: 0 0 12px rgba(220, 38, 38, 0.45);
+    }
+    .ember-progress-fill {
+      height: 100%;
+      border-radius: 9999px;
+      background: linear-gradient(90deg, #7f1d1d 0%, #dc2626 35%, #f59e0b 52%, #fef08a 60%, #dc2626 80%, #7f1d1d 100%);
+      background-size: 200% 100%;
+      animation: emberLineShimmer 1.6s linear infinite;
+      transition: width 0.3s ease-out;
+    }
+    @keyframes mistDrift {
+      0% { transform: translate3d(-4%, 0, 0) scale(1.04); opacity: 0.45; }
+      50% { transform: translate3d(4%, -2%, 0) scale(1.1); opacity: 0.68; }
+      100% { transform: translate3d(-4%, 0, 0) scale(1.04); opacity: 0.45; }
+    }
+    @keyframes throneRise {
+      0% { opacity: 0.15; transform: scale(0.97) translateY(8px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    @keyframes throneFirePulse {
+      0%, 100% { opacity: 0.55; }
+      50% { opacity: 0.92; }
+    }
+    @keyframes ravenTakeFlight {
+      0% { transform: translate(0, 0) scale(0.92); opacity: 0.72; }
+      55% { transform: translate(calc(var(--dx) * 0.6), calc(var(--dy) * 0.6)) scale(1.02); opacity: 1; }
+      100% { transform: translate(var(--dx), var(--dy)) scale(1.06); opacity: 0.92; }
+    }
+    @keyframes emberLineShimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+    @keyframes historyTitleReveal {
+      0% { opacity: 0; letter-spacing: 0.28em; transform: translateY(5px) scale(0.97); }
+      100% { opacity: 1; letter-spacing: 0.16em; transform: translateY(0) scale(1); }
+    }
+    .throne-fire-pulse { animation: throneFirePulse 2.1s ease-in-out infinite; }
+    .raven-flight { animation: ravenTakeFlight 2.6s ease-out infinite alternate; }
 
     /* Safe Area for Bottom Tab Bar on iOS */
     .safe-pb {
       padding-bottom: max(0.45rem, env(safe-area-inset-bottom));
     }
   </style>
+
+  <!-- Early Dark Mode & Splash State Init (0ms, Prevent Any White Flash) -->
+  <script>
+    (function() {
+      try {
+        var p = JSON.parse(localStorage.getItem('wh_studio_prefs_v21') || 'null');
+        var theme = p && p.theme ? p.theme : null;
+        if (theme === 'dark' || (!theme && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+          document.documentElement.classList.add('dark');
+        }
+        if (p && p.showLoader === false) {
+          document.documentElement.classList.add('no-splash', 'splash-done');
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+  <!-- Non-Render-Blocking Fonts & Icons (Never blocks first dark paint!) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Cinzel:wght@600;700;900&family=Inter:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" media="print" onload="this.media='all'" />
+  <noscript>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Cinzel:wght@600;700;900&family=Inter:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  </noscript>
 </head>
 <body class="text-slate-800 dark:text-slate-100 antialiased pb-28">
 
-  <!-- ==================== IRON THRONE & RAVENS LOADER ("History" ONLY, v2.4.2) ==================== -->
-  <div id="medieval-loader" onclick="dismissMedievalLoader()"
-    class="fixed inset-0 z-[100] flex flex-col items-center justify-center overflow-hidden select-none cursor-pointer">
+  <!-- ==================== IRON THRONE & RAVENS LOADER ("History" ONLY, Zero-White-Flash) ==================== -->
+  <div id="medieval-loader" onclick="dismissMedievalLoader()">
     <!-- Drifting Smoky Teal Mist Layer -->
-    <div class="throne-mist-layer absolute inset-0 pointer-events-none"></div>
+    <div class="throne-mist-layer"></div>
 
     <!-- Real-time Rising Embers & Fire Sparks Canvas -->
-    <canvas id="loader-embers-canvas" class="absolute inset-0 w-full h-full pointer-events-none"></canvas>
+    <canvas id="loader-embers-canvas"></canvas>
 
     <!-- Iron Throne & Flying Ravens Vector Artwork + "History" Title Only -->
-    <div class="throne-stage relative z-10 w-full flex flex-col items-center justify-center px-4">
-      <div class="relative w-full max-w-[400px] flex items-center justify-center">
-        <svg viewBox="0 0 420 540" class="w-full h-auto max-h-[76vh] overflow-visible drop-shadow-[0_18px_38px_rgba(0,0,0,0.9)]" aria-hidden="true">
+    <div class="throne-stage">
+      <div class="throne-svg-wrap">
+        <svg viewBox="0 0 420 540" class="throne-svg-el" aria-hidden="true">
       <defs>
         <radialGradient id="throneBackMist" cx="52%" cy="46%" r="54%">
           <stop offset="0%" stop-color="#3c6b6d" stop-opacity="0.34" />
@@ -550,13 +601,13 @@
 </g>
 </svg>
         <!-- Monumental Medieval "History" Title (Positioned across lower throne just above pedestal) -->
-        <div class="pointer-events-none absolute inset-x-0 bottom-[10.5%] flex items-center justify-center">
-          <span class="got-history-title text-4xl sm:text-5xl leading-none tracking-[0.16em] pl-[0.16em]">History</span>
+        <div class="history-title-overlay">
+          <span class="got-history-title">History</span>
         </div>
       </div>
       <!-- Minimalist Textless Ember Progress Line -->
-      <div class="w-40 sm:w-48 h-[3px] rounded-full bg-black/60 border border-amber-900/50 overflow-hidden mt-3 shadow-[0_0_12px_rgba(220,38,38,0.45)]">
-        <div id="loader-progress-bar" class="ember-progress-fill h-full rounded-full" style="width: 12%"></div>
+      <div class="ember-progress-track">
+        <div id="loader-progress-bar" class="ember-progress-fill" style="width: 12%"></div>
       </div>
     </div>
   </div>
@@ -577,7 +628,7 @@
         <div class="min-w-0">
           <div class="font-bold text-sm sm:text-base leading-tight truncate flex items-center gap-1.5">
             <span>世界史 記述スタジオ</span>
-            <span class="text-[10px] font-bold bg-amber-500/25 text-amber-200 border border-amber-400/30 px-1.5 py-0.5 rounded">v2.7</span>
+            <span class="text-[10px] font-bold bg-amber-500/25 text-amber-200 border border-amber-400/30 px-1.5 py-0.5 rounded">v2.7.1</span>
           </div>
           <div id="header-repo-label" class="text-[11px] text-slate-400 truncate">GitHub: 検出中...</div>
         </div>
@@ -2009,6 +2060,31 @@
       </div>
     </div>
   </div>
+
+  <!-- Tailwind CSS (Loaded at bottom so #medieval-loader paints at 0ms with zero white flash!) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    if (typeof tailwind !== 'undefined') {
+      tailwind.config = {
+        darkMode: 'class',
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ['"Inter"', '"Noto Sans JP"', 'sans-serif'],
+              medieval: ['"Cinzel"', '"Noto Serif JP"', 'Georgia', 'serif'],
+            },
+            colors: {
+              navy: {
+                900: '#0f172a',
+                800: '#1e293b',
+                700: '#334155',
+              }
+            }
+          }
+        }
+      };
+    }
+  </script>
 
   <script>
     // =========================================================================
@@ -4302,10 +4378,16 @@
       const el = document.getElementById('medieval-loader');
       if (!el) return;
       if (!forcePlay && state.prefs.showLoader === false) {
+        document.documentElement.classList.add('no-splash', 'splash-done');
         el.classList.add('loader-hidden');
         stopEmberCanvas();
+        applyThemeUI();
         return;
       }
+      document.documentElement.classList.remove('no-splash', 'splash-done');
+      const metaTheme = document.querySelector('meta[name="theme-color"]');
+      if (metaTheme) metaTheme.setAttribute('content', '#05080a');
+
       loaderTimers.forEach(t => clearTimeout(t));
       loaderTimers = [];
 
@@ -4317,23 +4399,25 @@
 
       loaderTimers.push(setTimeout(() => {
         if (barEl) barEl.style.width = '64%';
-      }, 450));
+      }, 420));
 
       loaderTimers.push(setTimeout(() => {
         if (barEl) barEl.style.width = '100%';
-      }, 1250));
+      }, 1200));
 
       loaderTimers.push(setTimeout(() => {
         dismissMedievalLoader();
-      }, 1900));
+      }, 1850));
     }
 
     function dismissMedievalLoader() {
       loaderTimers.forEach(t => clearTimeout(t));
       loaderTimers = [];
       stopEmberCanvas();
+      document.documentElement.classList.add('splash-done');
       const el = document.getElementById('medieval-loader');
       if (el) el.classList.add('loader-hidden');
+      applyThemeUI();
     }
 
     function replayMedievalLoader() {
@@ -4362,7 +4446,9 @@
         modalBtn.textContent = isDark ? '現在: ダーク（ライトへ）' : '現在: ライト（ダークへ）';
       }
       const metaTheme = document.querySelector('meta[name="theme-color"]');
-      if (metaTheme) metaTheme.setAttribute('content', isDark ? '#090d16' : '#0f172a');
+      if (metaTheme && document.documentElement.classList.contains('splash-done')) {
+        metaTheme.setAttribute('content', isDark ? '#090d16' : '#0f172a');
+      }
     }
 
     function toggleDarkMode() {
