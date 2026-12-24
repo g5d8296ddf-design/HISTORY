@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>世界史 記述・論述演習スタジオ | v2.2</title>
+  <title>世界史 記述・論述演習スタジオ | v2.3</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Google Fonts: Inter & Noto Sans JP -->
@@ -63,7 +63,7 @@
         <div class="min-w-0">
           <div class="font-bold text-sm sm:text-base leading-tight truncate flex items-center gap-1.5">
             <span>世界史 記述スタジオ</span>
-            <span class="text-[10px] font-bold bg-blue-500/30 text-blue-200 px-1.5 py-0.5 rounded">v2.2</span>
+            <span class="text-[10px] font-bold bg-emerald-500/30 text-emerald-200 px-1.5 py-0.5 rounded">v2.3</span>
           </div>
           <div id="header-repo-label" class="text-[11px] text-slate-400 truncate">GitHub: 検出中...</div>
         </div>
@@ -78,8 +78,14 @@
           <span class="hidden sm:inline">同期</span>
         </button>
 
+        <!-- Backup / Restore Modal Trigger (NEW in v2.3) -->
+        <button onclick="openSettingsModal('backup')" title="学習履歴・メモのバックアップと復元"
+          class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 flex items-center justify-center text-slate-300 transition active:scale-95">
+          <i class="fa-solid fa-floppy-disk text-sm"></i>
+        </button>
+
         <!-- GitHub Settings Modal Trigger -->
-        <button onclick="openSettingsModal()" title="同期設定・キャッシュ情報"
+        <button onclick="openSettingsModal('github')" title="同期設定・キャッシュ情報"
           class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 flex items-center justify-center text-slate-300 transition active:scale-95">
           <i class="fa-brands fa-github text-base"></i>
         </button>
@@ -233,6 +239,7 @@
             <option value="unattempted">未演習のみ</option>
             <option value="x">× 要復習のみ</option>
             <option value="mastered">習得済み (○ / ◎)</option>
+            <option value="has_memo">マイメモありのみ</option>
           </select>
         </div>
 
@@ -291,6 +298,7 @@
             <span id="p-tier" class="px-2 py-0.5 rounded-md text-xs font-extrabold">SS</span>
             <span id="p-limit" class="text-xs font-bold bg-slate-100 text-slate-700 px-2 py-0.5 rounded-md">100字</span>
             <span id="p-status-badge" class="text-xs font-bold px-2 py-0.5 rounded-md bg-slate-100 text-slate-500">未演習</span>
+            <span id="p-memo-badge" class="hidden text-xs font-bold px-2 py-0.5 rounded-md bg-amber-100 text-amber-800"><i class="fa-solid fa-note-sticky mr-1"></i>メモあり</span>
           </div>
           <div id="p-next-review" class="text-[11px] font-medium text-slate-400"></div>
         </div>
@@ -499,6 +507,27 @@
           </div>
         </div>
 
+        <!-- Per-Question My Memo Card (NEW in v2.3) -->
+        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-amber-200/80 shadow-sm space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-sm font-extrabold text-slate-900 flex items-center gap-1.5">
+              <i class="fa-solid fa-note-sticky text-amber-500"></i>
+              <span>マイメモ（A3ノート・一問一答・弱点リンク）</span>
+            </h2>
+            <span id="memo-save-status" class="text-[11px] font-bold text-slate-400">未記入</span>
+          </div>
+
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" onclick="insertMemoTemplate('【A3ノート】')" class="px-2 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 border border-amber-200 text-[11px] font-bold text-amber-800 transition active:scale-95">+ A3ノート</button>
+            <button type="button" onclick="insertMemoTemplate('【一問一答 p.】')" class="px-2 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 border border-amber-200 text-[11px] font-bold text-amber-800 transition active:scale-95">+ 一問一答p.</button>
+            <button type="button" onclick="insertMemoTemplate('【混同注意】')" class="px-2 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 border border-amber-200 text-[11px] font-bold text-amber-800 transition active:scale-95">+ 混同注意</button>
+            <button type="button" onclick="insertMemoTemplate('【ミス傾向】')" class="px-2 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 border border-amber-200 text-[11px] font-bold text-amber-800 transition active:scale-95">+ ミス傾向</button>
+          </div>
+
+          <textarea id="my-memo-input" rows="3" oninput="saveCurrentMemo()" placeholder="例: 【A3ノート】シンクロ年表②参照 / 【一問一答 p.400】 / よく「条約名」を落とす"
+            class="w-full p-3 rounded-xl bg-amber-50/40 border border-amber-200 text-xs sm:text-sm text-slate-800 leading-relaxed focus:outline-none focus:ring-2 focus:ring-amber-400 focus:bg-white transition"></textarea>
+        </div>
+
         <!-- Spaced Repetition Grade Recording -->
         <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm space-y-3">
           <div class="flex items-center justify-between gap-2">
@@ -637,20 +666,35 @@
 
   </main>
 
-  <!-- ==================== SETTINGS / CACHE MODAL ==================== -->
-  <div id="settings-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-4 animate-fade-in">
+  <!-- ==================== SETTINGS & BACKUP MODAL (v2.3) ==================== -->
+  <div id="settings-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-5 shadow-2xl space-y-4 animate-fade-in">
       <div class="flex items-center justify-between">
         <h3 class="font-extrabold text-base text-slate-900 flex items-center gap-2">
-          <i class="fa-brands fa-github"></i>
-          <span>GitHub同期 & キャッシュ設定</span>
+          <i class="fa-solid fa-sliders text-blue-600"></i>
+          <span>設定・データ管理</span>
         </h3>
         <button onclick="closeSettingsModal()" class="text-slate-400 hover:text-slate-600 text-lg">
           <i class="fa-solid fa-xmark"></i>
         </button>
       </div>
 
-      <div class="space-y-2.5 text-xs">
+      <!-- Modal Tabs -->
+      <div class="grid grid-cols-2 gap-1.5 p-1 bg-slate-100 rounded-xl">
+        <button id="modal-tab-github" onclick="switchSettingsTab('github')"
+          class="py-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 bg-white text-blue-700 shadow-sm transition">
+          <i class="fa-brands fa-github"></i>
+          <span>GitHub同期</span>
+        </button>
+        <button id="modal-tab-backup" onclick="switchSettingsTab('backup')"
+          class="py-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 text-slate-500 hover:text-slate-700 transition">
+          <i class="fa-solid fa-floppy-disk"></i>
+          <span>履歴バックアップ・復元</span>
+        </button>
+      </div>
+
+      <!-- TAB 1: GITHUB SYNC -->
+      <div id="modal-panel-github" class="space-y-3 text-xs">
         <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
           <div class="font-bold text-slate-700">キャッシュ状態（オフライン対応）</div>
           <div id="modal-cache-info" class="text-slate-600">未取得</div>
@@ -671,15 +715,86 @@
           <input id="cfg-branch" type="text" value="main"
             class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
         </div>
+
+        <div class="flex flex-col gap-2 pt-1">
+          <button onclick="saveRepoSettingsAndSync()" class="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm">
+            設定を保存して今すぐ同期
+          </button>
+          <button onclick="clearQuestionCache()" class="w-full py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs">
+            キャッシュをクリアして再取得
+          </button>
+        </div>
       </div>
 
-      <div class="flex flex-col gap-2 pt-1">
-        <button onclick="saveRepoSettingsAndSync()" class="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm">
-          設定を保存して今すぐ同期
-        </button>
-        <button onclick="clearQuestionCache()" class="w-full py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs">
-          キャッシュをクリアして再取得
-        </button>
+      <!-- TAB 2: BACKUP & RESTORE (NEW in v2.3) -->
+      <div id="modal-panel-backup" class="hidden space-y-4 text-xs">
+        <!-- Current Data Summary -->
+        <div class="p-3 rounded-xl bg-blue-50/70 border border-blue-200 space-y-1">
+          <div class="font-bold text-blue-900 flex items-center gap-1.5">
+            <i class="fa-solid fa-shield-halved text-blue-600"></i>
+            <span>現在のローカル学習データ</span>
+          </div>
+          <div id="backup-summary-text" class="text-blue-800 font-medium">読み込み中...</div>
+          <p class="text-[11px] text-blue-700/80">ブラウザ履歴削除や機種変更・PC併用時の消失防止に、定期的なバックアップがおすすめです。</p>
+        </div>
+
+        <!-- Export Buttons -->
+        <div class="space-y-2">
+          <div class="font-extrabold text-slate-800">1. バックアップを書き出す</div>
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="copyBackupJson()" class="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-bold flex items-center justify-center gap-1.5 transition active:scale-95">
+              <i class="fa-regular fa-copy"></i>
+              <span>テキストコピー</span>
+            </button>
+            <button onclick="downloadBackupJson()" class="py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold flex items-center justify-center gap-1.5 transition active:scale-95">
+              <i class="fa-solid fa-download"></i>
+              <span>JSONファイル保存</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Restore Controls -->
+        <div class="pt-3 border-t border-slate-200 space-y-2.5">
+          <div class="font-extrabold text-slate-800">2. バックアップから復元する</div>
+
+          <!-- Restore Mode -->
+          <div class="flex items-center gap-3 bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+            <label class="flex items-center gap-1.5 cursor-pointer font-bold text-slate-700">
+              <input type="radio" name="restore-mode" value="merge" checked class="accent-blue-600" />
+              <span>マージ統合（安全）</span>
+            </label>
+            <label class="flex items-center gap-1.5 cursor-pointer font-bold text-slate-700">
+              <input type="radio" name="restore-mode" value="replace" class="accent-rose-600" />
+              <span>完全上書き</span>
+            </label>
+          </div>
+
+          <!-- File Import -->
+          <div>
+            <label class="block w-full py-2.5 px-3 rounded-xl border-2 border-dashed border-slate-300 hover:border-blue-400 bg-slate-50 text-center font-bold text-slate-600 cursor-pointer transition">
+              <i class="fa-solid fa-file-arrow-up mr-1 text-blue-600"></i>
+              <span>バックアップファイル (.json) を選んで復元</span>
+              <input id="restore-file-input" type="file" accept=".json,application/json" onchange="handleRestoreFile(event)" class="hidden" />
+            </label>
+          </div>
+
+          <!-- Paste Import -->
+          <div class="space-y-1.5">
+            <label class="font-bold text-slate-600 block">またはコピーしたバックアップJSONを貼り付け</label>
+            <textarea id="restore-json-input" rows="3" placeholder='{"format":"wh_studio_backup_v1", ...}'
+              class="w-full p-2.5 rounded-xl border border-slate-300 font-mono text-[11px] focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+            <button onclick="handleRestoreFromTextarea()" class="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs transition active:scale-95">
+              貼り付けたJSONから復元を実行
+            </button>
+          </div>
+        </div>
+
+        <!-- Reset Danger Zone -->
+        <div class="pt-3 border-t border-slate-200">
+          <button onclick="resetAllProgressOnly()" class="w-full py-2 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 font-bold text-[11px] transition">
+            <i class="fa-solid fa-trash-can mr-1"></i>演習記録（×/○/◎）のみ全リセット
+          </button>
+        </div>
       </div>
     </div>
   </div>
@@ -803,7 +918,8 @@
       PROGRESS: 'wh_studio_progress_v21',
       CUSTOM: 'wh_studio_custom_questions_v21',
       CONFIG: 'wh_studio_repo_config_v21',
-      PREFS: 'wh_studio_prefs_v21'
+      PREFS: 'wh_studio_prefs_v21',
+      MEMOS: 'wh_studio_memos_v23'
     };
 
     const state = {
@@ -811,6 +927,7 @@
       customQuestions: [],
       allQuestions: [],
       progress: {},
+      memos: {},             // NEW in v2.3: { [id]: "user memo text" }
       config: { owner: '', repo: '', branch: 'main' },
       cacheMeta: null,
       prefs: { autoNext: true },
@@ -1061,6 +1178,10 @@
       try {
         state.progress = JSON.parse(localStorage.getItem(KEYS.PROGRESS) || '{}');
       } catch (e) { state.progress = {}; }
+
+      try {
+        state.memos = JSON.parse(localStorage.getItem(KEYS.MEMOS) || '{}');
+      } catch (e) { state.memos = {}; }
 
       try {
         state.customQuestions = JSON.parse(localStorage.getItem(KEYS.CUSTOM) || '[]');
@@ -1435,9 +1556,11 @@
         if (statusVal === 'unattempted' && rec) return false;
         if (statusVal === 'x' && (!rec || rec.grade !== 'x')) return false;
         if (statusVal === 'mastered' && (!rec || (rec.grade !== 'o' && rec.grade !== 'oo'))) return false;
+        const memoText = (state.memos[q.id] || '').trim();
+        if (statusVal === 'has_memo' && !memoText) return false;
 
         if (qStr) {
-          const hay = `${q.title} ${q.prompt} ${q.tags.join(' ')} ${q.keywords.join(' ')}`.toLowerCase();
+          const hay = `${q.title} ${q.prompt} ${q.tags.join(' ')} ${q.keywords.join(' ')} ${memoText}`.toLowerCase();
           if (!hay.includes(qStr)) return false;
         }
         return true;
@@ -1480,19 +1603,28 @@
       container.innerHTML = list.map((q) => {
         const ts = getTierBadgeStyle(q.tier);
         const st = getStatusDisplay(q.id);
+        const memoText = (state.memos[q.id] || '').trim();
+        const memoBadge = memoText
+          ? '<span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-amber-100 text-amber-800"><i class="fa-solid fa-note-sticky mr-0.5"></i>メモ</span>'
+          : '';
+        const memoPreview = memoText
+          ? `<div class="mt-1.5 text-[11px] text-amber-800 bg-amber-50/80 border border-amber-200/70 rounded-lg px-2 py-1 truncate"><i class="fa-solid fa-note-sticky text-amber-500 mr-1"></i>${escapeHtml(memoText)}</div>`
+          : '';
         const tagsHtml = q.tags.slice(0, 4).map(t => `<span class="text-[11px] text-slate-400">#${escapeHtml(t)}</span>`).join(' ');
         return `
           <button onclick="openQuestionFromList('${escapeHtml(q.id)}')"
             class="w-full text-left bg-white hover:bg-slate-50 rounded-2xl p-3.5 sm:p-4 border border-slate-200 border-l-4 ${ts.border} shadow-sm transition active:scale-[0.99] block">
             <div class="flex items-center justify-between gap-2 mb-1.5">
-              <div class="flex items-center gap-2">
+              <div class="flex items-center gap-1.5">
                 <span class="px-2 py-0.5 rounded-md text-[11px] font-extrabold ${ts.badge}">${escapeHtml(q.tier)}</span>
                 <span class="text-xs font-bold text-slate-500">${q.limit}字</span>
+                ${memoBadge}
               </div>
               <span class="px-2 py-0.5 rounded-md text-[11px] font-bold ${st.cls}">${st.label}</span>
             </div>
             <div class="font-bold text-sm sm:text-base text-slate-900 leading-snug">${escapeHtml(q.title)}</div>
             <div class="mt-1.5 flex flex-wrap gap-1.5">${tagsHtml}</div>
+            ${memoPreview}
           </button>`;
       }).join('');
     }
@@ -1584,6 +1716,12 @@
       document.getElementById('hint-stage-green').classList.add('hidden');
       document.getElementById('hint-area').classList.remove('hidden');
       updateHintButtonUI();
+
+      // Load Per-Question My Memo
+      const savedMemo = state.memos[q.id] || '';
+      document.getElementById('my-memo-input').value = savedMemo;
+      document.getElementById('p-memo-badge').classList.toggle('hidden', !savedMemo.trim());
+      updateMemoStatusUI(savedMemo);
 
       // Reset inputs & timers
       document.getElementById('write-outline').value = '';
@@ -1966,6 +2104,10 @@
       }
 
       promptText += `【テキスト模範解答】\n${q.modelAnswer}\n\n`;
+      const currentMemo = (state.memos[q.id] || '').trim();
+      if (currentMemo) {
+        promptText += `【自分の注意メモ】\n${currentMemo}\n\n`;
+      }
       promptText += `【添削してほしい点】\n`;
       if (userEssay) {
         promptText += `1. 10点満点での採点と、減点ポイント（要素漏れ・因果のねじれ・主語述語の不備・字数バランス）\n`;
@@ -2114,13 +2256,227 @@
       }
     }
 
-    function openSettingsModal() {
+    // =========================================================================
+    // 10.5. PER-QUESTION MY MEMO (Step 3 Feature #8)
+    // =========================================================================
+    function updateMemoStatusUI(val) {
+      const el = document.getElementById('memo-save-status');
+      if (!el) return;
+      if ((val || '').trim()) {
+        el.textContent = '自動保存済み';
+        el.className = 'text-[11px] font-bold text-emerald-600';
+      } else {
+        el.textContent = '未記入';
+        el.className = 'text-[11px] font-bold text-slate-400';
+      }
+    }
+
+    function saveCurrentMemo() {
+      const q = state.currentQuestion;
+      if (!q) return;
+      const val = document.getElementById('my-memo-input').value;
+      if (val.trim()) {
+        state.memos[q.id] = val;
+      } else {
+        delete state.memos[q.id];
+      }
+      try {
+        localStorage.setItem(KEYS.MEMOS, JSON.stringify(state.memos));
+      } catch (e) {
+        console.warn('Memo save warning:', e);
+      }
+      document.getElementById('p-memo-badge').classList.toggle('hidden', !val.trim());
+      updateMemoStatusUI(val);
+    }
+
+    function insertMemoTemplate(prefix) {
+      const ta = document.getElementById('my-memo-input');
+      if (!ta) return;
+      const current = ta.value;
+      const sep = current.trim().length > 0 && !current.endsWith('\n') ? '\n' : '';
+      ta.value = current + sep + prefix;
+      ta.focus();
+      saveCurrentMemo();
+    }
+
+    // =========================================================================
+    // 10.6. SETTINGS MODAL & BACKUP / RESTORE (Step 3 Feature #7)
+    // =========================================================================
+    function switchSettingsTab(tab) {
+      const isGithub = tab === 'github';
+      document.getElementById('modal-panel-github').classList.toggle('hidden', !isGithub);
+      document.getElementById('modal-panel-backup').classList.toggle('hidden', isGithub);
+
+      document.getElementById('modal-tab-github').className = isGithub
+        ? 'py-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 bg-white text-blue-700 shadow-sm transition'
+        : 'py-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 text-slate-500 hover:text-slate-700 transition';
+      document.getElementById('modal-tab-backup').className = !isGithub
+        ? 'py-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 bg-white text-blue-700 shadow-sm transition'
+        : 'py-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 text-slate-500 hover:text-slate-700 transition';
+
+      if (!isGithub) refreshBackupSummary();
+    }
+
+    function refreshBackupSummary() {
+      const progCount = Object.keys(state.progress || {}).length;
+      const memoCount = Object.keys(state.memos || {}).filter(k => (state.memos[k] || '').trim()).length;
+      const customCount = (state.customQuestions || []).length;
+      document.getElementById('backup-summary-text').textContent =
+        `演習記録: ${progCount}問 / マイメモ: ${memoCount}件 / 自作問題: ${customCount}問`;
+    }
+
+    function buildBackupPayload() {
+      return {
+        format: 'wh_studio_backup_v1',
+        exportedAt: new Date().toISOString(),
+        progress: state.progress || {},
+        memos: state.memos || {},
+        customQuestions: state.customQuestions || [],
+        prefs: state.prefs || { autoNext: true }
+      };
+    }
+
+    async function copyBackupJson() {
+      const payload = JSON.stringify(buildBackupPayload(), null, 2);
+      const ok = await copyToClipboard(payload);
+      showToast(ok ? 'バックアップJSONをコピーしました（メモ帳等に保存してください）' : 'コピーに失敗しました', ok ? 'success' : 'error');
+    }
+
+    function downloadBackupJson() {
+      const payload = JSON.stringify(buildBackupPayload(), null, 2);
+      const blob = new Blob([payload], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `wh_backup_${getTodayStr().replace(/-/g, '')}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('バックアップファイルを保存しました');
+    }
+
+    function getSelectedRestoreMode() {
+      const checked = document.querySelector('input[name="restore-mode"]:checked');
+      return checked ? checked.value : 'merge';
+    }
+
+    function applyBackupData(rawStr) {
+      let data = null;
+      try {
+        data = JSON.parse(rawStr);
+      } catch (e) {
+        showToast('JSONの形式が正しくありません', 'error');
+        return;
+      }
+
+      if (!data || typeof data !== 'object' || (!data.progress && !data.memos && !data.customQuestions)) {
+        showToast('バックアップデータ（progress / memos等）が見つかりません', 'error');
+        return;
+      }
+
+      const mode = getSelectedRestoreMode();
+      const incomingProgress = (data.progress && typeof data.progress === 'object') ? data.progress : {};
+      const incomingMemos = (data.memos && typeof data.memos === 'object') ? data.memos : {};
+      const incomingCustom = Array.isArray(data.customQuestions) ? data.customQuestions : [];
+
+      if (mode === 'replace') {
+        state.progress = { ...incomingProgress };
+        state.memos = { ...incomingMemos };
+        state.customQuestions = [...incomingCustom];
+      } else {
+        Object.entries(incomingProgress).forEach(([id, rec]) => {
+          if (!rec || typeof rec !== 'object') return;
+          const existing = state.progress[id];
+          if (!existing) {
+            state.progress[id] = rec;
+          } else {
+            const existDate = existing.lastDate || '';
+            const incDate = rec.lastDate || '';
+            if (incDate > existDate || (incDate === existDate && (rec.count || 0) >= (existing.count || 0))) {
+              state.progress[id] = rec;
+            }
+          }
+        });
+        Object.entries(incomingMemos).forEach(([id, text]) => {
+          if (typeof text === 'string' && text.trim()) {
+            state.memos[id] = text;
+          }
+        });
+        const customMap = new Map();
+        state.customQuestions.forEach(q => { if (q && q.id) customMap.set(q.id, q); });
+        incomingCustom.forEach(q => { if (q && q.id) customMap.set(q.id, q); });
+        state.customQuestions = Array.from(customMap.values());
+      }
+
+      if (data.prefs && typeof data.prefs.autoNext === 'boolean') {
+        state.prefs.autoNext = data.prefs.autoNext;
+        const chkAuto = document.getElementById('chk-auto-next');
+        if (chkAuto) chkAuto.checked = state.prefs.autoNext;
+        localStorage.setItem(KEYS.PREFS, JSON.stringify(state.prefs));
+      }
+
+      localStorage.setItem(KEYS.PROGRESS, JSON.stringify(state.progress));
+      localStorage.setItem(KEYS.MEMOS, JSON.stringify(state.memos));
+      localStorage.setItem(KEYS.CUSTOM, JSON.stringify(state.customQuestions));
+
+      rebuildAllQuestions();
+      refreshBackupSummary();
+      if (state.currentQuestion) {
+        const savedMemo = state.memos[state.currentQuestion.id] || '';
+        document.getElementById('my-memo-input').value = savedMemo;
+        document.getElementById('p-memo-badge').classList.toggle('hidden', !savedMemo.trim());
+        updateMemoStatusUI(savedMemo);
+      }
+
+      const modeLabel = mode === 'replace' ? '完全上書き' : 'マージ統合';
+      showToast(`${modeLabel}で復元完了（記録${Object.keys(state.progress).length}問・メモ${Object.keys(state.memos).length}件）`);
+      document.getElementById('restore-json-input').value = '';
+    }
+
+    function handleRestoreFile(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        applyBackupData(String(e.target.result || ''));
+        event.target.value = '';
+      };
+      reader.onerror = () => {
+        showToast('ファイルの読み込みに失敗しました', 'error');
+        event.target.value = '';
+      };
+      reader.readAsText(file, 'utf-8');
+    }
+
+    function handleRestoreFromTextarea() {
+      const raw = (document.getElementById('restore-json-input').value || '').trim();
+      if (!raw) {
+        showToast('バックアップJSONを貼り付けてください', 'error');
+        return;
+      }
+      applyBackupData(raw);
+    }
+
+    function resetAllProgressOnly() {
+      if (!confirm('演習記録（×/○/◎・復習予定日）をすべてリセットしますか？\n※マイメモと自作問題は消えません。')) return;
+      state.progress = {};
+      localStorage.setItem(KEYS.PROGRESS, JSON.stringify(state.progress));
+      updateDashboardStats();
+      renderQuestionList();
+      refreshBackupSummary();
+      showToast('演習記録をすべてリセットしました', 'info');
+    }
+
+    function openSettingsModal(initialTab = 'github') {
       document.getElementById('cfg-owner').value = state.config.owner;
       document.getElementById('cfg-repo').value = state.config.repo;
       document.getElementById('cfg-branch').value = state.config.branch || 'main';
       document.getElementById('modal-cache-info').textContent = state.cacheMeta
         ? `最終同期: ${formatDateTime(state.cacheMeta.syncedAt)} / ${state.cacheMeta.fileCount}ファイル / ${state.cacheMeta.questionCount}問キャッシュ済`
         : 'まだキャッシュされていません（下のボタンで同期してください）';
+      refreshBackupSummary();
+      switchSettingsTab(initialTab);
       document.getElementById('settings-modal').classList.remove('hidden');
     }
 
