@@ -9,7 +9,7 @@
   <meta name="theme-color" content="#05080a" />
   <meta name="color-scheme" content="dark light" />
   <link rel="apple-touch-startup-image" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAAAFklEQVR42mNg5eAiCTGMahjVMHw1AAA4HRcBUoTOrgAAAABJRU5ErkJggg==" />
-  <title>世界史 記述・論述演習スタジオ | v2.8</title>
+  <title>世界史 記述・論述演習スタジオ | v2.9</title>
 
   <!-- Critical Zero-White-Flash CSS (Runs at 0ms BEFORE any external CDN!) -->
   <style>
@@ -649,13 +649,19 @@
         <div class="min-w-0">
           <div class="font-bold text-[13px] sm:text-base leading-tight flex items-center gap-1.5">
             <span class="truncate">世界史 記述スタジオ</span>
-            <span class="text-[9px] sm:text-[10px] font-bold bg-amber-500/25 text-amber-200 border border-amber-400/30 px-1.5 py-0.5 rounded shrink-0">v2.8</span>
+            <span class="text-[9px] sm:text-[10px] font-bold bg-amber-500/25 text-amber-200 border border-amber-400/30 px-1.5 py-0.5 rounded shrink-0">v2.9</span>
           </div>
           <div id="header-repo-label" class="text-[10px] sm:text-[11px] text-slate-400 truncate">GitHub: 検出中...</div>
         </div>
       </button>
 
       <div class="flex items-center gap-1 sm:gap-2 shrink-0">
+        <!-- System Sound Toggle (NEW in v2.9) -->
+        <button id="btn-sfx-toggle" onclick="toggleSfx()" title="システム音 ON/OFF"
+          class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 flex items-center justify-center text-teal-300 transition active:scale-95">
+          <i id="sfx-icon" class="fa-solid fa-volume-high text-xs sm:text-sm"></i>
+        </button>
+
         <!-- Dark Mode Toggle -->
         <button id="btn-theme-toggle" onclick="toggleDarkMode()" title="ダークモード切替"
           class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 flex items-center justify-center text-amber-300 transition active:scale-95">
@@ -2045,6 +2051,40 @@
               <i class="fa-solid fa-play mr-1"></i>再生
             </button>
           </div>
+
+          <!-- System Sound Effects Settings (NEW in v2.9) -->
+          <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <label class="flex items-center gap-2 cursor-pointer font-bold text-slate-700 dark:text-slate-200">
+                <input id="chk-sfx-enabled" type="checkbox" checked onchange="saveSfxPrefs()" class="w-4 h-4 rounded accent-teal-600" />
+                <span>システム音（効果音・タイマー音）</span>
+              </label>
+              <button type="button" onclick="testSystemSound()"
+                class="px-2.5 py-1 rounded-lg bg-teal-100 dark:bg-teal-900/50 text-teal-800 dark:text-teal-300 font-bold text-[11px] transition active:scale-95">
+                <i class="fa-solid fa-music mr-1"></i>テスト
+              </button>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2 items-center">
+              <div>
+                <label class="text-[11px] font-bold text-slate-500 dark:text-slate-400 block mb-1">音色テーマ</label>
+                <select id="cfg-sfx-style" onchange="saveSfxPrefs(true)"
+                  class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 text-[11px] font-bold">
+                  <option value="modern">クリスタル（標準）</option>
+                  <option value="classic">レトロ（ゲーム風）</option>
+                  <option value="soft">ソフト（控えめ）</option>
+                </select>
+              </div>
+              <div>
+                <div class="flex items-center justify-between text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-1">
+                  <span>音量</span>
+                  <span id="sfx-volume-label" class="font-mono text-teal-600 dark:text-teal-400">60%</span>
+                </div>
+                <input id="cfg-sfx-volume" type="range" min="10" max="100" step="10" value="60" oninput="onSfxVolumeInput()" onchange="saveSfxPrefs(true)"
+                  class="w-full accent-teal-600 cursor-pointer" />
+              </div>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -2308,7 +2348,10 @@
         audioReadKeywords: true,
         audioReadPoints: false,
         audioAutoNext: true,
-        audioChime: true
+        audioChime: true,
+        sfxEnabled: true,
+        sfxStyle: 'modern',   // 'modern' | 'classic' | 'soft'
+        sfxVolume: 0.6        // 0.1 .. 1.0
       },
       audio: {
         active: false,
@@ -2594,6 +2637,7 @@
       text.textContent = msg;
       if (type === 'error') {
         icon.className = 'fa-solid fa-triangle-exclamation text-rose-400';
+        playSfx('error');
       } else if (type === 'info') {
         icon.className = 'fa-solid fa-circle-info text-blue-400';
       } else {
@@ -2700,6 +2744,9 @@
           if (typeof prefs.audioReadPoints === 'boolean') state.prefs.audioReadPoints = prefs.audioReadPoints;
           if (typeof prefs.audioAutoNext === 'boolean') state.prefs.audioAutoNext = prefs.audioAutoNext;
           if (typeof prefs.audioChime === 'boolean') state.prefs.audioChime = prefs.audioChime;
+          if (typeof prefs.sfxEnabled === 'boolean') state.prefs.sfxEnabled = prefs.sfxEnabled;
+          if (['modern', 'classic', 'soft'].includes(prefs.sfxStyle)) state.prefs.sfxStyle = prefs.sfxStyle;
+          if (Number(prefs.sfxVolume) >= 0.1 && Number(prefs.sfxVolume) <= 1.0) state.prefs.sfxVolume = Number(prefs.sfxVolume);
         }
       } catch (e) {}
 
@@ -2710,6 +2757,7 @@
       applyThemeUI();
       applyReviewPaceUI();
       applyAudioPrefsUI();
+      applySfxUI();
 
       try {
         const cached = JSON.parse(localStorage.getItem(KEYS.CACHE) || 'null');
@@ -2887,6 +2935,7 @@
           if (failedFiles.length > 0) {
             showToast(`${loadedFileCount}ファイル同期完了（失敗: ${failedFiles.length}件）`, 'info');
           } else {
+            playSfx('sync');
             showToast(`同期完了！${loadedFileCount}ファイル・計${state.allQuestions.length}問をキャッシュしました`);
           }
         }
@@ -2975,6 +3024,7 @@
     }
 
     function setPresetFilter(preset) {
+      playSfx('tap');
       state.presetFilter = preset;
       document.getElementById('preset-desc').textContent = (PRESET_META[preset] && PRESET_META[preset].desc) || '';
 
@@ -3044,6 +3094,7 @@
     }
 
     function setTierFilter(tier) {
+      playSfx('tap');
       state.tierFilter = tier;
       document.querySelectorAll('.tier-btn').forEach(btn => {
         if (btn.dataset.tier === tier) {
@@ -3307,6 +3358,7 @@
     function navigateQueue(delta) {
       const nextIdx = state.queueIndex + delta;
       if (nextIdx < 0 || nextIdx >= state.queue.length) return;
+      playSfx('tap');
       state.queueIndex = nextIdx;
       loadCurrentQuestion();
       saveCurrentSession();
@@ -3414,11 +3466,13 @@
         state.hintStage = 1;
         document.getElementById('hint-stage-blue').classList.remove('hidden');
         updateHintButtonUI();
+        playSfx('hint');
       } else if (state.hintStage === 1) {
         if (q.green) {
           state.hintStage = 2;
           document.getElementById('hint-stage-green').classList.remove('hidden');
           updateHintButtonUI();
+          playSfx('hint');
         } else {
           showToast('これ以上のヒントはありません。解答を確認しましょう', 'info');
         }
@@ -3528,12 +3582,16 @@
         } else {
           if (state.oralRemaining <= 0) state.oralRemaining = state.oralDuration;
           document.getElementById('btn-oral-start').innerHTML = '<i class="fa-solid fa-pause"></i> 一時停止';
+          playSfx('tap');
           state.oralInterval = setInterval(() => {
             state.oralRemaining--;
             renderOralTimer();
-            if (state.oralRemaining <= 0) {
+            if (state.oralRemaining > 0 && state.oralRemaining <= 3) {
+              playSfx('timerTick');
+            } else if (state.oralRemaining <= 0) {
               clearInterval(state.oralInterval);
               state.oralInterval = null;
+              playSfx('timerEnd');
               document.getElementById('btn-oral-start').innerHTML = '<i class="fa-solid fa-rotate-left"></i> もう1回';
             }
           }, 1000);
@@ -3546,12 +3604,16 @@
         } else {
           if (state.writeRemaining <= 0) state.writeRemaining = state.writeDuration;
           document.getElementById('btn-write-start').textContent = '一時停止';
+          playSfx('tap');
           state.writeInterval = setInterval(() => {
             state.writeRemaining--;
             document.getElementById('write-timer-display').textContent = formatSec(Math.max(0, state.writeRemaining));
-            if (state.writeRemaining <= 0) {
+            if (state.writeRemaining > 0 && state.writeRemaining <= 3) {
+              playSfx('timerTick');
+            } else if (state.writeRemaining <= 0) {
               clearInterval(state.writeInterval);
               state.writeInterval = null;
+              playSfx('timerEnd');
               document.getElementById('btn-write-start').textContent = '終了';
               showToast('制限時間になりました！', 'info');
             }
@@ -3700,13 +3762,16 @@
       renderRelatedQuestions(q);
 
       document.getElementById('answer-section').classList.remove('hidden');
+      playSfx('reveal');
     }
 
     function toggleDesignatedCheck(idx) {
       if (state.checkedDesignated.has(idx)) {
         state.checkedDesignated.delete(idx);
+        playSfx('chipOff');
       } else {
         state.checkedDesignated.add(idx);
+        playSfx('chipOn');
       }
       renderKeywordChips();
     }
@@ -3725,8 +3790,10 @@
     function toggleKeywordCheck(idx) {
       if (state.checkedKeywords.has(idx)) {
         state.checkedKeywords.delete(idx);
+        playSfx('chipOff');
       } else {
         state.checkedKeywords.add(idx);
+        playSfx('chipOn');
       }
       renderKeywordChips();
     }
@@ -3883,6 +3950,7 @@
     }
 
     function setManualScore(val) {
+      playSfx('tap');
       state.currentScore10 = Math.max(0, Math.min(10, Number(val) || 0));
       state.manualScoreOverride = true;
       const q = state.currentQuestion;
@@ -3997,6 +4065,7 @@
 
       const ok = await copyToClipboard(promptText);
       if (ok) {
+        playSfx('copy');
         showToast('添削プロンプトをコピーしました！そのままGeminiに貼り付けてください');
       } else {
         showToast('コピーに失敗しました', 'error');
@@ -4033,7 +4102,10 @@
         bestScore: Math.max(prevBest, score10)
       };
 
-      state.dailyLog[today] = (state.dailyLog[today] || 0) + 1;
+      const prevTodayCnt = state.dailyLog[today] || 0;
+      const goalVal = state.prefs.dailyGoal || 15;
+      state.dailyLog[today] = prevTodayCnt + 1;
+      const justHitGoal = prevTodayCnt < goalVal && state.dailyLog[today] >= goalVal;
 
       localStorage.setItem(KEYS.PROGRESS, JSON.stringify(state.progress));
       localStorage.setItem(KEYS.DAILY, JSON.stringify(state.dailyLog));
@@ -4049,17 +4121,20 @@
       };
 
       if (state.prefs.autoNext && state.queueIndex < state.queue.length - 1) {
-        showToast(`${labelMap[grade]}（${score10}/10点）を記録 → 次の問題へ`);
+        playSfx(justHitGoal ? 'complete' : ('grade_' + grade));
+        showToast(justHitGoal ? `今日のノルマ(${goalVal}問)達成！次の問題へ` : `${labelMap[grade]}（${score10}/10点）を記録 → 次の問題へ`);
         state.queueIndex++;
         loadCurrentQuestion();
         saveCurrentSession();
         window.scrollTo({ top: 0, behavior: 'smooth' });
       } else if (state.prefs.autoNext && state.queueIndex >= state.queue.length - 1) {
+        playSfx('complete');
         clearSavedSession(false);
         showToast(`${labelMap[grade]} を記録！全${state.queue.length}問を完走しました`);
         showListView();
       } else {
-        showToast(`${labelMap[grade]} を記録しました`);
+        playSfx(justHitGoal ? 'complete' : ('grade_' + grade));
+        showToast(justHitGoal ? `今日のノルマ(${goalVal}問)達成！${labelMap[grade]}を記録しました` : `${labelMap[grade]}（${score10}/10点）を記録しました`);
         const st = getStatusDisplay(q.id);
         const stEl = document.getElementById('p-status-badge');
         stEl.textContent = st.label;
@@ -4256,6 +4331,7 @@
     async function copyBackupJson() {
       const payload = JSON.stringify(buildBackupPayload(), null, 2);
       const ok = await copyToClipboard(payload);
+      if (ok) playSfx('copy');
       showToast(ok ? 'バックアップJSONをコピーしました（メモ帳等に保存してください）' : 'コピーに失敗しました', ok ? 'success' : 'error');
     }
 
@@ -4357,10 +4433,14 @@
         if (Number(data.prefs.dailyGoal) > 0) state.prefs.dailyGoal = Number(data.prefs.dailyGoal);
         if (typeof data.prefs.examDate === 'string' && data.prefs.examDate) state.prefs.examDate = data.prefs.examDate;
         if (typeof data.prefs.examLabel === 'string' && data.prefs.examLabel) state.prefs.examLabel = data.prefs.examLabel;
+        if (typeof data.prefs.sfxEnabled === 'boolean') state.prefs.sfxEnabled = data.prefs.sfxEnabled;
+        if (['modern', 'classic', 'soft'].includes(data.prefs.sfxStyle)) state.prefs.sfxStyle = data.prefs.sfxStyle;
+        if (Number(data.prefs.sfxVolume) >= 0.1 && Number(data.prefs.sfxVolume) <= 1.0) state.prefs.sfxVolume = Number(data.prefs.sfxVolume);
         const chkAuto = document.getElementById('chk-auto-next');
         if (chkAuto) chkAuto.checked = state.prefs.autoNext;
         localStorage.setItem(KEYS.PREFS, JSON.stringify(state.prefs));
         applyReviewPaceUI();
+        applySfxUI();
       }
 
       localStorage.setItem(KEYS.PROGRESS, JSON.stringify(state.progress));
@@ -4423,6 +4503,7 @@
       document.getElementById('cfg-daily-goal').value = state.prefs.dailyGoal || 15;
       document.getElementById('cfg-exam-date').value = state.prefs.examDate || '2027-02-13';
       document.getElementById('cfg-exam-label').value = state.prefs.examLabel || '慶應入試まで';
+      applySfxUI();
       document.getElementById('modal-cache-info').textContent = state.cacheMeta
         ? `最終同期: ${formatDateTime(state.cacheMeta.syncedAt)} / ${state.cacheMeta.fileCount}ファイル / ${state.cacheMeta.questionCount}問キャッシュ済`
         : 'まだキャッシュされていません（下のボタンで同期してください）';
@@ -4663,6 +4744,7 @@
     }
 
     function handleBottomNav(tab) {
+      playSfx('tap');
       if (tab === 'list') {
         showListView();
         window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -5201,6 +5283,7 @@
       switchView('mock');
       renderMockQuestion();
       startMockCountdown();
+      playSfx('hint');
       showToast(`${title} スタート！（全${selected.length}問）`, 'info');
     }
 
@@ -5375,8 +5458,8 @@
       const m = state.mock;
       if (!m) return;
       const targetSet = kind === 'des' ? m.oralCheckedDes[m.index] : m.oralCheckedReg[m.index];
-      if (targetSet.has(i)) targetSet.delete(i);
-      else targetSet.add(i);
+      if (targetSet.has(i)) { targetSet.delete(i); playSfx('chipOff'); }
+      else { targetSet.add(i); playSfx('chipOn'); }
       renderMockOralChips();
     }
 
@@ -5550,6 +5633,7 @@
       document.getElementById('mock-active-panel').classList.add('hidden');
       document.getElementById('mock-result-panel').classList.remove('hidden');
       renderMockPills();
+      playSfx(isAutoTimeout ? 'timerEnd' : 'complete');
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
@@ -5607,6 +5691,7 @@
       text += `【お願いしたいこと】\n1. 全体を通じた弱点パターン（どの時代・因果・指定語句の扱いに課題があるか）を3点で総評\n2. 特に減点が大きい上位3問について、本番で満点を取るための改善ポイントと修正例を提示`;
 
       const ok = await copyToClipboard(text);
+      if (ok) playSfx('copy');
       showToast(ok ? 'ミニ模試の一括添削プロンプトをコピーしました！' : 'コピーに失敗しました', ok ? 'success' : 'error');
     }
 
@@ -6221,6 +6306,7 @@
       renderLectureHeatmap();
 
       const lblMap = { x: '× 要復習', o: '○ 再現OK', oo: '◎ 完璧' };
+      playSfx('grade_' + grade);
       showToast(`${lblMap[grade]} を記録しました`);
 
       if (state.audio.index < state.audio.queue.length - 1) {
@@ -6235,6 +6321,199 @@
     // Pre-warm voices list on browsers that populate asynchronously
     if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
       window.speechSynthesis.onvoiceschanged = () => { getJapaneseVoice(); };
+    }
+
+    // =========================================================================
+    // 10.11. SYSTEM SOUND EFFECTS ENGINE (NEW in v2.9 — Zero-Dependency Web Audio)
+    // =========================================================================
+    function getOrCreateAudioContext() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return null;
+        if (!sharedAudioCtx) sharedAudioCtx = new AudioCtx();
+        if (sharedAudioCtx.state === 'suspended') {
+          sharedAudioCtx.resume().catch(() => {});
+        }
+        return sharedAudioCtx;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    // Unlock iOS / mobile Web Audio context cleanly on first user gesture
+    function unlockAudioOnFirstGesture() {
+      const ctx = getOrCreateAudioContext();
+      if (ctx && ctx.state === 'suspended') {
+        ctx.resume().catch(() => {});
+      }
+    }
+    ['pointerdown', 'touchstart', 'keydown'].forEach(ev => {
+      window.addEventListener(ev, unlockAudioOnFirstGesture, { once: true, passive: true });
+    });
+
+    function scheduleTone(ctx, freq, startOffset, duration, waveType, peakGain, endFreq = null) {
+      const now = ctx.currentTime + startOffset;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = waveType;
+      osc.frequency.setValueAtTime(freq, now);
+      if (endFreq && endFreq > 0) {
+        osc.frequency.exponentialRampToValueAtTime(endFreq, now + duration);
+      }
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.linearRampToValueAtTime(Math.max(0.001, peakGain), now + Math.min(0.014, duration * 0.25));
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + duration + 0.02);
+    }
+
+    function playSfx(type, forcePlay = false) {
+      if (!forcePlay && state.prefs.sfxEnabled === false) return;
+      const ctx = getOrCreateAudioContext();
+      if (!ctx) return;
+
+      const style = state.prefs.sfxStyle || 'modern';
+      const vol = Math.max(0.05, Math.min(1.0, Number(state.prefs.sfxVolume) || 0.6));
+      const baseGain = (style === 'soft' ? 0.08 : (style === 'classic' ? 0.11 : 0.13)) * vol;
+      const primaryWave = style === 'classic' ? 'triangle' : 'sine';
+      const accentWave = style === 'classic' ? 'square' : 'triangle';
+
+      try {
+        switch (type) {
+          case 'tap':
+            scheduleTone(ctx, style === 'classic' ? 760 : 620, 0, 0.045, primaryWave, baseGain * 0.55, style === 'classic' ? 680 : 480);
+            break;
+
+          case 'chipOn':
+            scheduleTone(ctx, 587.33, 0, 0.075, primaryWave, baseGain * 0.72, 880);
+            break;
+
+          case 'chipOff':
+            scheduleTone(ctx, 420, 0, 0.065, primaryWave, baseGain * 0.5, 310);
+            break;
+
+          case 'hint':
+            scheduleTone(ctx, 523.25, 0, 0.11, primaryWave, baseGain * 0.8);
+            scheduleTone(ctx, 783.99, 0.07, 0.16, primaryWave, baseGain * 0.85);
+            break;
+
+          case 'reveal':
+            scheduleTone(ctx, 392.00, 0,    0.16, primaryWave, baseGain * 0.65);
+            scheduleTone(ctx, 493.88, 0.05, 0.18, primaryWave, baseGain * 0.72);
+            scheduleTone(ctx, 587.33, 0.10, 0.24, primaryWave, baseGain * 0.78);
+            break;
+
+          case 'grade_oo':
+            scheduleTone(ctx, 523.25, 0,    0.11, primaryWave, baseGain * 0.85);
+            scheduleTone(ctx, 659.25, 0.08, 0.12, primaryWave, baseGain * 0.9);
+            scheduleTone(ctx, 783.99, 0.16, 0.14, primaryWave, baseGain * 0.95);
+            scheduleTone(ctx, 1046.5, 0.24, 0.28, accentWave,  baseGain * 0.65);
+            break;
+
+          case 'grade_o':
+            scheduleTone(ctx, 523.25, 0,    0.11, primaryWave, baseGain * 0.8);
+            scheduleTone(ctx, 659.25, 0.09, 0.20, primaryWave, baseGain * 0.9);
+            break;
+
+          case 'grade_x':
+            scheduleTone(ctx, 392.00, 0,    0.12, primaryWave, baseGain * 0.72);
+            scheduleTone(ctx, 329.63, 0.10, 0.22, primaryWave, baseGain * 0.68);
+            break;
+
+          case 'timerTick':
+            scheduleTone(ctx, 880, 0, 0.055, primaryWave, baseGain * 0.6);
+            break;
+
+          case 'timerEnd':
+            scheduleTone(ctx, 880.00, 0,    0.16, primaryWave, baseGain * 0.95);
+            scheduleTone(ctx, 659.25, 0.16, 0.16, primaryWave, baseGain * 0.85);
+            scheduleTone(ctx, 880.00, 0.32, 0.30, accentWave,  baseGain * 0.65);
+            break;
+
+          case 'complete':
+            scheduleTone(ctx, 523.25, 0,    0.13, primaryWave, baseGain * 0.85);
+            scheduleTone(ctx, 659.25, 0.09, 0.13, primaryWave, baseGain * 0.9);
+            scheduleTone(ctx, 783.99, 0.18, 0.15, primaryWave, baseGain * 0.95);
+            scheduleTone(ctx, 1046.5, 0.27, 0.36, primaryWave, baseGain * 1.0);
+            scheduleTone(ctx, 1318.5, 0.27, 0.36, accentWave,  baseGain * 0.45);
+            break;
+
+          case 'copy':
+          case 'sync':
+            scheduleTone(ctx, 783.99, 0,    0.09, primaryWave, baseGain * 0.75);
+            scheduleTone(ctx, 1046.5, 0.07, 0.16, primaryWave, baseGain * 0.8);
+            break;
+
+          case 'error':
+            scheduleTone(ctx, 240, 0,    0.10, 'triangle', baseGain * 0.7, 210);
+            scheduleTone(ctx, 196, 0.12, 0.15, 'triangle', baseGain * 0.7, 175);
+            break;
+        }
+      } catch (e) { /* Ignore synthesis errors */ }
+    }
+
+    function applySfxUI() {
+      const enabled = state.prefs.sfxEnabled !== false;
+      const icon = document.getElementById('sfx-icon');
+      const btn = document.getElementById('btn-sfx-toggle');
+      if (icon && btn) {
+        if (enabled) {
+          icon.className = 'fa-solid fa-volume-high text-xs sm:text-sm';
+          btn.className = 'w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 flex items-center justify-center text-teal-300 transition active:scale-95';
+        } else {
+          icon.className = 'fa-solid fa-volume-xmark text-xs sm:text-sm';
+          btn.className = 'w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-slate-800/70 hover:bg-slate-700 border border-slate-700 flex items-center justify-center text-slate-500 transition active:scale-95';
+        }
+      }
+      const chk = document.getElementById('chk-sfx-enabled');
+      if (chk) chk.checked = enabled;
+      const sel = document.getElementById('cfg-sfx-style');
+      if (sel) sel.value = state.prefs.sfxStyle || 'modern';
+      const rng = document.getElementById('cfg-sfx-volume');
+      const pct = Math.round((Number(state.prefs.sfxVolume) || 0.6) * 100);
+      if (rng) rng.value = pct;
+      const lbl = document.getElementById('sfx-volume-label');
+      if (lbl) lbl.textContent = `${pct}%`;
+    }
+
+    function toggleSfx() {
+      state.prefs.sfxEnabled = state.prefs.sfxEnabled === false ? true : false;
+      localStorage.setItem(KEYS.PREFS, JSON.stringify(state.prefs));
+      applySfxUI();
+      if (state.prefs.sfxEnabled) {
+        playSfx('hint', true);
+        showToast('システム音を ON にしました', 'info');
+      } else {
+        showToast('システム音をミュート（OFF）にしました', 'info');
+      }
+    }
+
+    function onSfxVolumeInput() {
+      const rng = document.getElementById('cfg-sfx-volume');
+      const lbl = document.getElementById('sfx-volume-label');
+      if (rng && lbl) {
+        lbl.textContent = `${rng.value}%`;
+      }
+    }
+
+    function saveSfxPrefs(previewSound = false) {
+      const chk = document.getElementById('chk-sfx-enabled');
+      const sel = document.getElementById('cfg-sfx-style');
+      const rng = document.getElementById('cfg-sfx-volume');
+      if (chk) state.prefs.sfxEnabled = chk.checked;
+      if (sel && ['modern', 'classic', 'soft'].includes(sel.value)) state.prefs.sfxStyle = sel.value;
+      if (rng) state.prefs.sfxVolume = Math.max(0.1, Math.min(1.0, Number(rng.value) / 100));
+      localStorage.setItem(KEYS.PREFS, JSON.stringify(state.prefs));
+      applySfxUI();
+      if (previewSound && state.prefs.sfxEnabled) {
+        playSfx('grade_oo', true);
+      }
+    }
+
+    function testSystemSound() {
+      playSfx('grade_oo', true);
     }
 
     // =========================================================================
