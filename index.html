@@ -2,16 +2,16 @@
 <html lang="ja">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>世界史 記述・論述演習スタジオ | GitHub Sync</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>世界史 記述・論述演習スタジオ | v2.1</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Google Fonts: Inter & Noto Sans JP -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;700;800&display=swap" rel="stylesheet" />
   <!-- Font Awesome -->
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
   <script>
     tailwind.config = {
       theme: {
@@ -21,632 +21,612 @@
           },
           colors: {
             navy: {
-              900: '#0F172A',
-              800: '#1E293B',
+              900: '#0f172a',
+              800: '#1e293b',
               700: '#334155',
             }
           }
         }
       }
-    };
+    }
   </script>
   <style>
     body {
-      background-color: #F8FAFC;
-      color: #0F172A;
+      font-family: 'Inter', 'Noto Sans JP', sans-serif;
+      background-color: #f1f5f9;
+      -webkit-tap-highlight-color: transparent;
     }
-    /* カスタムスクロールバー */
-    ::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
     }
-    ::-webkit-scrollbar-track {
-      background: #F1F5F9;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: #CBD5E1;
-      border-radius: 9999px;
-    }
-    ::-webkit-scrollbar-thumb:hover {
-      background: #94A3B8;
-    }
+    .animate-fade-in { animation: fadeIn 0.2s ease-out forwards; }
   </style>
 </head>
-<body class="min-h-screen flex flex-col antialiased selection:bg-blue-100 selection:text-blue-900">
+<body class="text-slate-800 antialiased pb-16">
 
-  <!-- ヘッダー -->
-  <header class="bg-navy-900 text-white shadow-md sticky top-0 z-30">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2">
-      <div class="flex items-center gap-3 min-w-0">
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden max-w-[92vw] bg-slate-900 text-white text-sm font-medium px-4 py-3 rounded-xl shadow-2xl flex items-center gap-2.5 transition-all">
+    <i id="toast-icon" class="fa-solid fa-circle-check text-emerald-400"></i>
+    <span id="toast-msg"></span>
+  </div>
+
+  <!-- Top Header -->
+  <header class="sticky top-0 z-40 bg-navy-900 text-white shadow-md">
+    <div class="max-w-5xl mx-auto px-3 sm:px-5 h-16 flex items-center justify-between gap-2">
+      <button onclick="showListView()" class="flex items-center gap-2.5 text-left min-w-0">
         <div class="w-9 h-9 rounded-xl bg-blue-600 flex items-center justify-center shrink-0 shadow-inner">
           <i class="fa-solid fa-pen-nib text-white text-base"></i>
         </div>
-        <div class="truncate">
-          <h1 class="text-base sm:text-lg font-bold tracking-tight truncate">世界史 記述・論述演習スタジオ</h1>
-          <p id="repoStatusSubtitle" class="text-[11px] text-slate-300 truncate">内蔵サンプル8問 + ローカル/GitHubデータ</p>
+        <div class="min-w-0">
+          <div class="font-bold text-sm sm:text-base leading-tight truncate flex items-center gap-1.5">
+            <span>世界史 記述スタジオ</span>
+            <span class="text-[10px] font-bold bg-blue-500/30 text-blue-200 px-1.5 py-0.5 rounded">v2.1</span>
+          </div>
+          <div id="header-repo-label" class="text-[11px] text-slate-400 truncate">GitHub: 検出中...</div>
         </div>
-      </div>
+      </button>
 
       <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-        <!-- GitHub運用ガイドボタン -->
-        <button onclick="openModal('guideModal')" class="px-2.5 py-2 rounded-lg bg-navy-800 hover:bg-navy-700 text-slate-200 text-xs sm:text-sm font-medium transition flex items-center gap-1.5 border border-slate-700" title="GitHubでの追加・運用方法">
-          <i class="fa-regular fa-circle-question text-sky-400"></i>
-          <span class="hidden md:inline">運用ガイド</span>
+        <!-- Manual Sync Button -->
+        <button id="btn-sync" onclick="syncFromGitHub(true)" title="GitHubから最新JSONを同期"
+          class="h-9 px-2.5 sm:px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 flex items-center gap-1.5 text-xs font-semibold transition active:scale-95">
+          <i id="sync-icon" class="fa-solid fa-rotate text-slate-300"></i>
+          <span id="sync-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+          <span class="hidden sm:inline">同期</span>
         </button>
 
-        <!-- GitHub連携設定ボタン -->
-        <button onclick="openModal('githubModal')" class="px-2.5 py-2 rounded-lg bg-navy-800 hover:bg-navy-700 text-white text-xs sm:text-sm font-medium transition flex items-center gap-1.5 border border-slate-600">
+        <!-- GitHub Settings Modal Trigger -->
+        <button onclick="openSettingsModal()" title="同期設定・キャッシュ情報"
+          class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 flex items-center justify-center text-slate-300 transition active:scale-95">
           <i class="fa-brands fa-github text-base"></i>
-          <span class="hidden sm:inline">GitHub連携</span>
-          <span id="githubSyncDot" class="w-2 h-2 rounded-full bg-slate-400"></span>
         </button>
 
-        <!-- 問題追加・JSON出力ビュー切替 -->
-        <button id="toggleBuilderBtn" onclick="switchView('builder')" class="px-3 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 shadow-sm">
+        <!-- Add / Back Button -->
+        <button id="btn-toggle-creator" onclick="toggleCreatorView()"
+          class="h-9 px-3 sm:px-3.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs sm:text-sm font-bold flex items-center gap-1.5 shadow transition active:scale-95">
           <i class="fa-solid fa-plus"></i>
-          <span>問題追加 / JSON出力</span>
+          <span class="hidden sm:inline">問題追加</span>
         </button>
       </div>
     </div>
   </header>
 
-  <!-- 通知トースト（alert()の代替） -->
-  <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+  <main class="max-w-5xl mx-auto px-3 sm:px-5 pt-4 space-y-4">
 
-  <!-- メインコンテンツ -->
-  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5">
+    <!-- Sync Status Strip -->
+    <div id="sync-banner" class="bg-white border border-slate-200 rounded-xl px-3.5 py-2 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600 shadow-sm">
+      <div class="flex items-center gap-2 min-w-0">
+        <i id="banner-icon" class="fa-solid fa-database text-blue-600"></i>
+        <span id="banner-text" class="truncate">キャッシュを確認中...</span>
+      </div>
+      <button onclick="syncFromGitHub(true)" class="text-blue-600 hover:text-blue-700 font-bold shrink-0">
+        最新を取得
+      </button>
+    </div>
 
-    <!-- 上部ダッシュボード（統計 & クイックフィルタ） -->
-    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-5">
-      <button onclick="quickFilter('ALL')" class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm hover:border-blue-400 transition text-left flex items-center justify-between group">
-        <div>
-          <p class="text-xs font-medium text-slate-500">収録・同期済み総数</p>
-          <p id="statTotal" class="text-2xl font-bold text-slate-900 mt-0.5">0<span class="text-xs font-normal text-slate-500 ml-1">問</span></p>
+    <!-- Dashboard Stats (4 Cards) -->
+    <section id="dashboard-stats" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3">
+      <button onclick="quickFilter('all')" class="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-sm text-left hover:border-blue-300 transition active:scale-[0.99]">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-semibold text-slate-500">収録・同期済み総数</span>
+          <span class="w-8 h-8 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center"><i class="fa-solid fa-layer-group text-xs"></i></span>
         </div>
-        <div class="w-10 h-10 rounded-xl bg-slate-100 group-hover:bg-blue-50 text-slate-600 group-hover:text-blue-600 flex items-center justify-center transition">
-          <i class="fa-solid fa-layer-group"></i>
+        <div class="mt-1.5 flex items-baseline gap-1">
+          <span id="stat-total" class="text-2xl font-extrabold text-slate-900">0</span>
+          <span class="text-xs font-medium text-slate-500">問</span>
         </div>
       </button>
 
-      <button onclick="quickFilter('DUE')" class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm hover:border-rose-400 transition text-left flex items-center justify-between group">
-        <div>
-          <p class="text-xs font-medium text-slate-500">今日復習すべき問題</p>
-          <p id="statDue" class="text-2xl font-bold text-rose-600 mt-0.5">0<span class="text-xs font-normal text-slate-500 ml-1">問</span></p>
+      <button onclick="quickFilter('due')" class="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-sm text-left hover:border-rose-300 transition active:scale-[0.99]">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-semibold text-slate-500">今日復習すべき問題</span>
+          <span class="w-8 h-8 rounded-xl bg-rose-50 text-rose-500 flex items-center justify-center"><i class="fa-solid fa-clock-rotate-left text-xs"></i></span>
         </div>
-        <div class="w-10 h-10 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center">
-          <i class="fa-solid fa-clock-rotate-left"></i>
-        </div>
-      </button>
-
-      <button onclick="quickFilter('MASTERED')" class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm hover:border-emerald-400 transition text-left flex items-center justify-between group">
-        <div>
-          <p class="text-xs font-medium text-slate-500">習得済み（○ / ◎）</p>
-          <p id="statMastered" class="text-2xl font-bold text-emerald-600 mt-0.5">0<span class="text-xs font-normal text-slate-500 ml-1">問</span></p>
-        </div>
-        <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
-          <i class="fa-solid fa-check-double"></i>
+        <div class="mt-1.5 flex items-baseline gap-1">
+          <span id="stat-due" class="text-2xl font-extrabold text-rose-600">0</span>
+          <span class="text-xs font-medium text-slate-500">問</span>
         </div>
       </button>
 
-      <button onclick="quickFilter('UNTOUCHED')" class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm hover:border-amber-400 transition text-left flex items-center justify-between group">
-        <div>
-          <p class="text-xs font-medium text-slate-500">未演習 / 要復習（×）</p>
-          <p id="statPending" class="text-2xl font-bold text-amber-600 mt-0.5">0<span class="text-xs font-normal text-slate-500 ml-1">問</span></p>
+      <button onclick="quickFilter('mastered')" class="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-sm text-left hover:border-emerald-300 transition active:scale-[0.99]">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-semibold text-slate-500">習得済み（○ / ◎）</span>
+          <span class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center"><i class="fa-solid fa-check-double text-xs"></i></span>
         </div>
-        <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
-          <i class="fa-solid fa-fire"></i>
+        <div class="mt-1.5 flex items-baseline gap-1">
+          <span id="stat-mastered" class="text-2xl font-extrabold text-emerald-600">0</span>
+          <span class="text-xs font-medium text-slate-500">問</span>
+        </div>
+      </button>
+
+      <button onclick="quickFilter('todo')" class="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-sm text-left hover:border-amber-300 transition active:scale-[0.99]">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-semibold text-slate-500">未演習 / 要復習（×）</span>
+          <span class="w-8 h-8 rounded-xl bg-amber-50 text-amber-500 flex items-center justify-center"><i class="fa-solid fa-fire text-xs"></i></span>
+        </div>
+        <div class="mt-1.5 flex items-baseline gap-1">
+          <span id="stat-todo" class="text-2xl font-extrabold text-amber-600">0</span>
+          <span class="text-xs font-medium text-slate-500">問</span>
         </div>
       </button>
     </section>
 
-    <!-- ========================================== -->
-    <!-- ビュー1: 演習スタジオ（一覧 ＋ 演習エリア） -->
-    <!-- ========================================== -->
-    <div id="practiceView" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-
-      <!-- 左カラム: 絞り込み & 問題リスト -->
-      <aside class="lg:col-span-4 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
-        <div class="p-4 border-b border-slate-100 bg-slate-50/70 space-y-3">
-          <!-- 検索バー -->
-          <div class="relative">
-            <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
-            <input type="text" id="searchInput" oninput="renderQuestionList()" placeholder="テーマ・時代・キーワード検索..." class="w-full pl-9 pr-3 py-2 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent" />
-          </div>
-
-          <!-- Tier フィルタ -->
-          <div class="flex flex-wrap gap-1.5 items-center">
-            <span class="text-[11px] font-semibold text-slate-500 mr-1">Tier:</span>
-            <button onclick="setTierFilter('ALL')" data-tier="ALL" class="tier-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-navy-900 text-white transition">全て</button>
-            <button onclick="setTierFilter('SS')" data-tier="SS" class="tier-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">SS</button>
-            <button onclick="setTierFilter('S')" data-tier="S" class="tier-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">S</button>
-            <button onclick="setTierFilter('A')" data-tier="A" class="tier-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">A</button>
-            <button onclick="setTierFilter('B')" data-tier="B" class="tier-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">B</button>
-          </div>
-
-          <!-- タグ & 復習状態セレクト -->
-          <div class="grid grid-cols-2 gap-2">
-            <select id="tagFilter" onchange="renderQuestionList()" class="text-xs bg-white border border-slate-200 rounded-xl px-2.5 py-2 text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500">
-              <option value="ALL">タグ: すべて</option>
-              <option value="慶應法">慶應法</option>
-              <option value="慶應経済">慶應経済</option>
-              <option value="MARCH">MARCH</option>
-              <option value="河合テキスト">河合テキスト</option>
-              <option value="自作">自作・追加</option>
-            </select>
-
-            <select id="statusFilter" onchange="renderQuestionList()" class="text-xs bg-white border border-slate-200 rounded-xl px-2.5 py-2 text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500">
-              <option value="ALL">状態: すべて</option>
-              <option value="DUE">今日復習すべき</option>
-              <option value="UNTOUCHED">未演習 / 要復習(×)</option>
-              <option value="MASTERED">習得済み(○/◎)</option>
-            </select>
-          </div>
-        </div>
-
-        <!-- 問題リスト本体 -->
-        <div id="questionList" class="divide-y divide-slate-100 max-h-[540px] overflow-y-auto">
-          <!-- JSで描画 -->
-        </div>
-
-        <!-- ローカルJSONドラッグ＆ドロップインポート枠 -->
-        <div id="dropZone" class="p-3 bg-slate-50 border-t border-slate-200 text-center transition">
-          <label class="cursor-pointer block border-2 border-dashed border-slate-300 hover:border-blue-400 rounded-xl p-2.5 transition bg-white">
-            <input type="file" id="jsonFileInput" accept=".json" multiple class="hidden" onchange="handleFileSelect(event)" />
-            <p class="text-xs font-medium text-slate-600">
-              <i class="fa-solid fa-file-import text-blue-600 mr-1"></i>
-              JSONファイルをドロップまたは選択して追加
-            </p>
-          </label>
-        </div>
-      </aside>
-
-      <!-- 右カラム: 演習ワークスペース -->
-      <section class="lg:col-span-8 space-y-5">
-        <div id="workspaceCard" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-          <!-- 問題ヘッダー & モード切替タブ -->
-          <div class="p-4 sm:p-6 border-b border-slate-100 bg-slate-50/50">
-            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-              <div class="flex flex-wrap items-center gap-1.5" id="activeBadges">
-                <!-- Tier / タグ / ソース表示 -->
-              </div>
-              <span id="activeLimitBadge" class="px-3 py-1 rounded-full bg-navy-900 text-white text-xs font-bold tracking-wide">
-                指定字数: 300字以内
-              </span>
-            </div>
-
-            <h2 id="activeTitle" class="text-lg sm:text-xl font-bold text-slate-900 leading-snug mb-3">
-              問題を選択してください
-            </h2>
-
-            <!-- 設問文ボックス -->
-            <div class="p-4 rounded-xl bg-white border border-slate-200 text-sm sm:text-base text-slate-800 leading-relaxed shadow-xs">
-              <p id="activePrompt"></p>
-            </div>
-
-            <!-- 2つの演習モード切替スイッチ -->
-            <div class="mt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-3 border-t border-slate-200/80">
-              <div class="inline-flex p-1 rounded-xl bg-slate-200/80 self-start">
-                <button id="modeOralBtn" onclick="setPracticeMode('oral')" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition flex items-center gap-1.5 bg-white text-navy-900 shadow-xs">
-                  <i class="fa-solid fa-bolt text-amber-500"></i>
-                  <span>30秒口頭再現モード</span>
-                </button>
-                <button id="modeWriteBtn" onclick="setPracticeMode('write')" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition flex items-center gap-1.5 text-slate-600 hover:text-slate-900">
-                  <i class="fa-solid fa-keyboard text-blue-600"></i>
-                  <span>本格記述エディタモード</span>
-                </button>
-              </div>
-
-              <!-- 分散復習ステータス記録ボタン -->
-              <div class="flex items-center gap-1.5 flex-wrap">
-                <span class="text-xs font-semibold text-slate-500 mr-1">定着度:</span>
-                <button onclick="recordReview('NG')" id="btnReviewNG" class="px-2.5 py-1.5 rounded-lg text-xs font-bold border border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100 transition">
-                  × 要復習(翌日)
-                </button>
-                <button onclick="recordReview('OK')" id="btnReviewOK" class="px-2.5 py-1.5 rounded-lg text-xs font-bold border border-blue-200 bg-blue-50 text-blue-700 hover:bg-blue-100 transition">
-                  ○ 再現OK(3日後)
-                </button>
-                <button onclick="recordReview('PERFECT')" id="btnReviewPERFECT" class="px-2.5 py-1.5 rounded-lg text-xs font-bold border border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 transition">
-                  ◎ 完璧(7日後)
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <!-- モードA: 30秒口頭再現パネル -->
-          <div id="oralModePanel" class="p-5 sm:p-6 bg-white space-y-4">
-            <div class="rounded-2xl bg-slate-900 text-white p-5">
-              <div class="flex items-center justify-between mb-2">
-                <span class="text-xs font-semibold uppercase tracking-wider text-slate-300">
-                  <i class="fa-solid fa-stopwatch mr-1 text-amber-400"></i> 30秒 脳内要素組み立てタイマー（無音）
-                </span>
-                <span id="oralSecondsText" class="text-2xl font-extrabold tabular-nums text-amber-400">30.0s</span>
-              </div>
-              <!-- 視覚プログレスバー -->
-              <div class="w-full h-3 bg-slate-700 rounded-full overflow-hidden mb-4">
-                <div id="oralProgressBar" class="h-full bg-gradient-to-r from-emerald-400 via-amber-400 to-rose-500 transition-all duration-100" style="width: 100%;"></div>
-              </div>
-              <div class="flex flex-wrap items-center justify-between gap-3">
-                <p class="text-xs text-slate-300 leading-relaxed">
-                  頭の中で「①原因・背景 → ②展開・比較 → ③歴史的意義」の要素3〜5語を口頭で再現し、詰まったら即解答を確認しましょう。
-                </p>
-                <div class="flex items-center gap-2 shrink-0">
-                  <button onclick="startOralTimer()" id="oralStartBtn" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs sm:text-sm font-bold transition">
-                    <i class="fa-solid fa-play mr-1"></i>スタート
-                  </button>
-                  <button onclick="resetOralTimer()" class="px-3 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-white text-xs sm:text-sm font-medium transition">
-                    リセット
-                  </button>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- モードB: 本格記述エディタパネル -->
-          <div id="writeModePanel" class="hidden p-5 sm:p-6 bg-white space-y-4">
-            <!-- 作業用カウントダウンタイマー -->
-            <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl bg-slate-50 border border-slate-200">
-              <div class="flex items-center gap-2">
-                <span class="text-xs font-bold text-slate-600"><i class="fa-regular fa-clock mr-1 text-blue-600"></i>演習タイマー:</span>
-                <button onclick="setWriteTimer(180)" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-white border border-slate-200 hover:border-blue-400">3分</button>
-                <button onclick="setWriteTimer(300)" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-white border border-slate-200 hover:border-blue-400">5分</button>
-                <button onclick="setWriteTimer(480)" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-white border border-slate-200 hover:border-blue-400">8分</button>
-              </div>
-              <div class="flex items-center gap-2">
-                <span id="writeTimerDisplay" class="font-mono text-base font-bold text-slate-800 px-2">05:00</span>
-                <button onclick="toggleWriteTimer()" id="writeTimerToggleBtn" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold transition">
-                  開始
-                </button>
-                <button onclick="resetWriteTimer()" class="px-2.5 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-semibold transition">
-                  戻す
-                </button>
-              </div>
-            </div>
-
-            <!-- 構成メモ欄（要素3〜5語整理用） -->
-            <div>
-              <label for="outlineMemo" class="block text-xs font-bold text-slate-600 mb-1.5">
-                <i class="fa-solid fa-diagram-project text-blue-600 mr-1"></i>構成メモ欄（矢印 → や対比 ⇔ で要素3〜5語を整理）
-              </label>
-              <input type="text" id="outlineMemo" placeholder="例: 戦間期ブロック経済の反省 → 1944年協定 → IMF(為替安定)・IBRD(復興開発) → ドル基軸体制" class="w-full px-3.5 py-2.5 text-sm bg-blue-50/40 border border-blue-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500" />
-            </div>
-
-            <!-- 答案入力エリア -->
-            <div>
-              <div class="flex items-center justify-between mb-1.5">
-                <label for="answerTextarea" class="text-xs font-bold text-slate-700">
-                  <i class="fa-solid fa-pen-to-square text-slate-500 mr-1"></i>答案作成エリア（句読点含む）
-                </label>
-                <div class="flex items-center gap-2">
-                  <span id="charCountBadge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-100 text-slate-700">
-                    0 / 300字 (0%)
-                  </span>
-                </div>
-              </div>
-              <textarea id="answerTextarea" rows="5" oninput="updateCharCounter()" placeholder="ここに論述答案を入力してください。85%〜100%の字数に収めると適正グリーン表示になります..." class="w-full p-4 text-sm sm:text-base leading-relaxed bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 resize-y"></textarea>
-              <!-- 字数プログレスバー -->
-              <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden mt-1.5">
-                <div id="charProgressBar" class="h-full bg-slate-400 transition-all duration-150" style="width: 0%;"></div>
-              </div>
-            </div>
-          </div>
-
-          <!-- アクションフッター（解答・採点を見るボタン） -->
-          <div class="px-5 py-4 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
-            <button onclick="clearCurrentInput()" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-200/70 transition">
-              <i class="fa-solid fa-eraser mr-1"></i>入力をクリア
-            </button>
-            <button onclick="revealExplanation()" class="px-6 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-sm font-bold shadow-sm transition flex items-center gap-2">
-              <i class="fa-solid fa-eye"></i>
-              <span>解答・採点を見る</span>
-            </button>
-          </div>
-        </div>
-
-        <!-- ========================================== -->
-        <!-- 要素自動チェック & 3色構造化解説エリア       -->
-        <!-- ========================================== -->
-        <div id="explanationSection" class="hidden space-y-4">
-
-          <!-- 必須キーワード（要素点）自動チェック結果 -->
-          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
-            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-              <h3 class="text-sm sm:text-base font-bold text-slate-900 flex items-center gap-2">
-                <i class="fa-solid fa-list-check text-blue-600"></i>
-                <span>必須キーワード（要素点）自動チェック</span>
-              </h3>
-              <span id="keywordScoreBadge" class="px-3 py-1 rounded-full text-xs font-extrabold bg-blue-100 text-blue-800">
-                判定待機中
-              </span>
-            </div>
-            <p class="text-xs text-slate-500 mb-3">
-              ※記述エディタに答案を入力している場合は自動照合されます（30秒口頭モード時は確認用要素リストとして機能します）。
-            </p>
-            <div id="keywordBadgesContainer" class="flex flex-wrap gap-2">
-              <!-- JSでバッジ描画 -->
-            </div>
-          </div>
-
-          <!-- 3色構造化解説カード（青・緑・赤） -->
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <!-- 青カード: 因果ルート・並列要素 -->
-            <div class="rounded-2xl border-2 border-blue-200 bg-blue-50/60 p-4 flex flex-col">
-              <div class="flex items-center gap-2 text-blue-800 font-bold text-sm mb-2.5 pb-2 border-b border-blue-200/80">
-                <span class="w-6 h-6 rounded-lg bg-blue-600 text-white flex items-center justify-center text-xs">
-                  <i class="fa-solid fa-arrow-right-long"></i>
-                </span>
-                <span>因果ルート・並列要素 ①②③</span>
-              </div>
-              <p id="expBlue" class="text-xs sm:text-sm text-slate-800 leading-relaxed whitespace-pre-line flex-1"></p>
-            </div>
-
-            <!-- 緑カード: 対比軸・比較・図版/資料 -->
-            <div class="rounded-2xl border-2 border-emerald-200 bg-emerald-50/60 p-4 flex flex-col">
-              <div class="flex items-center gap-2 text-emerald-800 font-bold text-sm mb-2.5 pb-2 border-b border-emerald-200/80">
-                <span class="w-6 h-6 rounded-lg bg-emerald-600 text-white flex items-center justify-center text-xs">
-                  <i class="fa-solid fa-code-compare"></i>
-                </span>
-                <span>対比軸・比較・資料の視点</span>
-              </div>
-              <p id="expGreen" class="text-xs sm:text-sm text-slate-800 leading-relaxed whitespace-pre-line flex-1"></p>
-            </div>
-
-            <!-- 赤カード: 歴史的意義・結論の着地点 -->
-            <div class="rounded-2xl border-2 border-rose-200 bg-rose-50/60 p-4 flex flex-col">
-              <div class="flex items-center gap-2 text-rose-800 font-bold text-sm mb-2.5 pb-2 border-b border-rose-200/80">
-                <span class="w-6 h-6 rounded-lg bg-rose-600 text-white flex items-center justify-center text-xs">
-                  <i class="fa-solid fa-flag-checkered"></i>
-                </span>
-                <span>歴史的意義・結論の着地点</span>
-              </div>
-              <p id="expRed" class="text-xs sm:text-sm text-slate-800 leading-relaxed whitespace-pre-line flex-1"></p>
-            </div>
-          </div>
-
-          <!-- 模範解答例 -->
-          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
-            <div class="flex items-center justify-between gap-2 mb-2.5">
-              <h3 class="text-sm sm:text-base font-bold text-slate-900 flex items-center gap-2">
-                <i class="fa-solid fa-award text-amber-500"></i>
-                <span>模範解答例</span>
-              </h3>
-              <div class="flex items-center gap-2">
-                <span id="modelAnswerLength" class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 text-xs font-bold">0字</span>
-                <button onclick="copyModelAnswer()" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">
-                  <i class="fa-regular fa-copy mr-1"></i>コピー
-                </button>
-              </div>
-            </div>
-            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 text-sm sm:text-base text-slate-900 leading-relaxed font-medium">
-              <p id="expModelAnswer"></p>
-            </div>
-          </div>
-        </div>
-      </section>
-    </div>
-
-    <!-- ========================================== -->
-    <!-- ビュー2: 問題作成 & GitHub用JSON書き出しビルダー -->
-    <!-- ========================================== -->
-    <div id="builderView" class="hidden max-w-4xl mx-auto">
-      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-        <div class="p-5 sm:p-6 border-b border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h2 class="text-lg sm:text-xl font-bold text-slate-900">
-              <i class="fa-solid fa-file-code text-blue-600 mr-2"></i>問題作成 & GitHub追加アップロード用JSON生成
-            </h2>
-            <p class="text-xs sm:text-sm text-slate-600 mt-1">
-              河合テキストや過去問の論述問題を入力し、その場でリスト追加＆GitHubの <code class="px-1.5 py-0.5 bg-slate-200 rounded text-slate-800">data/</code> フォルダ用JSONを書き出せます。
-            </p>
-          </div>
-          <button onclick="switchView('practice')" class="px-3.5 py-2 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 text-xs sm:text-sm font-semibold transition">
-            <i class="fa-solid fa-arrow-left mr-1"></i>演習画面に戻る
+    <!-- ==================== LIST VIEW ==================== -->
+    <section id="view-list" class="space-y-3.5 animate-fade-in">
+      <!-- Search & Filter Box -->
+      <div class="bg-white rounded-2xl p-3.5 sm:p-4 border border-slate-200 shadow-sm space-y-3">
+        <div class="relative">
+          <i class="fa-solid fa-magnifying-glass text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 text-sm"></i>
+          <input id="filter-search" type="text" placeholder="テーマ・時代・キーワード検索..."
+            oninput="renderQuestionList()"
+            class="w-full pl-10 pr-9 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition" />
+          <button id="btn-clear-search" onclick="clearSearch()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
+            <i class="fa-solid fa-circle-xmark"></i>
           </button>
         </div>
 
-        <form id="questionBuilderForm" onsubmit="handleCreateQuestion(event)" class="p-5 sm:p-6 space-y-5">
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div class="sm:col-span-2">
-              <label class="block text-xs font-bold text-slate-700 mb-1">問題タイトル <span class="text-rose-600">*</span></label>
-              <input type="text" id="bTitle" required placeholder="例: 【慶應法2025】ブレトン＝ウッズ体制の成立と特徴" class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:outline-none" />
-            </div>
-            <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">指定字数 <span class="text-rose-600">*</span></label>
-              <input type="number" id="bLimit" required value="300" min="30" max="1000" step="10" class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:outline-none" />
-            </div>
-          </div>
+        <!-- Tier Pills -->
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+          <span class="text-xs font-semibold text-slate-500 mr-1 shrink-0">Tier:</span>
+          <button data-tier="ALL" onclick="setTierFilter('ALL')" class="tier-btn px-3 py-1 rounded-full text-xs font-bold bg-navy-900 text-white shrink-0">全て</button>
+          <button data-tier="SS" onclick="setTierFilter('SS')" class="tier-btn px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 shrink-0">SS</button>
+          <button data-tier="S" onclick="setTierFilter('S')" class="tier-btn px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 shrink-0">S</button>
+          <button data-tier="A" onclick="setTierFilter('A')" class="tier-btn px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 shrink-0">A</button>
+          <button data-tier="B" onclick="setTierFilter('B')" class="tier-btn px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 shrink-0">B</button>
+        </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">優先度 Tier</label>
-              <select id="bTier" class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white">
-                <option value="SS">Tier SS（最優先・合否直結）</option>
-                <option value="S">Tier S（共通得点源）</option>
-                <option value="A">Tier A（慶應法・MARCH中核）</option>
-                <option value="B">Tier B（弱点補強）</option>
-              </select>
-            </div>
-            <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">タグ（カンマ区切り）</label>
-              <input type="text" id="bTags" value="自作, 慶應法" placeholder="例: 慶應法, 慶應経済, 河合テキスト" class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:outline-none" />
-            </div>
-          </div>
+        <!-- Dropdowns -->
+        <div class="grid grid-cols-2 gap-2.5">
+          <select id="filter-tag" onchange="renderQuestionList()"
+            class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <option value="ALL">タグ: すべて</option>
+          </select>
+          <select id="filter-status" onchange="renderQuestionList()"
+            class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <option value="ALL">状態: すべて</option>
+            <option value="due">今日復習すべき</option>
+            <option value="todo">未演習 / 要復習(×)</option>
+            <option value="unattempted">未演習のみ</option>
+            <option value="x">× 要復習のみ</option>
+            <option value="mastered">習得済み (○ / ◎)</option>
+          </select>
+        </div>
 
-          <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">設問文 <span class="text-rose-600">*</span></label>
-            <textarea id="bPrompt" required rows="3" placeholder="設問の本文と条件（指定語句など）を入力してください。" class="w-full p-3.5 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:outline-none"></textarea>
+        <!-- Continuous Study Launch Bar (NEW in v2.1) -->
+        <div class="pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+          <div class="text-xs text-slate-500 font-medium">
+            該当: <span id="filtered-count" class="font-bold text-slate-900">0</span> 問
           </div>
-
-          <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">
-              必須キーワード / 要素点（カンマ「,」または読点「、」区切り） <span class="text-rose-600">*</span>
-            </label>
-            <input type="text" id="bKeywords" required placeholder="例: ブロック経済, 国際通貨基金, 国際復興開発銀行, 金・ドル本位制, GATT" class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:outline-none" />
-            <p class="text-[11px] text-slate-500 mt-1">※自動採点時に答案テキスト内に含まれているかチェックされる語句です。</p>
-          </div>
-
-          <!-- 3色解説入力 -->
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div class="p-3.5 rounded-xl bg-blue-50/70 border border-blue-200">
-              <label class="block text-xs font-bold text-blue-800 mb-1">青カード：因果ルート・並列 ①②③</label>
-              <textarea id="bBlue" required rows="4" placeholder="原因→経過→結果や、並列する要素①②③を記入" class="w-full p-2.5 text-xs bg-white border border-blue-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
-            </div>
-            <div class="p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-200">
-              <label class="block text-xs font-bold text-emerald-800 mb-1">緑カード：対比軸・比較・資料</label>
-              <textarea id="bGreen" required rows="4" placeholder="他制度との比較（⇔）や地図・統計の注目点を記入" class="w-full p-2.5 text-xs bg-white border border-emerald-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
-            </div>
-            <div class="p-3.5 rounded-xl bg-rose-50/70 border border-rose-200">
-              <label class="block text-xs font-bold text-rose-800 mb-1">赤カード：歴史的意義・結論</label>
-              <textarea id="bRed" required rows="4" placeholder="その出来事がもたらした転換点・歴史的意義を記入" class="w-full p-2.5 text-xs bg-white border border-rose-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-rose-500"></textarea>
-            </div>
-          </div>
-
-          <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">模範解答例 <span class="text-rose-600">*</span></label>
-            <textarea id="bModel" required rows="4" placeholder="指定字数に収めた模範解答例を入力してください。" class="w-full p-3.5 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:outline-none"></textarea>
-          </div>
-
-          <div class="pt-3 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
-            <div class="flex flex-wrap gap-2">
-              <button type="submit" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-sm font-bold shadow-sm transition">
-                <i class="fa-solid fa-plus mr-1.5"></i>問題リストに追加（ブラウザ保存）
-              </button>
-              <button type="button" onclick="downloadCustomQuestionsJson()" class="px-5 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-sm font-bold shadow-sm transition">
-                <i class="fa-solid fa-download mr-1.5"></i>追加分をGitHub用JSONで書き出し
-              </button>
-            </div>
-            <button type="button" onclick="downloadAllQuestionsJson()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">
-              全問題を1つのJSONでバックアップ
+          <div class="flex items-center gap-2 w-full sm:w-auto">
+            <button onclick="startContinuousSession(false)"
+              class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-bold shadow-sm flex items-center justify-center gap-1.5 transition active:scale-95">
+              <i class="fa-solid fa-play"></i>
+              <span>連続演習スタート</span>
+            </button>
+            <button onclick="startContinuousSession(true)"
+              class="px-3.5 py-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition active:scale-95">
+              <i class="fa-solid fa-shuffle"></i>
+              <span>シャッフル</span>
             </button>
           </div>
-        </form>
+        </div>
       </div>
-    </div>
+
+      <!-- Question Cards List -->
+      <div id="question-list" class="space-y-2.5"></div>
+    </section>
+
+    <!-- ==================== PRACTICE VIEW ==================== -->
+    <section id="view-practice" class="hidden space-y-3.5 animate-fade-in">
+      <!-- Top Navigation Bar in Practice -->
+      <div class="bg-white rounded-2xl px-3.5 py-2.5 border border-slate-200 shadow-sm flex items-center justify-between gap-2">
+        <button onclick="showListView()" class="text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 flex items-center gap-1.5 py-1">
+          <i class="fa-solid fa-arrow-left"></i>
+          <span>一覧へ</span>
+        </button>
+
+        <div class="flex items-center gap-2">
+          <span id="queue-progress-badge" class="text-xs font-extrabold bg-blue-50 text-blue-700 border border-blue-200 px-2.5 py-1 rounded-full">
+            1 / 1
+          </span>
+          <div class="flex items-center gap-1">
+            <button id="btn-prev-q" onclick="navigateQueue(-1)" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center disabled:opacity-35 transition">
+              <i class="fa-solid fa-chevron-left text-xs"></i>
+            </button>
+            <button id="btn-next-q" onclick="navigateQueue(1)" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center disabled:opacity-35 transition">
+              <i class="fa-solid fa-chevron-right text-xs"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Question Prompt Card -->
+      <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span id="p-tier" class="px-2 py-0.5 rounded-md text-xs font-extrabold">SS</span>
+            <span id="p-limit" class="text-xs font-bold bg-slate-100 text-slate-700 px-2 py-0.5 rounded-md">100字</span>
+            <span id="p-status-badge" class="text-xs font-bold px-2 py-0.5 rounded-md bg-slate-100 text-slate-500">未演習</span>
+          </div>
+          <div id="p-next-review" class="text-[11px] font-medium text-slate-400"></div>
+        </div>
+
+        <h1 id="p-title" class="text-base sm:text-lg font-extrabold text-slate-900 leading-snug"></h1>
+        <div id="p-tags" class="flex flex-wrap gap-1.5"></div>
+
+        <div id="p-prompt" class="p-3.5 sm:p-4 rounded-xl bg-slate-50 border border-slate-200 text-sm sm:text-base text-slate-800 leading-relaxed whitespace-pre-wrap font-medium"></div>
+
+        <!-- Mode Switch Tabs -->
+        <div class="grid grid-cols-2 gap-1.5 p-1 bg-slate-100 rounded-xl">
+          <button id="tab-oral" onclick="setPracticeMode('oral')"
+            class="py-2 rounded-lg text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition">
+            <i class="fa-solid fa-stopwatch"></i>
+            <span>30秒口頭再現</span>
+          </button>
+          <button id="tab-write" onclick="setPracticeMode('write')"
+            class="py-2 rounded-lg text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition">
+            <i class="fa-solid fa-keyboard"></i>
+            <span>本格記述エディタ</span>
+          </button>
+        </div>
+
+        <!-- ===== ORAL MODE PANEL ===== -->
+        <div id="panel-oral" class="space-y-3 pt-1">
+          <div class="bg-slate-900 text-white rounded-xl p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-semibold text-slate-300">口頭再現タイマー</span>
+                <div class="flex gap-1">
+                  <button onclick="setOralDuration(15)" class="oral-dur-btn text-[11px] px-2 py-0.5 rounded bg-slate-700 hover:bg-slate-600" data-sec="15">15秒</button>
+                  <button onclick="setOralDuration(30)" class="oral-dur-btn text-[11px] px-2 py-0.5 rounded bg-blue-600 text-white" data-sec="30">30秒</button>
+                  <button onclick="setOralDuration(60)" class="oral-dur-btn text-[11px] px-2 py-0.5 rounded bg-slate-700 hover:bg-slate-600" data-sec="60">60秒</button>
+                </div>
+              </div>
+              <span id="oral-timer-display" class="font-mono text-xl font-extrabold text-emerald-400">00:30</span>
+            </div>
+            <div class="w-full h-2.5 bg-slate-700 rounded-full overflow-hidden">
+              <div id="oral-timer-bar" class="h-full bg-emerald-400 transition-all duration-300" style="width: 100%"></div>
+            </div>
+            <div class="flex items-center gap-2">
+              <button id="btn-oral-start" onclick="toggleTimer('oral')" class="flex-1 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-xs font-bold flex items-center justify-center gap-1.5">
+                <i class="fa-solid fa-play"></i> スタート
+              </button>
+              <button onclick="resetTimer('oral')" class="px-3.5 py-2 rounded-lg bg-slate-700 hover:bg-slate-600 text-xs font-bold">
+                リセット
+              </button>
+            </div>
+          </div>
+          <p class="text-xs text-slate-500 leading-relaxed">
+            <i class="fa-solid fa-lightbulb text-amber-500 mr-1"></i>
+            頭の中で<strong>「因果ルート(青) → 要素3〜5語 → 意義(赤)」</strong>を組み立てたら、下のボタンを押して<strong>言えたキーワードをタップ採点</strong>しましょう。
+          </p>
+        </div>
+
+        <!-- ===== WRITE MODE PANEL ===== -->
+        <div id="panel-write" class="hidden space-y-3 pt-1">
+          <!-- Write Timer -->
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5">
+              <i class="fa-regular fa-clock text-slate-500"></i>
+              <span id="write-timer-display" class="font-mono text-base font-extrabold text-slate-800">05:00</span>
+              <div class="flex gap-1 ml-1">
+                <button onclick="setWriteDuration(180)" class="write-dur-btn text-[11px] px-2 py-0.5 rounded bg-slate-200 text-slate-700" data-sec="180">3分</button>
+                <button onclick="setWriteDuration(300)" class="write-dur-btn text-[11px] px-2 py-0.5 rounded bg-blue-600 text-white" data-sec="300">5分</button>
+                <button onclick="setWriteDuration(480)" class="write-dur-btn text-[11px] px-2 py-0.5 rounded bg-slate-200 text-slate-700" data-sec="480">8分</button>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button id="btn-write-start" onclick="toggleTimer('write')" class="px-3 py-1.5 rounded-lg bg-blue-600 text-white text-xs font-bold">開始</button>
+              <button onclick="resetTimer('write')" class="px-2.5 py-1.5 rounded-lg bg-slate-200 text-slate-700 text-xs font-bold">リセット</button>
+            </div>
+          </div>
+
+          <!-- Outline Memo -->
+          <div>
+            <label class="text-xs font-bold text-slate-500 block mb-1">構成メモ（矢印・対比・要素3〜5語）</label>
+            <textarea id="write-outline" rows="2" placeholder="例: 原因 → 政策①② → 結果・意義"
+              class="w-full p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white"></textarea>
+          </div>
+
+          <!-- Main Essay Input -->
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label class="text-xs font-bold text-slate-600">記述答案</label>
+              <span id="char-counter" class="text-xs font-extrabold px-2 py-0.5 rounded-md bg-slate-100 text-slate-600">0 / 100字</span>
+            </div>
+            <textarea id="write-answer" rows="5" oninput="updateCharCounter()" placeholder="ここに答案を入力してください..."
+              class="w-full p-3 rounded-xl bg-white border border-slate-300 text-sm leading-relaxed focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+          </div>
+        </div>
+
+        <!-- Reveal Answer Button -->
+        <button id="btn-reveal-answer" onclick="revealAnswer()"
+          class="w-full py-3.5 rounded-xl bg-navy-900 hover:bg-slate-800 text-white font-bold text-sm sm:text-base shadow flex items-center justify-center gap-2 transition active:scale-[0.99]">
+          <i class="fa-solid fa-eye"></i>
+          <span>解答・キーワード採点を見る</span>
+        </button>
+      </div>
+
+      <!-- ==================== ANSWER & SCORING PANEL ==================== -->
+      <div id="answer-section" class="hidden space-y-3.5 animate-fade-in">
+
+        <!-- Interactive Keyword Checklist (Tap for Oral / Auto+Tap for Write) -->
+        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-extrabold text-slate-900 flex items-center gap-1.5">
+                <i class="fa-solid fa-list-check text-blue-600"></i>
+                <span id="kw-panel-title">必須キーワード判定（言えた語句をタップ）</span>
+              </h2>
+              <p id="kw-panel-sub" class="text-[11px] text-slate-500 mt-0.5">タップで○/×を切り替えられます</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <span id="kw-score-badge" class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700">0 / 0語 (0%)</span>
+              <button onclick="selectAllKeywords()" class="text-[11px] font-bold text-blue-600 hover:underline">全選択</button>
+            </div>
+          </div>
+
+          <div id="keyword-chips" class="flex flex-wrap gap-2"></div>
+
+          <!-- Recommended Grade Hint -->
+          <div id="recommended-grade-box" class="text-xs font-medium px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-slate-600 flex items-center gap-2">
+            <i class="fa-solid fa-wand-magic-sparkles text-indigo-500"></i>
+            <span id="recommended-grade-text">言えたキーワードをタップすると推奨評価が表示されます</span>
+          </div>
+        </div>
+
+        <!-- Model Answer & Gemini AI Copy Card -->
+        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-sm font-extrabold text-slate-900 flex items-center gap-1.5">
+              <i class="fa-solid fa-award text-amber-500"></i>
+              <span>模範解答</span>
+              <span id="model-char-count" class="text-xs font-semibold text-slate-400"></span>
+            </h2>
+
+            <!-- One-tap Gemini Prompt Copy (NEW in v2.1) -->
+            <button onclick="copyGeminiGradingPrompt()"
+              class="px-3 py-1.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white text-xs font-bold shadow-sm flex items-center gap-1.5 transition active:scale-95">
+              <i class="fa-solid fa-wand-magic-sparkles"></i>
+              <span>Gemini添削用にコピー</span>
+            </button>
+          </div>
+
+          <div id="p-model-answer" class="p-3.5 rounded-xl bg-amber-50/70 border border-amber-200 text-sm sm:text-base text-slate-900 leading-relaxed font-medium"></div>
+        </div>
+
+        <!-- 3-Color Structured Cards -->
+        <div class="grid grid-cols-1 gap-2.5">
+          <div id="card-blue" class="bg-blue-50/80 border-l-4 border-blue-600 rounded-xl p-3.5 space-y-1">
+            <div class="text-xs font-extrabold text-blue-800 flex items-center gap-1.5">
+              <i class="fa-solid fa-route"></i>
+              <span>青：因果ルート・並列要素（①②③ / →）</span>
+            </div>
+            <div id="p-blue" class="text-xs sm:text-sm text-slate-800 leading-relaxed whitespace-pre-wrap"></div>
+          </div>
+
+          <div id="card-green" class="bg-emerald-50/80 border-l-4 border-emerald-600 rounded-xl p-3.5 space-y-1">
+            <div class="text-xs font-extrabold text-emerald-800 flex items-center gap-1.5">
+              <i class="fa-solid fa-scale-balanced"></i>
+              <span>緑：対比軸・対立構造（⇔ / vs）</span>
+            </div>
+            <div id="p-green" class="text-xs sm:text-sm text-slate-800 leading-relaxed whitespace-pre-wrap"></div>
+          </div>
+
+          <div id="card-red" class="bg-rose-50/80 border-l-4 border-rose-600 rounded-xl p-3.5 space-y-1">
+            <div class="text-xs font-extrabold text-rose-800 flex items-center gap-1.5">
+              <i class="fa-solid fa-flag-checkered"></i>
+              <span>赤：歴史的意義・結論（着地点）</span>
+            </div>
+            <div id="p-red" class="text-xs sm:text-sm text-slate-800 leading-relaxed whitespace-pre-wrap"></div>
+          </div>
+        </div>
+
+        <!-- Spaced Repetition Grade Recording -->
+        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-sm font-extrabold text-slate-900">復習ログを記録（分散復習）</h2>
+            <label class="flex items-center gap-1.5 cursor-pointer select-none">
+              <input id="chk-auto-next" type="checkbox" checked onchange="saveAutoNextPref()" class="w-4 h-4 rounded accent-blue-600" />
+              <span class="text-xs font-semibold text-slate-600">記録後に自動で次へ</span>
+            </label>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2">
+            <button id="grade-btn-x" onclick="recordGrade('x')"
+              class="py-3 px-2 rounded-xl border-2 border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 font-extrabold text-xs sm:text-sm flex flex-col items-center gap-0.5 transition active:scale-95">
+              <span class="text-lg">×</span>
+              <span>要復習</span>
+              <span class="text-[10px] font-semibold opacity-75">翌日復習</span>
+            </button>
+
+            <button id="grade-btn-o" onclick="recordGrade('o')"
+              class="py-3 px-2 rounded-xl border-2 border-blue-200 bg-blue-50 hover:bg-blue-100 text-blue-700 font-extrabold text-xs sm:text-sm flex flex-col items-center gap-0.5 transition active:scale-95">
+              <span class="text-lg">○</span>
+              <span>再現OK</span>
+              <span class="text-[10px] font-semibold opacity-75">3日後復習</span>
+            </button>
+
+            <button id="grade-btn-oo" onclick="recordGrade('oo')"
+              class="py-3 px-2 rounded-xl border-2 border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-extrabold text-xs sm:text-sm flex flex-col items-center gap-0.5 transition active:scale-95">
+              <span class="text-lg">◎</span>
+              <span>完璧</span>
+              <span class="text-[10px] font-semibold opacity-75">7日後復習</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== CREATOR / JSON EXPORT VIEW ==================== -->
+    <section id="view-creator" class="hidden space-y-4 animate-fade-in">
+      <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm space-y-4">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base sm:text-lg font-extrabold text-slate-900 flex items-center gap-2">
+              <i class="fa-solid fa-file-code text-blue-600"></i>
+              <span>問題作成 & GitHub追加用JSON生成</span>
+            </h2>
+            <p class="text-xs text-slate-500 mt-0.5">追加した問題は即座にローカルへ反映され、GitHubの <code class="bg-slate-100 px-1 rounded">data/</code> 用JSONとして書き出せます。</p>
+          </div>
+          <button onclick="showListView()" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700 shrink-0">
+            ← 戻る
+          </button>
+        </div>
+
+        <form id="creator-form" onsubmit="handleCreateQuestion(event)" class="space-y-3">
+          <div>
+            <label class="text-xs font-bold text-slate-700 block mb-1">問題タイトル *</label>
+            <input id="c-title" required type="text" placeholder="例: 【慶應法2025】ブレトン＝ウッズ体制の成立"
+              class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+            <div>
+              <label class="text-xs font-bold text-slate-700 block mb-1">指定字数 *</label>
+              <input id="c-limit" required type="number" value="120" min="10" max="1000"
+                class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            </div>
+            <div>
+              <label class="text-xs font-bold text-slate-700 block mb-1">優先度 Tier</label>
+              <select id="c-tier" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm bg-white">
+                <option value="SS">SS（最優先）</option>
+                <option value="S">S（重要）</option>
+                <option value="A">A（標準）</option>
+                <option value="B">B（基礎）</option>
+              </select>
+            </div>
+            <div class="col-span-2 sm:col-span-1">
+              <label class="text-xs font-bold text-slate-700 block mb-1">タグ（カンマ区切り）</label>
+              <input id="c-tags" type="text" value="自作,慶應法"
+                class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            </div>
+          </div>
+
+          <div>
+            <label class="text-xs font-bold text-slate-700 block mb-1">問題文 *</label>
+            <textarea id="c-prompt" required rows="3" placeholder="設問文を入力..."
+              class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+          </div>
+
+          <div>
+            <label class="text-xs font-bold text-slate-700 block mb-1">必須キーワード（カンマ区切り）*</label>
+            <input id="c-keywords" required type="text" placeholder="例: IMF, GATT, 固定為替相場制, ドル"
+              class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          </div>
+
+          <div>
+            <label class="text-xs font-bold text-slate-700 block mb-1">模範解答 *</label>
+            <textarea id="c-model" required rows="3" placeholder="模範解答を入力..."
+              class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <div>
+              <label class="text-xs font-bold text-blue-700 block mb-1">青：因果・並列</label>
+              <textarea id="c-blue" rows="2" placeholder="①〜 → ②〜"
+                class="w-full px-3 py-2 rounded-xl border border-blue-200 bg-blue-50/40 text-xs"></textarea>
+            </div>
+            <div>
+              <label class="text-xs font-bold text-emerald-700 block mb-1">緑：対比・視点</label>
+              <textarea id="c-green" rows="2" placeholder="A ⇔ B"
+                class="w-full px-3 py-2 rounded-xl border border-emerald-200 bg-emerald-50/40 text-xs"></textarea>
+            </div>
+            <div>
+              <label class="text-xs font-bold text-rose-700 block mb-1">赤：意義・結論</label>
+              <textarea id="c-red" rows="2" placeholder="歴史的意義..."
+                class="w-full px-3 py-2 rounded-xl border border-rose-200 bg-rose-50/40 text-xs"></textarea>
+            </div>
+          </div>
+
+          <button type="submit" class="w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm shadow transition active:scale-[0.99]">
+            <i class="fa-solid fa-plus mr-1"></i> リスト＆JSON出力キューに追加
+          </button>
+        </form>
+
+        <!-- Export Box -->
+        <div class="pt-4 border-t border-slate-200 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-xs font-extrabold text-slate-700">作成済みローカル問題（<span id="custom-count">0</span>問）</h3>
+            <div class="flex gap-2">
+              <button onclick="copyCustomJson()" class="px-3 py-1.5 rounded-lg bg-slate-800 text-white text-xs font-bold">JSONコピー</button>
+              <button onclick="downloadCustomJson()" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-bold">JSONダウンロード</button>
+            </div>
+          </div>
+          <pre id="custom-json-preview" class="p-3 rounded-xl bg-slate-900 text-emerald-300 text-[11px] overflow-x-auto max-h-48 font-mono">[]</pre>
+        </div>
+      </div>
+    </section>
 
   </main>
 
-  <!-- ========================================== -->
-  <!-- モーダル1: GitHub連携設定                   -->
-  <!-- ========================================== -->
-  <div id="githubModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-lg w-full shadow-xl border border-slate-200 overflow-hidden">
-      <div class="p-5 bg-navy-900 text-white flex items-center justify-between">
-        <h3 class="font-bold text-base flex items-center gap-2">
-          <i class="fa-brands fa-github text-lg"></i>
-          <span>GitHubリポジトリ連携設定</span>
+  <!-- ==================== SETTINGS / CACHE MODAL ==================== -->
+  <div id="settings-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-4 animate-fade-in">
+      <div class="flex items-center justify-between">
+        <h3 class="font-extrabold text-base text-slate-900 flex items-center gap-2">
+          <i class="fa-brands fa-github"></i>
+          <span>GitHub同期 & キャッシュ設定</span>
         </h3>
-        <button onclick="closeModal('githubModal')" class="text-slate-300 hover:text-white p-1">
-          <i class="fa-solid fa-xmark text-lg"></i>
+        <button onclick="closeSettingsModal()" class="text-slate-400 hover:text-slate-600 text-lg">
+          <i class="fa-solid fa-xmark"></i>
         </button>
       </div>
-      <div class="p-5 space-y-4">
-        <div class="p-3 rounded-xl bg-blue-50 border border-blue-200 text-xs text-blue-900 leading-relaxed">
-          GitHub Pages（<code class="font-mono">https://ユーザー名.github.io/リポジトリ名/</code>）上で開くと自動検出されます。ローカル環境や別リポジトリのJSONを読み込む場合は以下に入力してください。
-        </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">GitHub ユーザー名 (owner)</label>
-            <input type="text" id="ghOwnerInput" placeholder="例: your-username" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:outline-none" />
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">リポジトリ名 (repo)</label>
-            <input type="text" id="ghRepoInput" placeholder="例: world-history-essay" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:outline-none" />
-          </div>
+      <div class="space-y-2.5 text-xs">
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
+          <div class="font-bold text-slate-700">キャッシュ状態（オフライン対応）</div>
+          <div id="modal-cache-info" class="text-slate-600">未取得</div>
         </div>
 
         <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">JSON格納フォルダパス（デフォルト: data）</label>
-          <input type="text" id="ghPathInput" value="data" placeholder="data" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:outline-none" />
+          <label class="font-bold text-slate-700 block mb-1">GitHub ユーザー名（Owner）</label>
+          <input id="cfg-owner" type="text" placeholder="例: g5d8296ddf-design"
+            class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
         </div>
-
-        <div id="ghSyncLog" class="text-xs text-slate-600 bg-slate-50 p-3 rounded-xl border border-slate-200 font-mono">
-          ステータス: 未同期
+        <div>
+          <label class="font-bold text-slate-700 block mb-1">リポジトリ名（Repo）</label>
+          <input id="cfg-repo" type="text" placeholder="例: HISTORY"
+            class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
         </div>
-
-        <div class="flex items-center justify-end gap-2 pt-2">
-          <button onclick="closeModal('githubModal')" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100">閉じる</button>
-          <button onclick="saveAndSyncGithub()" class="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs sm:text-sm font-bold shadow-sm transition">
-            <i class="fa-solid fa-rotate mr-1.5"></i>保存して今すぐ同期
-          </button>
+        <div>
+          <label class="font-bold text-slate-700 block mb-1">ブランチ名</label>
+          <input id="cfg-branch" type="text" value="main"
+            class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
         </div>
       </div>
-    </div>
-  </div>
 
-  <!-- ========================================== -->
-  <!-- モーダル2: GitHubでの運用手順ガイド          -->
-  <!-- ========================================== -->
-  <div id="guideModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-2xl w-full shadow-xl border border-slate-200 overflow-hidden max-h-[90vh] flex flex-col">
-      <div class="p-5 bg-navy-900 text-white flex items-center justify-between shrink-0">
-        <h3 class="font-bold text-base flex items-center gap-2">
-          <i class="fa-solid fa-book-open text-sky-400"></i>
-          <span>GitHub Pages 公開＆追加アップロード運用ガイド</span>
-        </h3>
-        <button onclick="closeModal('guideModal')" class="text-slate-300 hover:text-white p-1">
-          <i class="fa-solid fa-xmark text-lg"></i>
+      <div class="flex flex-col gap-2 pt-1">
+        <button onclick="saveRepoSettingsAndSync()" class="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm">
+          設定を保存して今すぐ同期
         </button>
-      </div>
-      <div class="p-5 sm:p-6 overflow-y-auto space-y-4 text-sm text-slate-700 leading-relaxed">
-        <div class="space-y-3">
-          <div class="flex gap-3">
-            <span class="w-6 h-6 rounded-full bg-blue-600 text-white font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">1</span>
-            <div>
-              <h4 class="font-bold text-slate-900">GitHubで新規リポジトリを作成し、このHTMLを配置</h4>
-              <p class="text-xs text-slate-600 mt-0.5">Publicリポジトリを作成し、このファイル（<code class="bg-slate-100 px-1 rounded">index.html</code>）をルート直下にアップロードします。Settings → Pages から <code class="bg-slate-100 px-1 rounded">main</code> ブランチを公開すると、PCでもスマホでも同じURLからアクセスできます。</p>
-            </div>
-          </div>
-
-          <div class="flex gap-3">
-            <span class="w-6 h-6 rounded-full bg-blue-600 text-white font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">2</span>
-            <div>
-              <h4 class="font-bold text-slate-900">新しい問題を「問題追加 / JSON出力」で作成</h4>
-              <p class="text-xs text-slate-600 mt-0.5">河合の記述テキストや過去問演習で間違えた問題をフォームに入力し、「追加分をGitHub用JSONで書き出し」をクリックすると <code class="bg-slate-100 px-1 rounded">wh_questions_YYYYMMDD.json</code> がダウンロードされます。</p>
-            </div>
-          </div>
-
-          <div class="flex gap-3">
-            <span class="w-6 h-6 rounded-full bg-blue-600 text-white font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">3</span>
-            <div>
-              <h4 class="font-bold text-slate-900">GitHubの <code class="bg-slate-100 px-1 rounded">data/</code> フォルダへドラッグ＆ドロップで追加</h4>
-              <p class="text-xs text-slate-600 mt-0.5">リポジトリ内の <code class="bg-slate-100 px-1 rounded">data/</code> フォルダにダウンロードした <code class="bg-slate-100 px-1 rounded">.json</code> ファイルをアップロードするだけ！次回アプリを開くと、GitHub REST API経由で <code class="bg-slate-100 px-1 rounded">data/</code> 内の全JSONファイルを自動結合して出題リストに表示します。</p>
-            </div>
-          </div>
-        </div>
-
-        <div class="p-3.5 rounded-xl bg-slate-900 text-slate-200 text-xs font-mono overflow-x-auto">
-          <p class="text-slate-400 mb-1">// リポジトリ構成イメージ</p>
-          <p>📁 your-repo/</p>
-          <p> ├── 📄 index.html  (このアプリ本体)</p>
-          <p> └── 📁 data/</p>
-          <p>      ├── 📄 wh_questions_20261214.json</p>
-          <p>      └── 📄 kawai_text_modern.json</p>
-        </div>
-      </div>
-      <div class="p-4 bg-slate-50 border-t border-slate-200 text-right shrink-0">
-        <button onclick="closeModal('guideModal')" class="px-5 py-2 rounded-xl bg-navy-900 text-white text-xs font-bold">理解しました</button>
+        <button onclick="clearQuestionCache()" class="w-full py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs">
+          キャッシュをクリアして再取得
+        </button>
       </div>
     </div>
   </div>
 
   <script>
     // =========================================================================
-    // 1. 内蔵厳選サンプル問題データ（慶應法・慶應経済・MARCH頻出 8問）
+    // 1. DEFAULT BUILT-IN QUESTIONS (8問: 初期収録データ)
     // =========================================================================
-    const BUILTIN_QUESTIONS = [
+    const DEFAULT_QUESTIONS = [
       {
         id: "builtin-01",
         title: "【慶應法・経済】ブレトン＝ウッズ体制の成立と仕組み",
         tier: "SS",
         tags: ["慶應法", "慶應経済", "MARCH"],
         limit: 300,
-        prompt: "第二次世界大戦末期の1944年に構想されたブレトン＝ウッズ体制について、成立の背景、中核となった2つの国際機関の役割、および通貨体制の特徴に触れながら300字以内で説明しなさい。",
-        keywords: ["ブロック経済", "国際通貨基金", "国際復興開発銀行", "金・ドル本位制", "GATT"],
-        blue: "①背景：1929年世界恐慌後の保護主義・ブロック経済化が大戦の一因となった反省。\n②機関：1944年ブレトン＝ウッズ協定に基づき、為替相場の安定を図る国際通貨基金（IMF）と、戦後復興・開発融資を担う国際復興開発銀行（IBRD）を設立。\n③貿易：関税及び貿易に関する一般協定（GATT）で自由貿易を推進。",
-        green: "⇔ 戦間期の金本位制崩壊・ブロック経済（通貨切り下げ競争・高関税）との対比。\n※1オンス＝35ドルでのドルと金の兌換保証＋固定相場制が軸。",
-        red: "アメリカ合衆国の圧倒的な経済力・金保有を背景とした戦後西側世界の自由・多角的な国際経済秩序（パクス＝アメリカーナ）の基盤となった。",
-        modelAnswer: "1929年の世界恐慌後に各国が保護主義やブロック経済化を進めたことが第二次世界大戦の一因となった反省から、戦後の自由な国際経済秩序の構築が目指された。1944年のブレトン＝ウッズ協定に基づき、為替相場の安定と国際収支の均衡を図る国際通貨基金（IMF）と、戦後復興や開発への融資を行う国際復興開発銀行（IBRD）が設立された。また、金1オンス＝35ドルで金との兌換を保証された米ドルを基軸通貨とする固定相場制が採用され、関税及び貿易に関する一般協定（GATT）による貿易自由化とあわせ、アメリカの経済力を背景とする戦後資本主義圏の経済体制の基盤となった。（299字）",
-        source: "内蔵サンプル"
+        prompt: "第二次世界大戦末期に形成されたブレトン＝ウッズ体制について、成立の背景（戦間期の反省）、通貨・貿易面での具体的な仕組み、および1970年代初頭に動揺した要因を300字以内で論述せよ。",
+        keywords: ["ブロック経済", "金本位制", "IMF", "固定為替相場制", "GATT", "ベトナム戦争", "ニクソン"],
+        blue: "①背景：世界恐慌後の金本位制停止と排他的ブロック経済が貿易縮小・大戦を招いた反省\n②仕組み：金とドルを兌換可能とする固定為替相場制をIMF（国際通貨基金）が管理し、世界銀行（IBRD）が復興融資、GATTが自由貿易を推進\n③動揺：ベトナム戦争戦費と日独の追い上げによる米国の貿易・財政悪化 → 1971年ニクソンによる金・ドル交換停止で変動為替相場制へ移行",
+        green: "戦間期（保護貿易・ブロック経済・通貨切下げ競争） ⇔ 戦後ブレトン＝ウッズ体制（ドル基軸固定相場制・多角的自由貿易）",
+        red: "戦後西側世界の高度成長を支えたが、アメリカの圧倒的経済優位の低下とともに1973年以降の変動為替相場制へ移行した。",
+        modelAnswer: "世界恐慌後の金本位制停止と排他的なブロック経済が国際貿易を縮小させ第二次世界大戦の一因となった反省から、1944年のブレトン＝ウッズ会議で戦後の国際経済体制が構想された。金と交換可能なドルを基軸とする固定為替相場制を国際通貨基金（IMF）が管理し、国際復興開発銀行が復興を支援するとともに、関税と貿易に関する一般協定（GATT）で自由貿易を推進した。しかし、ベトナム戦争の戦費増大や日本・西ドイツの工業躍進でアメリカの国際収支が悪化すると、1971年にニクソン大統領が金とドルの交換停止を発表し、固定為替相場制は崩壊して変動為替相場制へ移行した。"
       },
       {
         id: "builtin-02",
@@ -654,13 +634,12 @@
         tier: "SS",
         tags: ["慶應法", "MARCH"],
         limit: 300,
-        prompt: "北宋の太祖（趙匡胤）および太宗が推進した「文治主義」について、導入された歴史的背景と具体的な制度改革（軍事・官僚制）に触れ、その後の北宋に与えた影響を含めて300字以内で述べなさい。",
-        keywords: ["節度使", "禁軍", "殿試", "科挙", "形勢戸", "財政難"],
-        blue: "①背景：唐末〜五代十国時代に軍閥である節度使が台頭し、武人による王朝交代が相次いだ教訓。\n②施策：節度使の軍事・財政・裁判権を奪い、皇帝直属の禁軍を強化。科挙に皇帝自らが最終試験を行う殿試を導入し、文官官僚を優遇。\n③影響：新興地主層（形勢戸）が官僚化して皇帝独裁権が確立。",
-        green: "⇔ 唐代の門閥貴族制（九品中正法の名残）から、宋代の科挙官僚（士大夫）支配への転換。\n⇔ 軍事力低下により遼・西夏へ歳幣を贈る対外弱体化へ。",
-        red: "武断政治を終焉させて皇帝独裁体制を確立したが、軍事力の弱体化と文官増大・軍事費増による深刻な財政難（王安石の改革の背景）を招いた。",
-        modelAnswer: "唐末から五代十国時代にかけて軍閥である節度使が台頭し、武人による王朝交代が相次いだ教訓から、北宋の太祖は節度使の軍事・財政・裁判権を奪って文官を地方長官に派遣し、皇帝直属の禁軍を増強した。さらに太宗は科挙に皇帝自らが最終試験を行う殿試を導入して文官官僚を優遇し、新興地主層である形勢戸が科挙を通じて官僚化する仕組みを整えた。こうした文治主義の徹底により、武断政治が終焉して皇帝独裁体制が確立された一方、軍事力の弱体化を招いて遼や西夏への歳幣の支払いを余儀なくされ、官僚の増加や軍事費の膨張によって深刻な財政難に陥った。（287字）",
-        source: "内蔵サンプル"
+        prompt: "北宋が唐末・五代の武断政治を克服するために採用した文治主義について、官僚登用・軍事制度・地方統治の改革内容と、それが北宋の対外関係や財政にもたらした影響を300字以内で述べよ。",
+        keywords: ["文治主義", "節度使", "禁軍", "殿試", "士大夫", "歳幣", "王安石"],
+        blue: "①地方・軍事改革：節度使の権力を削ぎ文官を地方へ派遣、軍権を皇帝直属の禁軍へ集中\n②官僚登用：科挙に皇帝自ら行う殿試を導入し、新興地主層出身の士大夫を登用して君主独裁を確立\n③影響：内乱は防止できたが軍事力低下を招き、遼（澶淵の盟）・西夏に銀・絹の歳幣を支払い、官僚・軍隊の肥大化で財政難に陥り王安石の新法へ",
+        green: "唐末・五代の武断政治（節度使割拠・貴族没落） ⇔ 北宋の文治主義（科挙殿試・文官優位・君主独裁）",
+        red: "皇帝独裁と士大夫文化・宋学の繁栄をもたらした反面、対外軍事力の弱体化と深刻な財政難という構造的弱点を生んだ。",
+        modelAnswer: "北宋の太祖は唐末・五代の武断政治を克服するため文治主義を採用し、地方の節度使の権限を奪って文官を派遣するとともに、軍事力を皇帝直属の禁軍に集中させた。官僚登用では科挙に皇帝自ら最終試験を行う殿試を設け、新興地主層出身の士大夫を登用して君主独裁体制を確立した。これにより内乱は抑えられたが、軍事力の低下を招いて遼や西夏に圧迫され、澶淵の盟などで多額の銀や絹を歳幣として送ることになった。さらに官僚機構と募兵による禁軍の維持費が増大して深刻な財政難に陥り、のちに王安石が富国強兵をめざす新法を実施する契機となった。"
       },
       {
         id: "builtin-03",
@@ -668,13 +647,12 @@
         tier: "SS",
         tags: ["慶應法", "慶應経済"],
         limit: 240,
-        prompt: "17世紀後半におけるイギリスとオランダの関係の変化について、1651年の航海法および1689年の出来事（権利の章典・名誉革命）に触れながら240字以内で説明しなさい。",
-        keywords: ["中継貿易", "航海法", "英蘭戦争", "ウィリアム3世", "権利の章典", "フランス"],
-        blue: "①対立：17世紀前半に世界商業の覇権を握ったオランダの中継貿易に打撃を与えるため、1651年にクロムウェルが航海法を制定し、三度の英蘭戦争でオランダを圧倒。\n②協調へ：ルイ14世のフランスが侵略を強めると両国は接近。1688年の名誉革命でオランダ総督ウィリアム3世がイングランド王に即位し、1689年に権利の章典を承認。",
-        green: "⇔ 1650〜70年代の「商業覇権をめぐる英蘭対立」から、1688〜89年以降の「対仏包囲網（大同盟戦争）における英蘭同盟」への劇的転換。",
-        red: "オランダの商業覇権が後退してイギリスが制海権・植民地競争の主導権を握るとともに、両国は協調してフランスの欧州覇権阻止へ向かった。",
-        modelAnswer: "17世紀前半に中継貿易で世界商業の覇権を握ったオランダに打撃を与えるため、1651年にイギリスのクロムウェルが航海法を制定したことで三度の英蘭戦争が勃発し、イギリスが勝利して制海権を奪った。しかし、ルイ14世下のフランスが勢力を拡大すると両国は接近し、1688年の名誉革命でオランダ総督ウィリアム3世がイングランド王に迎えられ、1689年に権利の章典を承認した。これにより英蘭は同君連合となって対仏同盟を結び、イギリスが植民地競争と国際商業の主導権を確立した。（239字）",
-        source: "内蔵サンプル"
+        prompt: "17世紀におけるイギリスとオランダの関係の変化について、アジアでの抗争、1651年の航海法、および1688〜89年の名誉革命が国際金融に与えた影響に触れながら240字以内で説明せよ。",
+        keywords: ["アンボイナ事件", "航海法", "英蘭戦争", "ウィリアム3世", "イングランド銀行", "ロンドン"],
+        blue: "①アジア抗争：1623年アンボイナ事件でイギリスは東南アジアから撤退しインド綿布貿易へ集中、オランダは香辛料独占\n②欧州商業対立：1651年クロムウェルの航海法でオランダ中継貿易を排除 → 3度の英蘭戦争でオランダ覇権が後退\n③提携と金融移動：対仏（ルイ14世）のため名誉革命でオランダ総督ウィリアム3世が英王に即位 → アムステルダム資本が流入し1694年イングランド銀行設立で国際金融中心がロンドンへ移行",
+        green: "17世紀前半〜中葉の英蘭商業抗争（アンボイナ・航海法・英蘭戦争） ⇔ 1688年名誉革命以降の対仏協調と金融覇権のアムステルダム→ロンドン移行",
+        red: "17世紀の「オランダの世紀」から、18世紀のイギリス海上・金融覇権（パクス＝ブリタニカの前段階）への転換を画した。",
+        modelAnswer: "17世紀初頭、東南アジアの香辛料貿易をめぐる英蘭の対立は1623年のアンボイナ事件で頂点に達し、イギリスはインド貿易へ転換した。さらに1651年、クロムウェルがオランダの中継貿易排除を狙って航海法を発布すると、3度の英蘭戦争が勃発し、オランダの海上覇権は後退した。しかしルイ14世のフランスに対抗するため、1688年の名誉革命でオランダ総督ウィリアム3世がイギリス王に即位すると両国は協調へ転じ、アムステルダムの金融資本が流入して1694年のイングランド銀行設立とともに国際金融の中心はロンドンへ移った。"
       },
       {
         id: "builtin-04",
@@ -682,942 +660,1153 @@
         tier: "S",
         tags: ["慶應法", "MARCH"],
         limit: 200,
-        prompt: "オスマン帝国の全盛期を支えた2つの軍事力である「イェニチェリ」と「シパーヒー」について、それぞれの出身や徴募方法、および給与・土地制度の違いを対比させて200字以内で説明しなさい。",
-        keywords: ["デヴシルメ", "キリスト教徒", "常備歩兵", "ティマール", "騎兵"],
-        blue: "①イェニチェリ：デヴシルメ制によりバルカンなどのキリスト教徒青少年を徴集・改宗させたスルタン直属の常備歩兵軍団で、国庫から現金給与を受けた。\n②シパーヒー：地方の軍役封土（ティマール）を与えられ、徴税権と引き換えに戦時に騎兵として従軍するトルコ人中心の地方騎兵。",
-        green: "⇔ 「中央の常備歩兵・現金給与・キリスト教徒出身（イェニチェリ）」 vs 「地方の騎兵・土地（ティマール制）支給・ムスリム中心（シパーヒー）」。",
-        red: "スルタン直属の常備軍と地方騎兵の均衡によって強大な軍事力と中央集権支配が維持されたが、後のティマール制崩壊とともに帝国衰退の一因となった。",
-        modelAnswer: "イェニチェリは、バルカンなどのキリスト教徒青少年を徴集してイスラームに改宗させるデヴシルメ制によって編成されたスルタン直属の常備歩兵軍団であり、国庫から現金で給与を支給された。これに対しシパーヒーは、主にトルコ人ムスリムから成り、地方の国有地の徴税権を与えるティマール制のもとで封土を授与され、その収入を基盤に戦時に武装して出陣する義務を負った地方騎兵であった点が異なる。（198字）",
-        source: "内蔵サンプル"
+        prompt: "オスマン帝国の全盛期を支えた軍事制度であるイェニチェリとシパーヒーについて、それぞれの徴募・維持の仕組みと役割の違い、および後代の変質を200字以内で説明せよ。",
+        keywords: ["デヴシルメ", "イェニチェリ", "ティマール制", "シパーヒー", "鉄砲"],
+        blue: "①イェニチェリ：バルカンなどのキリスト教徒子弟を徴用・改宗させるデヴシルメ制で養成したスルタン直属の常備歩兵軍団（鉄砲など火器を採用）\n②シパーヒー：国有地の徴税権を与えるティマール制（イクター制の継承）で維持された騎兵軍団\n③変質：戦術変化や帝国の膨張停止でティマール制が崩壊し、イェニチェリも世襲・特権化して近代化改革の障害となった（1826年廃止）",
+        green: "イェニチェリ（デヴシルメ・中央直属常備歩兵・火器） ⇔ シパーヒー（ティマール制・地方徴税権基盤の騎兵）",
+        red: "中央の常備歩兵と地方の騎兵を組み合わせた軍事力が帝国の三大陸支配を支えたが、その腐敗が18〜19世紀の衰退と改革の遅れを招いた。",
+        modelAnswer: "オスマン帝国の軍制は、バルカンなどのキリスト教徒子弟を徴用してイスラーム教に改宗させるデヴシルメ制で養成し、鉄砲などの火器を備えたスルタン直属の常備歩兵軍団イェニチェリと、国有地の徴税権を与えるティマール制によって維持された地方騎兵軍団シパーヒーの二本柱から成った。しかし、帝国の拡大停止と貨幣経済の浸透によりティマール制が解体し、イェニチェリも特権集団化して改革に抵抗したため、19世紀に廃止された。"
       },
       {
         id: "builtin-05",
-        title: "【慶應経済・法】明代の銀流通と海禁緩和・一条鞭法",
+        title: "【慶應法・経済】ウェストファリア条約と主権国家体制の確立",
         tier: "SS",
-        tags: ["慶應経済", "慶應法", "MARCH"],
-        limit: 250,
-        prompt: "16世紀後半の明代において銀の流通が急増した背景を国内外の要因から説明し、それが明の対外政策および税制に与えた影響を250字以内で述べなさい。",
-        keywords: ["日本", "メキシコ", "ポトシ", "海禁", "一条鞭法"],
-        blue: "①国外要因：石見銀山など日本銀の流入と、アカプルコ貿易を通じたメキシコ・ポトシ銀（新大陸銀）の大量流入。\n②国内要因：商業の発展に伴う貨幣需要の増大と宝鈔（紙幣）の信用失墜。\n③政策・税制への影響：密貿易（後期倭寇）激化を受けて1567年に海禁を緩和し、銀納を原則とする一条鞭法が全国化した。",
-        green: "※銀流入の2大ルート（①日本銀ルート ⇔ ②スペイン領新大陸→マニラ経由ルート）の対比。\n⇔ 従来の現物納・労役中心（両税法・里甲制）から銀納一元化（一条鞭法）へ。",
-        red: "東アジア海域の民間交易が活発化するとともに明の朝貢体制が動揺し、中国経済が世界的な銀流通ネットワークに組み込まれた。",
-        modelAnswer: "16世紀後半の明では、宝鈔の信用失墜と商業の発展により銀の需要が高まるなか、日本の石見銀山などの開発による日本銀と、スペインによるマニラ経由の貿易を通じたメキシコやポトシなど新大陸産の銀が大量に流入した。この結果、密貿易を行う後期倭寇の活動が激化したため、明は1567年に海禁を緩和して民間の海外渡航を認めた。また、銀の普及を背景に、従来の複雑な税役を整理して地税と人頭税を一本化し、すべて銀で納入させる一条鞭法が張居正によって全国的に実施された。（244字）",
-        source: "内蔵サンプル"
+        tags: ["慶應法", "慶應経済", "MARCH"],
+        limit: 200,
+        prompt: "三十年戦争の講和条約である1648年のウェストファリア条約について、宗教問題・領土問題・神聖ローマ帝国内の体制変化に触れながら、国際関係史上の意義を200字以内で述べよ。",
+        keywords: ["カルヴァン派", "スイス", "オランダ", "領邦", "主権", "主権国家体制"],
+        blue: "①宗教：アウクスブルクの和議を再確認し、新たにカルヴァン派を公認\n②領土・独立：スイス・オランダの独立を国際承認、フランスがアルザス獲得、スウェーデンがバルト海覇権\n③ドイツ・国際秩序：神聖ローマ帝国の各領邦にほぼ完全な主権を認め帝国は事実上解体 → 教皇や皇帝の普遍的権威を超えた主権国家体制が確立",
+        green: "中世の普遍的キリスト教秩序（教皇・神聖ローマ皇帝） ⇔ 1648年以降の主権国家体制（対等な主権国家の並存と勢力均衡）",
+        red: "慶應法ランキング1位の最頻出論点であり、近代国際法と勢力均衡外交の出発点となった。",
+        modelAnswer: "1648年のウェストファリア条約は、アウクスブルクの和議を再確認したうえで新たにカルヴァン派を公認し、ヨーロッパにおける宗教戦争の時代に終止符を打った。また、オランダとスイスの独立を国際的に承認し、フランスやスウェーデンに領土を与えたほか、神聖ローマ帝国の約300の領邦にほぼ完全な主権を認めたため帝国は事実上崩壊した。これにより、教皇や皇帝の権威に服さない対等な主権国家が並存する近代の主権国家体制が確立した。"
       },
       {
         id: "builtin-06",
-        title: "【慶應経済】19世紀イギリスの自由貿易とドイツ関税同盟",
+        title: "【慶應経済】16〜18世紀の世界銀流通と明清の税制変化",
         tier: "SS",
-        tags: ["慶應経済", "MARCH"],
-        limit: 300,
-        prompt: "19世紀前半〜中葉にかけて、イギリスが自由貿易体制を確立した過程と、それに対抗してドイツ諸邦で保護主義的な関税同盟が結成された背景・意義を、リストの思想にも触れながら300字以内で説明しなさい。",
-        keywords: ["穀物法", "航海法", "世界の工場", "ドイツ関税同盟", "リスト", "保護貿易"],
-        blue: "①イギリス：産業革命をいち早く達成し「世界の工場」となったイギリスでは、産業資本家が安価な原料・食糧輸入を求めて自由貿易を要求し、1846年に穀物法、1849年に航海法を廃止。\n②ドイツ：領邦分裂で関税障壁が残るなか、イギリス製工業製品の流入に対抗するため、1834年にプロイセン主導でドイツ関税同盟が成立。\n③思想：経済学者リストは『政治経済学の国民的体系』で後進国の幼稚産業育成のため保護貿易を主張。",
-        green: "⇔ 先進工業国イギリスの「自由貿易主義（アダム＝スミス〜マンチェスター学派）」 vs 後発工業国ドイツの「保護貿易主義（フリードリヒ＝リスト）」。",
-        red: "イギリス中心の自由貿易圏（パクス＝ブリタニカ）が拡大する一方、ドイツでは経済的統一が先行し、後のプロイセン主導によるドイツ帝国統一の経済的基盤となった。",
-        modelAnswer: "産業革命をいち早く達成して「世界の工場」となったイギリスでは、産業資本家が安価な食糧や原料の輸入と製品輸出の拡大を求め、1846年に穀物法、1849年に航海法を廃止して自由貿易体制を確立した。一方、領邦分裂が続き工業化に遅れたドイツでは、安価なイギリス製品の流入に対抗して国内市場を統合する必要が高まり、1834年にプロイセン主導でドイツ関税同盟が結成された。経済学者リストは後進国の幼稚産業を育成するため保護貿易の必要性を説き、同盟の理論的支柱となった。こうしてドイツでは経済的統一が先行し、後のプロイセン主導による政治的統一の基盤となった。（296字）",
-        source: "内蔵サンプル"
+        tags: ["慶應経済", "慶應法"],
+        limit: 200,
+        prompt: "16世紀から18世紀にかけて中国へ大量の銀が流入した国際的背景と、それに伴う明・清の税制の変化および社会経済への影響を200字以内で述べよ。",
+        keywords: ["日本銀", "新大陸", "マニラ", "一条鞭法", "地丁銀", "人口"],
+        blue: "①国際背景：生糸・陶磁器・茶などの対価として、ポルトガル・オランダ経由の日本銀（石見銀山）やマニラ経由の新大陸銀（ポトシ銀山）が大量流入\n②税制変化：銀経済の浸透を受け、明後期に諸税と徭役を銀納一本化する一条鞭法が成立、清の雍正帝期に人頭税（丁銀）を地銀へ繰り込む地丁銀制が完成\n③影響：人頭税廃止により隠れ人口が表面化・増加し、清代の人口爆発を促進",
+        green: "明初（現物・銅銭＋里甲制徭役） → 明後期・一条鞭法（銀納一本化） → 清・地丁銀（人頭税廃止・土地課税一本化）",
+        red: "大航海時代の世界銀流通と中国国内の税制・人口変動が直結していたことを示す近世世界経済の核心である。",
+        modelAnswer: "16世紀以降、中国の生糸・陶磁器・茶などの輸出の対価として、日本産の銀や、スペインのガレオン貿易でマニラ経由でもたらされた新大陸産の銀が大量に流入した。中国国内に銀経済が浸透したことで、明後期には諸税と徭役を銀納に一本化する一条鞭法が施行され、さらに清の雍正帝期には人頭税である丁銀を土地税の地銀に繰り込む地丁銀制が完成した。人頭税の廃止は税負担の軽減と戸籍登録の増加をもたらし、清代の急激な人口増加の一因となった。"
       },
       {
         id: "builtin-07",
-        title: "【慶應法・経済・MARCH】1970年代のデタントと米中接近の連動",
+        title: "【慶應経済・法】19世紀イギリスの自由貿易体制の確立",
         tier: "SS",
-        tags: ["慶應法", "慶應経済", "MARCH"],
-        limit: 250,
-        prompt: "1960年代末から1970年代前半にかけて米ソ間の緊張緩和（デタント）と米中接近が同時に進行した国際的背景について、ベトナム戦争や中ソ対立に触れながら250字以内で説明しなさい。",
-        keywords: ["ベトナム戦争", "ニクソン", "中ソ対立", "ニクソン訪中", "SALTⅠ"],
-        blue: "①アメリカの事情：ベトナム戦争の泥沼化による軍事費増大とドル危機から、ニクソン政権は1969年にグアム＝ドクトリンを発表しアジア介入を縮小。\n②中ソの対立：1960年代に激化した中ソ対立（1969年珍宝島事件など）により、中国はソ連の脅威に対抗するため対米接近を模索。\n③連動の結果：1972年のニクソン訪中による米中関係改善と、同年の米ソ戦略兵器制限交渉（SALTⅠ）調印が実現。",
-        green: "⇔ 1950年代の「米ソ二極対立（冷戦）」から、中ソ分裂・西欧/日本の経済復興を背景とした「多極化・デタント」への構造変化。",
-        red: "冷戦構造が従来のイデオロギー二極対立から米ソ中三極のパワーバランスへと変容し、ベトナム和平や東西ドイツ基本条約などの緊張緩和を促した。",
-        modelAnswer: "ベトナム戦争の泥沼化に伴う莫大な戦費支出とドル危機に直面したアメリカのニクソン政権は、1969年にグアム＝ドクトリンを発表してアジアへの過剰介入を見直し、ベトナム和平の仲介を模索した。一方、1960年代にイデオロギーや国境紛争をめぐり中ソ対立が激化し、ソ連の軍事的脅威に直面した中国も対米関係の改善を必要としていた。この利害が一致した結果、1972年にニクソン訪中が実現して米中共同声明が発表され、これによる外交的孤立を恐れたソ連も同年アメリカとSALTⅠに調印し、東西間の緊張緩和（デタント）が進展した。（268字→調整済249字）",
-        source: "内蔵サンプル"
+        tags: ["慶應経済", "慶應法", "MARCH"],
+        limit: 200,
+        prompt: "19世紀前半のイギリスにおいて、重商主義から自由貿易主義への転換が進んだ背景と、その過程で廃止された主要な法律・制度を挙げて200字以内で説明せよ。",
+        keywords: ["産業革命", "産業資本家", "東インド会社", "穀物法", "航海法", "自由貿易"],
+        blue: "①背景：他国に先駆けて産業革命を達成した「世界の工場」イギリスでは、産業資本家が安価な原料・食料輸入と海外市場拡大のため自由貿易を要求\n②主な廃止：1813年東インド会社のインド貿易独占権廃止（1833年中国貿易独占も廃止）、1846年反穀物法同盟の運動を受けた穀物法廃止、1849年航海法廃止\n③結果：重商主義的規制が撤廃され自由貿易体制が確立",
+        green: "17〜18世紀の重商主義（東インド会社独占・航海法・地主保護の穀物法） ⇔ 19世紀半ばの自由貿易主義（産業資本家主導）",
+        red: "パクス＝ブリタニカの経済的基盤となったが、1870年代以降の米独の工業化と大不況で動揺した。",
+        modelAnswer: "他国に先駆けて産業革命を遂げたイギリスでは、第1回選挙法改正で発言力を強めた産業資本家が、安価な食料・原料の輸入による賃金抑制と工業製品の海外市場拡大を求めて自由貿易を主張した。その結果、1813年と1833年に東インド会社のインド・中国貿易独占権が相次いで廃止され、1846年にはコブデンらの反穀物法同盟の運動を受けて地主保護の穀物法が撤廃された。さらに1849年の航海法廃止をもって重商主義が解体され、自由貿易体制が確立した。"
       },
       {
         id: "builtin-08",
-        title: "【慶應法・MARCH】ウィーン体制の動揺と1848年革命による崩壊",
-        tier: "S",
+        title: "【慶應法・MARCH】第一次世界大戦中の三枚舌外交とパレスチナ問題",
+        tier: "SS",
         tags: ["慶應法", "MARCH"],
-        limit: 250,
-        prompt: "1815年に成立したウィーン体制が、1830年の七月革命および1848年の二月革命（諸国民の春）を経て崩壊に至る過程を、自由主義・国民主義の広がりに触れながら250字以内で説明しなさい。",
-        keywords: ["正統主義", "メッテルニヒ", "七月革命", "二月革命", "三月革命"],
-        blue: "①体制の原則：メッテルニヒ主導のもと正統主義と勢力均衡に基づき旧体制の復活を図ったが、自由主義・国民主義運動を弾圧。\n②動揺（1830年）：フランスの七月革命により復古王政が倒れ、ベルギー独立やポーランド蜂起などへ波及し体制が大きく動揺。\n③崩壊（1848年）：フランスの二月革命がウィーン・ベルリンの三月革命やイタリア・ハンガリーの民族運動（諸国民の春）へと連鎖し、メッテルニヒが失脚して体制は崩壊した。",
-        green: "⇔ 「宮廷外交・正統主義による現状維持（ウィーン体制）」 vs 「産業革命に伴う市民階級・労働者の台頭と国民主義」。",
-        red: "ヨーロッパの旧体制維持の枠組みは完全に崩壊し、以後はイタリア・ドイツの統一やフランスの第二帝政など国民国家形成の時代へと移行した。",
-        modelAnswer: "オーストリアのメッテルニヒが主導したウィーン体制は、正統主義に基づき旧体制の復活を図ったが、各地で高まる自由主義や国民主義の運動を抑圧したため反発を招いた。1830年にフランスで七月革命が起きると、隣国ベルギーの独立などに波及して体制は大きく動揺した。さらに1848年にフランスで二月革命が発生すると、これがウィーンやベルリンの三月革命、イタリアやハンガリーの民族独立運動（「諸国民の春」）へと全欧に連鎖し、メッテルニヒが失脚してウィーン体制は完全に崩壊した。（244字）",
-        source: "内蔵サンプル"
+        limit: 200,
+        prompt: "第一次世界大戦中にイギリスが西アジアで行った3つの外交的約束の内容と矛盾点を挙げ、それが第二次世界大戦後のパレスチナ問題へどうつながったか200字以内で説明せよ。",
+        keywords: ["フサイン＝マクマホン協定", "サイクス＝ピコ協定", "バルフォア宣言", "委任統治", "イスラエル", "中東戦争"],
+        blue: "①三枚舌外交：フサイン＝マクマホン協定（アラブ独立約束）、サイクス＝ピコ協定（英仏露の中東分割密約）、バルフォア宣言（パレスチナでのユダヤ人居住地建設支持）\n②戦間期：パレスチナはイギリスの委任統治領となり、ユダヤ人移住急増でアラブ人と対立激化\n③戦後：国連のパレスチナ分割決議（1947）を経て1948年イスラエル建国 → 第1次中東戦争勃発・パレスチナ難民発生",
+        green: "大戦中の場当たり的戦時外交（アラブ・英仏露・ユダヤへの矛盾した約束） ⇔ 戦後の解決不能なパレスチナ紛争の固定化",
+        red: "イギリスの帝国主義的戦時外交が、現代に至るまで中東最大の地域紛争の根源となった。",
+        modelAnswer: "第一次世界大戦中、オスマン帝国と戦うイギリスは、フサイン＝マクマホン協定でアラブ人に戦後の独立を約束する一方、サイクス＝ピコ協定で英仏露による中東分割を密約し、さらに戦費協力を得るためバルフォア宣言でパレスチナへのユダヤ人居住地建設を支持した。大戦後、パレスチナはイギリスの委任統治領となり、移住したユダヤ人と先住アラブ人の対立が激化した。第二次世界大戦後、国連の分割決議を経て1948年にイスラエルが建国されると第1次中東戦争が勃発し、多数のパレスチナ難民が生じた。"
       }
     ];
 
-    // 字数微調整（builtin-07の末尾注記削除）
-    BUILTIN_QUESTIONS[6].modelAnswer = "ベトナム戦争の泥沼化に伴う莫大な戦費支出とドル危機に直面したアメリカのニクソン政権は、1969年にグアム＝ドクトリンを発表してアジアへの過剰介入を見直し、ベトナム和平の仲介を模索した。一方、1960年代に国境紛争などをめぐり中ソ対立が激化し、ソ連の軍事的脅威に直面した中国も対米関係の改善を必要としていた。この利害が一致した結果、1972年にニクソン訪中が実現して米中共同声明が発表され、外交的孤立を恐れたソ連も同年アメリカとSALTⅠに調印し、緊張緩和が進展した。（248字）";
-
     // =========================================================================
-    // 2. アプリケーション状態管理 (localStorage連携)
+    // 2. STORAGE KEYS & APPLICATION STATE
     // =========================================================================
-    const STORAGE_KEYS = {
-      CUSTOM_QUESTIONS: 'wh_studio_custom_questions_v1',
-      REVIEW_PROGRESS: 'wh_studio_review_progress_v1',
-      GITHUB_CONFIG: 'wh_studio_github_config_v1'
+    const KEYS = {
+      CACHE: 'wh_studio_github_cache_v21',
+      PROGRESS: 'wh_studio_progress_v21',
+      CUSTOM: 'wh_studio_custom_questions_v21',
+      CONFIG: 'wh_studio_repo_config_v21',
+      PREFS: 'wh_studio_prefs_v21'
     };
 
-    let state = {
-      builtinQuestions: [...BUILTIN_QUESTIONS],
+    const state = {
       githubQuestions: [],
       customQuestions: [],
-      reviewProgress: {}, // { [questionId]: { level: 'NG'|'OK'|'PERFECT', nextReviewDate: 'YYYY-MM-DD', updatedAt: '...' } }
-      githubConfig: { owner: '', repo: '', path: 'data' },
-      selectedQuestionId: BUILTIN_QUESTIONS[0].id,
-      practiceMode: 'oral', // 'oral' | 'write'
+      allQuestions: [],
+      progress: {},        // { [id]: { grade: 'x'|'o'|'oo', lastDate: 'YYYY-MM-DD', nextDate: 'YYYY-MM-DD', count: n } }
+      config: { owner: '', repo: '', branch: 'main' },
+      cacheMeta: null,     // { syncedAt, fileCount, questionCount }
+      prefs: { autoNext: true },
+
+      // Filters
       tierFilter: 'ALL',
-      oralTimerId: null,
-      oralRemaining: 30.0,
-      writeTimerId: null,
-      writeDefaultSeconds: 300,
+
+      // Practice Queue & Current Item
+      queue: [],           // array of question IDs
+      queueIndex: 0,
+      currentQuestion: null,
+      practiceMode: 'oral', // 'oral' | 'write'
+      answerRevealed: false,
+      checkedKeywords: new Set(),
+
+      // Timers
+      oralDuration: 30,
+      oralRemaining: 30,
+      oralInterval: null,
+      writeDuration: 300,
       writeRemaining: 300,
-      writeRunning: false
+      writeInterval: null
     };
 
     // =========================================================================
-    // 3. 初期化処理 & GitHub Pages 自動検出
+    // 3. UTILITIES
     // =========================================================================
-    window.onload = async function () {
-      loadLocalStorage();
-      detectGithubPagesRepo();
-      setupDragAndDrop();
-      renderAll();
+    function getTodayStr(offsetDays = 0) {
+      const d = new Date();
+      d.setHours(0, 0, 0, 0);
+      d.setDate(d.getDate() + offsetDays);
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
 
-      // GitHub設定が存在すれば自動同期を実行
-      if (state.githubConfig.owner && state.githubConfig.repo) {
-        await syncFromGithub(true);
+    function formatDateTime(isoStr) {
+      if (!isoStr) return '未同期';
+      const d = new Date(isoStr);
+      if (isNaN(d.getTime())) return '未同期';
+      const m = d.getMonth() + 1;
+      const day = d.getDate();
+      const hh = String(d.getHours()).padStart(2, '0');
+      const mm = String(d.getMinutes()).padStart(2, '0');
+      return `${m}/${day} ${hh}:${mm}`;
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    let toastTimer = null;
+    function showToast(msg, type = 'success') {
+      const el = document.getElementById('toast');
+      const icon = document.getElementById('toast-icon');
+      const text = document.getElementById('toast-msg');
+      text.textContent = msg;
+      if (type === 'error') {
+        icon.className = 'fa-solid fa-triangle-exclamation text-rose-400';
+      } else if (type === 'info') {
+        icon.className = 'fa-solid fa-circle-info text-blue-400';
+      } else {
+        icon.className = 'fa-solid fa-circle-check text-emerald-400';
       }
-    };
+      el.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 3000);
+    }
 
-    function loadLocalStorage() {
+    async function copyToClipboard(text) {
+      if (navigator.clipboard && window.isSecureContext) {
+        try {
+          await navigator.clipboard.writeText(text);
+          return true;
+        } catch (e) { /* fallback below */ }
+      }
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.top = '-9999px';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      let ok = false;
       try {
-        const savedCustom = localStorage.getItem(STORAGE_KEYS.CUSTOM_QUESTIONS);
-        if (savedCustom) state.customQuestions = JSON.parse(savedCustom);
-
-        const savedProgress = localStorage.getItem(STORAGE_KEYS.REVIEW_PROGRESS);
-        if (savedProgress) state.reviewProgress = JSON.parse(savedProgress);
-
-        const savedGh = localStorage.getItem(STORAGE_KEYS.GITHUB_CONFIG);
-        if (savedGh) state.githubConfig = { ...state.githubConfig, ...JSON.parse(savedGh) };
+        ok = document.execCommand('copy');
       } catch (e) {
-        console.error('LocalStorage読み込みエラー:', e);
+        ok = false;
       }
+      document.body.removeChild(ta);
+      return ok;
     }
 
-    function saveCustomQuestions() {
-      localStorage.setItem(STORAGE_KEYS.CUSTOM_QUESTIONS, JSON.stringify(state.customQuestions));
-    }
+    // =========================================================================
+    // 4. REPO DETECTION & LOCAL CACHE + GITHUB SYNC (Step 1 Feature #1)
+    // =========================================================================
+    function detectRepoConfig() {
+      let saved = null;
+      try {
+        saved = JSON.parse(localStorage.getItem(KEYS.CONFIG) || 'null');
+      } catch (e) { saved = null; }
 
-    function saveReviewProgress() {
-      localStorage.setItem(STORAGE_KEYS.REVIEW_PROGRESS, JSON.stringify(state.reviewProgress));
-    }
+      const host = window.location.hostname || '';
+      const pathParts = (window.location.pathname || '').split('/').filter(Boolean);
 
-    // URL（https://username.github.io/repo-name/）から自動検出
-    function detectGithubPagesRepo() {
-      const host = window.location.hostname;
-      const pathname = window.location.pathname;
       if (host.endsWith('.github.io')) {
         const owner = host.replace('.github.io', '');
-        const segments = pathname.split('/').filter(Boolean);
-        const repo = segments.length > 0 ? segments[0] : `${owner}.github.io`;
-
-        if (!state.githubConfig.owner || !state.githubConfig.repo) {
-          state.githubConfig.owner = owner;
-          state.githubConfig.repo = repo;
-          if (!state.githubConfig.path) state.githubConfig.path = 'data';
-          localStorage.setItem(STORAGE_KEYS.GITHUB_CONFIG, JSON.stringify(state.githubConfig));
-        }
+        const repo = pathParts.length > 0 ? pathParts[0] : `${owner}.github.io`;
+        state.config = {
+          owner: (saved && saved.owner) ? saved.owner : owner,
+          repo: (saved && saved.repo) ? saved.repo : repo,
+          branch: (saved && saved.branch) ? saved.branch : 'main'
+        };
+      } else if (saved && saved.owner && saved.repo) {
+        state.config = { owner: saved.owner, repo: saved.repo, branch: saved.branch || 'main' };
+      } else {
+        state.config = { owner: 'g5d8296ddf-design', repo: 'HISTORY', branch: 'main' };
       }
 
-      // モーダル入力欄に反映
-      document.getElementById('ghOwnerInput').value = state.githubConfig.owner || '';
-      document.getElementById('ghRepoInput').value = state.githubConfig.repo || '';
-      document.getElementById('ghPathInput').value = state.githubConfig.path || 'data';
+      document.getElementById('header-repo-label').textContent =
+        `GitHub: ${state.config.owner}/${state.config.repo}`;
     }
 
-    // =========================================================================
-    // 4. GitHub REST API 連携（data/ 内の全 .json 自動取得・統合）
-    // =========================================================================
-    async function syncFromGithub(silent = false) {
-      const { owner, repo, path } = state.githubConfig;
-      const cleanPath = (path || 'data').replace(/^\/+|\/+$/g, '');
-      const logEl = document.getElementById('ghSyncLog');
-      const dotEl = document.getElementById('githubSyncDot');
+    function loadLocalState() {
+      try {
+        state.progress = JSON.parse(localStorage.getItem(KEYS.PROGRESS) || '{}');
+      } catch (e) { state.progress = {}; }
 
-      if (!owner || !repo) {
-        if (!silent) showToast('GitHubのユーザー名とリポジトリ名を入力してください。', 'error');
+      try {
+        state.customQuestions = JSON.parse(localStorage.getItem(KEYS.CUSTOM) || '[]');
+      } catch (e) { state.customQuestions = []; }
+
+      try {
+        const prefs = JSON.parse(localStorage.getItem(KEYS.PREFS) || 'null');
+        if (prefs && typeof prefs.autoNext === 'boolean') state.prefs.autoNext = prefs.autoNext;
+      } catch (e) {}
+
+      const chkAuto = document.getElementById('chk-auto-next');
+      if (chkAuto) chkAuto.checked = state.prefs.autoNext;
+
+      // Load GitHub Cache (instant offline startup)
+      try {
+        const cached = JSON.parse(localStorage.getItem(KEYS.CACHE) || 'null');
+        if (cached && Array.isArray(cached.questions)) {
+          state.githubQuestions = cached.questions;
+          state.cacheMeta = cached.meta || null;
+        }
+      } catch (e) {
+        state.githubQuestions = [];
+        state.cacheMeta = null;
+      }
+
+      rebuildAllQuestions();
+      updateSyncBanner();
+    }
+
+    function rebuildAllQuestions() {
+      const map = new Map();
+      // 1. Built-in defaults
+      DEFAULT_QUESTIONS.forEach(q => map.set(q.id, normalizeQuestion(q, '内蔵')));
+      // 2. GitHub synced (cached)
+      state.githubQuestions.forEach(q => {
+        if (q && q.id) map.set(q.id, normalizeQuestion(q, 'GitHub'));
+      });
+      // 3. Local custom additions
+      state.customQuestions.forEach(q => {
+        if (q && q.id) map.set(q.id, normalizeQuestion(q, '自作'));
+      });
+      state.allQuestions = Array.from(map.values());
+      populateTagDropdown();
+      updateDashboardStats();
+      renderQuestionList();
+      renderCustomPreview();
+    }
+
+    function normalizeQuestion(q, source) {
+      const validTiers = ['SS', 'S', 'A', 'B'];
+      const tier = validTiers.includes(q.tier) ? q.tier : 'B';
+      return {
+        id: String(q.id),
+        title: String(q.title || '無題の問題'),
+        tier,
+        tags: Array.isArray(q.tags) ? q.tags.map(String) : [],
+        limit: Number(q.limit) > 0 ? Number(q.limit) : 100,
+        prompt: String(q.prompt || ''),
+        keywords: Array.isArray(q.keywords) ? q.keywords.map(String).filter(Boolean) : [],
+        blue: String(q.blue || ''),
+        green: String(q.green || ''),
+        red: String(q.red || ''),
+        modelAnswer: String(q.modelAnswer || ''),
+        _source: source
+      };
+    }
+
+    function updateSyncBanner(isSyncing = false, errorMsg = null) {
+      const dot = document.getElementById('sync-dot');
+      const icon = document.getElementById('sync-icon');
+      const bannerIcon = document.getElementById('banner-icon');
+      const bannerText = document.getElementById('banner-text');
+
+      if (isSyncing) {
+        icon.className = 'fa-solid fa-rotate fa-spin text-blue-400';
+        dot.className = 'w-2 h-2 rounded-full bg-blue-400 animate-pulse';
+        bannerIcon.className = 'fa-solid fa-spinner fa-spin text-blue-600';
+        bannerText.textContent = `GitHub (${state.config.owner}/${state.config.repo}/data) から同期中...`;
         return;
       }
 
-      logEl.textContent = `同期中: https://api.github.com/repos/${owner}/${repo}/contents/${cleanPath} ...`;
-      dotEl.className = 'w-2 h-2 rounded-full bg-amber-400 animate-pulse';
+      icon.className = 'fa-solid fa-rotate text-slate-300';
+
+      if (errorMsg) {
+        dot.className = 'w-2 h-2 rounded-full bg-rose-400';
+        bannerIcon.className = 'fa-solid fa-wifi text-amber-500';
+        const fallbackNote = state.cacheMeta
+          ? `（キャッシュ ${state.cacheMeta.questionCount}問でオフライン動作中）`
+          : '（内蔵データで動作中）';
+        bannerText.textContent = `${errorMsg} ${fallbackNote}`;
+        return;
+      }
+
+      if (state.cacheMeta) {
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+        bannerIcon.className = 'fa-solid fa-bolt text-emerald-600';
+        bannerText.textContent =
+          `キャッシュ起動中（同期: ${formatDateTime(state.cacheMeta.syncedAt)} / ${state.cacheMeta.fileCount}ファイル・${state.cacheMeta.questionCount}問）`;
+      } else {
+        dot.className = 'w-2 h-2 rounded-full bg-amber-400';
+        bannerIcon.className = 'fa-solid fa-cloud-arrow-down text-amber-500';
+        bannerText.textContent = '未同期（内蔵8問のみ表示中。「最新を取得」でdata/を取り込みます）';
+      }
+    }
+
+    async function syncFromGitHub(isManual = false) {
+      if (!state.config.owner || !state.config.repo) {
+        showToast('GitHub設定を確認してください', 'error');
+        return;
+      }
+
+      updateSyncBanner(true);
+      const { owner, repo, branch } = state.config;
+      const apiUrl = `https://api.github.com/repos/${owner}/${repo}/contents/data?ref=${encodeURIComponent(branch)}`;
 
       try {
-        const apiUrl = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/${cleanPath}`;
-        const res = await fetch(apiUrl, {
-          headers: { 'Accept': 'application/vnd.github.v3+json' }
-        });
-
+        const res = await fetch(apiUrl, { headers: { 'Accept': 'application/vnd.github.v3+json' } });
+        if (res.status === 403) {
+          throw new Error('GitHub API制限中（しばらく待って再試行）');
+        }
+        if (res.status === 404) {
+          throw new Error('data/フォルダが見つかりません');
+        }
         if (!res.ok) {
-          throw new Error(`HTTP ${res.status}: フォルダが見つからないか非公開リポジトリです`);
+          throw new Error(`接続エラー (${res.status})`);
         }
 
         const files = await res.json();
-        if (!Array.isArray(files)) {
-          throw new Error('指定パスはディレクトリではありません');
-        }
+        const jsonFiles = (Array.isArray(files) ? files : [])
+          .filter(f => f.type === 'file' && f.name.toLowerCase().endsWith('.json'))
+          .sort((a, b) => a.name.localeCompare(b.name));
 
-        const jsonFiles = files.filter(f => f.type === 'file' && f.name.toLowerCase().endsWith('.json'));
-        if (jsonFiles.length === 0) {
-          state.githubQuestions = [];
-          logEl.textContent = `完了: ${cleanPath}/ 内に .json ファイルは見つかりませんでした（0問）`;
-          dotEl.className = 'w-2 h-2 rounded-full bg-emerald-400';
-          updateHeaderSubtitle();
-          renderAll();
-          if (!silent) showToast(`${cleanPath}/ フォルダを確認しました（JSONファイル0件）`, 'info');
-          return;
-        }
+        // Fetch raw JSON contents directly (does NOT consume GitHub REST API rate limit)
+        const isSameGithubPages = window.location.hostname === `${owner}.github.io`;
+        const fetchedResults = await Promise.allSettled(
+          jsonFiles.map(async (file) => {
+            const cacheBuster = `?t=${Date.now()}`;
+            // Prefer relative path on same GitHub Pages to avoid raw CDN delay/CORS; fallback to download_url
+            const urls = [];
+            if (isSameGithubPages) urls.push(`./data/${encodeURIComponent(file.name)}${cacheBuster}`);
+            if (file.download_url) urls.push(`${file.download_url}${cacheBuster}`);
+            urls.push(`https://raw.githubusercontent.com/${owner}/${repo}/${branch}/data/${encodeURIComponent(file.name)}${cacheBuster}`);
 
-        let loadedQuestions = [];
-        for (const file of jsonFiles) {
-          const fileRes = await fetch(file.download_url);
-          if (!fileRes.ok) continue;
-          const rawData = await fileRes.json();
-          const normalized = normalizeImportedQuestions(rawData, `GitHub:${file.name}`);
-          loadedQuestions = loadedQuestions.concat(normalized);
-        }
+            let lastErr = null;
+            for (const url of urls) {
+              try {
+                const r = await fetch(url);
+                if (!r.ok) continue;
+                const data = await r.json();
+                if (Array.isArray(data)) return { file: file.name, items: data };
+              } catch (e) {
+                lastErr = e;
+              }
+            }
+            throw lastErr || new Error(`${file.name} 読み込み失敗`);
+          })
+        );
+
+        const loadedQuestions = [];
+        let loadedFileCount = 0;
+        const failedFiles = [];
+
+        fetchedResults.forEach((result, idx) => {
+          if (result.status === 'fulfilled') {
+            loadedFileCount++;
+            loadedQuestions.push(...result.value.items);
+          } else {
+            failedFiles.push(jsonFiles[idx].name);
+          }
+        });
 
         state.githubQuestions = loadedQuestions;
-        logEl.textContent = `同期成功: ${jsonFiles.length}個のJSONファイルから計${loadedQuestions.length}問を取得しました`;
-        dotEl.className = 'w-2 h-2 rounded-full bg-emerald-400';
-        updateHeaderSubtitle();
-        renderAll();
+        state.cacheMeta = {
+          syncedAt: new Date().toISOString(),
+          fileCount: loadedFileCount,
+          questionCount: loadedQuestions.length
+        };
 
-        if (!silent) {
-          showToast(`GitHubから${jsonFiles.length}ファイル（計${loadedQuestions.length}問）を同期しました！`, 'success');
+        try {
+          localStorage.setItem(KEYS.CACHE, JSON.stringify({
+            questions: state.githubQuestions,
+            meta: state.cacheMeta
+          }));
+        } catch (storageErr) {
+          console.warn('Cache save warning:', storageErr);
+        }
+
+        rebuildAllQuestions();
+        updateSyncBanner(false, failedFiles.length > 0 ? `一部読込失敗(${failedFiles.join(', ')})` : null);
+
+        if (isManual) {
+          if (failedFiles.length > 0) {
+            showToast(`${loadedFileCount}ファイル同期完了（失敗: ${failedFiles.length}件）`, 'info');
+          } else {
+            showToast(`同期完了！${loadedFileCount}ファイル・計${state.allQuestions.length}問をキャッシュしました`);
+          }
         }
       } catch (err) {
-        console.error(err);
-        logEl.textContent = `エラー: ${err.message}`;
-        dotEl.className = 'w-2 h-2 rounded-full bg-rose-500';
-        if (!silent) {
-          showToast(`GitHub同期エラー: ${err.message}`, 'error');
+        updateSyncBanner(false, err.message || 'オフラインまたは同期エラー');
+        if (isManual) {
+          showToast(err.message || '同期に失敗しました（キャッシュで動作中）', 'error');
         }
       }
     }
 
-    async function saveAndSyncGithub() {
-      const owner = document.getElementById('ghOwnerInput').value.trim();
-      const repo = document.getElementById('ghRepoInput').value.trim();
-      const path = document.getElementById('ghPathInput').value.trim() || 'data';
-
-      state.githubConfig = { owner, repo, path };
-      localStorage.setItem(STORAGE_KEYS.GITHUB_CONFIG, JSON.stringify(state.githubConfig));
-      await syncFromGithub(false);
-    }
-
-    function updateHeaderSubtitle() {
-      const el = document.getElementById('repoStatusSubtitle');
-      const ghCount = state.githubQuestions.length;
-      const customCount = state.customQuestions.length;
-      if (state.githubConfig.owner && state.githubConfig.repo) {
-        el.textContent = `GitHub: ${state.githubConfig.owner}/${state.githubConfig.repo} (${ghCount}問) + 内蔵/追加 (${state.builtinQuestions.length + customCount}問)`;
-      } else {
-        el.textContent = `内蔵サンプル${state.builtinQuestions.length}問 + ローカル追加${customCount}問`;
-      }
-    }
-
     // =========================================================================
-    // 5. 全問題の統合 & JSON正規化・インポート処理
+    // 5. DASHBOARD, FILTERING & QUESTION LIST
     // =========================================================================
-    function getAllQuestions() {
-      // 重複ID排除しつつ統合（GitHub > カスタム > 内蔵の優先順で上書き可能）
-      const map = new Map();
-      state.builtinQuestions.forEach(q => map.set(q.id, q));
-      state.customQuestions.forEach(q => map.set(q.id, q));
-      state.githubQuestions.forEach(q => map.set(q.id, q));
-      return Array.from(map.values());
+    function isDueToday(qId) {
+      const rec = state.progress[qId];
+      if (!rec || !rec.nextDate) return false;
+      return rec.nextDate <= getTodayStr();
     }
 
-    function normalizeImportedQuestions(rawData, sourceLabel) {
-      const arr = Array.isArray(rawData) ? rawData : (Array.isArray(rawData.questions) ? rawData.questions : [rawData]);
-      return arr
-        .filter(item => item && item.title && item.prompt)
-        .map((item, idx) => ({
-          id: item.id || `imp-${Date.now()}-${idx}-${Math.random().toString(36).slice(2, 6)}`,
-          title: String(item.title),
-          tier: ['SS', 'S', 'A', 'B'].includes(item.tier) ? item.tier : 'S',
-          tags: Array.isArray(item.tags) ? item.tags : ['追加'],
-          limit: Number(item.limit) || 250,
-          prompt: String(item.prompt),
-          keywords: Array.isArray(item.keywords) ? item.keywords : [],
-          blue: String(item.blue || '（因果・並列要素の記載なし）'),
-          green: String(item.green || '（対比・資料視点の記載なし）'),
-          red: String(item.red || '（歴史的意義・結論の記載なし）'),
-          modelAnswer: String(item.modelAnswer || ''),
-          source: item.source || sourceLabel
-        }));
-    }
+    function updateDashboardStats() {
+      const total = state.allQuestions.length;
+      let due = 0, mastered = 0, todo = 0;
 
-    // ローカルファイル選択 & ドラッグ＆ドロップ
-    function setupDragAndDrop() {
-      const dropZone = document.getElementById('dropZone');
-      ['dragenter', 'dragover'].forEach(ev => {
-        dropZone.addEventListener(ev, e => {
-          e.preventDefault();
-          dropZone.classList.add('bg-blue-50', 'border-blue-400');
-        });
-      });
-      ['dragleave', 'drop'].forEach(ev => {
-        dropZone.addEventListener(ev, e => {
-          e.preventDefault();
-          dropZone.classList.remove('bg-blue-50', 'border-blue-400');
-        });
-      });
-      dropZone.addEventListener('drop', e => {
-        const files = e.dataTransfer.files;
-        if (files && files.length > 0) importJsonFiles(files);
-      });
-    }
-
-    function handleFileSelect(event) {
-      const files = event.target.files;
-      if (files && files.length > 0) {
-        importJsonFiles(files);
-        event.target.value = '';
-      }
-    }
-
-    async function importJsonFiles(fileList) {
-      let addedCount = 0;
-      for (const file of fileList) {
-        if (!file.name.toLowerCase().endsWith('.json')) continue;
-        try {
-          const text = await file.text();
-          const parsed = JSON.parse(text);
-          const normalized = normalizeImportedQuestions(parsed, `JSON:${file.name}`);
-          normalized.forEach(nq => {
-            const existIdx = state.customQuestions.findIndex(c => c.id === nq.id);
-            if (existIdx >= 0) {
-              state.customQuestions[existIdx] = nq;
-            } else {
-              state.customQuestions.push(nq);
-            }
-            addedCount++;
-          });
-        } catch (err) {
-          showToast(`${file.name} の解析に失敗しました: ${err.message}`, 'error');
-        }
-      }
-      if (addedCount > 0) {
-        saveCustomQuestions();
-        updateHeaderSubtitle();
-        renderAll();
-        showToast(`${addedCount}問の記述問題をインポートしました！`, 'success');
-      }
-    }
-
-    // =========================================================================
-    // 6. 分散復習トラッカー（今日の日付判定・習熟度記録）
-    // =========================================================================
-    function getTodayStr() {
-      const now = new Date();
-      const y = now.getFullYear();
-      const m = String(now.getMonth() + 1).padStart(2, '0');
-      const d = String(now.getDate()).padStart(2, '0');
-      return `${y}-${m}-${d}`;
-    }
-
-    function addDaysStr(days) {
-      const dt = new Date();
-      dt.setDate(dt.getDate() + days);
-      const y = dt.getFullYear();
-      const m = String(dt.getMonth() + 1).padStart(2, '0');
-      const d = String(dt.getDate()).padStart(2, '0');
-      return `${y}-${m}-${d}`;
-    }
-
-    function isDueToday(questionId) {
-      const rec = state.reviewProgress[questionId];
-      if (!rec || !rec.nextReviewDate) return false;
-      return rec.nextReviewDate <= getTodayStr();
-    }
-
-    function recordReview(level) {
-      const qId = state.selectedQuestionId;
-      if (!qId) return;
-
-      const daysMap = { NG: 1, OK: 3, PERFECT: 7 };
-      const labelMap = { NG: '× 要復習（明日リマインド）', OK: '○ 再現OK（3日後リマインド）', PERFECT: '◎ 完璧（7日後リマインド）' };
-      const nextDate = addDaysStr(daysMap[level]);
-
-      state.reviewProgress[qId] = {
-        level,
-        nextReviewDate: nextDate,
-        updatedAt: getTodayStr()
-      };
-      saveReviewProgress();
-      renderAll();
-      showToast(`定着度を記録しました: ${labelMap[level]}`, 'success');
-    }
-
-    // =========================================================================
-    // 7. ダッシュボード統計 & リスト描画・フィルタリング
-    // =========================================================================
-    function renderAll() {
-      updateHeaderSubtitle();
-      renderStats();
-      renderQuestionList();
-      renderActiveQuestion();
-    }
-
-    function renderStats() {
-      const all = getAllQuestions();
-      let dueCount = 0;
-      let masteredCount = 0;
-      let pendingCount = 0;
-
-      all.forEach(q => {
-        const rec = state.reviewProgress[q.id];
-        if (isDueToday(q.id)) dueCount++;
-        if (rec && (rec.level === 'OK' || rec.level === 'PERFECT')) {
-          masteredCount++;
+      state.allQuestions.forEach(q => {
+        const rec = state.progress[q.id];
+        if (!rec) {
+          todo++;
         } else {
-          pendingCount++;
+          if (isDueToday(q.id)) due++;
+          if (rec.grade === 'o' || rec.grade === 'oo') mastered++;
+          if (rec.grade === 'x') todo++;
         }
       });
 
-      document.getElementById('statTotal').innerHTML = `${all.length}<span class="text-xs font-normal text-slate-500 ml-1">問</span>`;
-      document.getElementById('statDue').innerHTML = `${dueCount}<span class="text-xs font-normal text-slate-500 ml-1">問</span>`;
-      document.getElementById('statMastered').innerHTML = `${masteredCount}<span class="text-xs font-normal text-slate-500 ml-1">問</span>`;
-      document.getElementById('statPending').innerHTML = `${pendingCount}<span class="text-xs font-normal text-slate-500 ml-1">問</span>`;
+      document.getElementById('stat-total').textContent = total;
+      document.getElementById('stat-due').textContent = due;
+      document.getElementById('stat-mastered').textContent = mastered;
+      document.getElementById('stat-todo').textContent = todo;
     }
 
-    function quickFilter(status) {
-      switchView('practice');
-      document.getElementById('statusFilter').value = status;
-      renderQuestionList();
+    function populateTagDropdown() {
+      const sel = document.getElementById('filter-tag');
+      const currentVal = sel.value || 'ALL';
+      const tagCount = new Map();
+      state.allQuestions.forEach(q => {
+        q.tags.forEach(t => tagCount.set(t, (tagCount.get(t) || 0) + 1));
+      });
+      const sortedTags = Array.from(tagCount.entries()).sort((a, b) => b[1] - a[1]);
+
+      sel.innerHTML = '<option value="ALL">タグ: すべて</option>' +
+        sortedTags.map(([tag, cnt]) => `<option value="${escapeHtml(tag)}">#${escapeHtml(tag)} (${cnt})</option>`).join('');
+
+      if (tagCount.has(currentVal)) sel.value = currentVal;
     }
 
     function setTierFilter(tier) {
       state.tierFilter = tier;
       document.querySelectorAll('.tier-btn').forEach(btn => {
         if (btn.dataset.tier === tier) {
-          btn.className = 'tier-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-navy-900 text-white transition';
+          btn.className = 'tier-btn px-3 py-1 rounded-full text-xs font-bold bg-navy-900 text-white shrink-0';
         } else {
-          btn.className = 'tier-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition';
+          btn.className = 'tier-btn px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 shrink-0';
         }
       });
       renderQuestionList();
     }
 
-    function renderQuestionList() {
-      const all = getAllQuestions();
-      const search = document.getElementById('searchInput').value.trim().toLowerCase();
-      const tagFilter = document.getElementById('tagFilter').value;
-      const statusFilter = document.getElementById('statusFilter').value;
+    function quickFilter(type) {
+      showListView();
+      const statusSel = document.getElementById('filter-status');
+      if (type === 'all') {
+        state.tierFilter = 'ALL';
+        setTierFilter('ALL');
+        document.getElementById('filter-tag').value = 'ALL';
+        document.getElementById('filter-search').value = '';
+        statusSel.value = 'ALL';
+      } else {
+        statusSel.value = type;
+      }
+      renderQuestionList();
+    }
 
-      const filtered = all.filter(q => {
+    function clearSearch() {
+      document.getElementById('filter-search').value = '';
+      renderQuestionList();
+    }
+
+    function getFilteredQuestions() {
+      const qStr = (document.getElementById('filter-search').value || '').trim().toLowerCase();
+      document.getElementById('btn-clear-search').classList.toggle('hidden', !qStr);
+
+      const tagVal = document.getElementById('filter-tag').value;
+      const statusVal = document.getElementById('filter-status').value;
+
+      return state.allQuestions.filter(q => {
         if (state.tierFilter !== 'ALL' && q.tier !== state.tierFilter) return false;
-        if (tagFilter !== 'ALL' && !(q.tags || []).includes(tagFilter)) return false;
+        if (tagVal !== 'ALL' && !q.tags.includes(tagVal)) return false;
 
-        const rec = state.reviewProgress[q.id];
-        if (statusFilter === 'DUE' && !isDueToday(q.id)) return false;
-        if (statusFilter === 'MASTERED' && (!rec || (rec.level !== 'OK' && rec.level !== 'PERFECT'))) return false;
-        if (statusFilter === 'UNTOUCHED' && rec && (rec.level === 'OK' || rec.level === 'PERFECT')) return false;
+        const rec = state.progress[q.id];
+        if (statusVal === 'due' && !isDueToday(q.id)) return false;
+        if (statusVal === 'todo' && rec && rec.grade !== 'x') return false;
+        if (statusVal === 'unattempted' && rec) return false;
+        if (statusVal === 'x' && (!rec || rec.grade !== 'x')) return false;
+        if (statusVal === 'mastered' && (!rec || (rec.grade !== 'o' && rec.grade !== 'oo'))) return false;
 
-        if (search) {
-          const hay = `${q.title} ${q.prompt} ${(q.keywords || []).join(' ')} ${(q.tags || []).join(' ')}`.toLowerCase();
-          if (!hay.includes(search)) return false;
+        if (qStr) {
+          const hay = `${q.title} ${q.prompt} ${q.tags.join(' ')} ${q.keywords.join(' ')}`.toLowerCase();
+          if (!hay.includes(qStr)) return false;
         }
         return true;
       });
+    }
 
-      const listEl = document.getElementById('questionList');
-      if (filtered.length === 0) {
-        listEl.innerHTML = `
-          <div class="p-8 text-center text-slate-500 text-xs space-y-2">
-            <i class="fa-regular fa-folder-open text-2xl text-slate-300"></i>
-            <p>条件に一致する問題がありません。</p>
+    function getTierBadgeStyle(tier) {
+      switch (tier) {
+        case 'SS': return { badge: 'bg-rose-600 text-white', border: 'border-l-rose-600' };
+        case 'S':  return { badge: 'bg-amber-500 text-white', border: 'border-l-amber-500' };
+        case 'A':  return { badge: 'bg-blue-600 text-white', border: 'border-l-blue-600' };
+        default:   return { badge: 'bg-slate-500 text-white', border: 'border-l-slate-400' };
+      }
+    }
+
+    function getStatusDisplay(qId) {
+      const rec = state.progress[qId];
+      if (!rec) return { label: '未演習', cls: 'bg-slate-100 text-slate-500' };
+      const due = isDueToday(qId);
+      if (rec.grade === 'x') return { label: due ? '× 要復習(今日)' : '× 要復習', cls: 'bg-rose-100 text-rose-700' };
+      if (rec.grade === 'o') return { label: due ? '○ 復習日' : '○ 再現OK', cls: due ? 'bg-amber-100 text-amber-800' : 'bg-blue-100 text-blue-700' };
+      return { label: due ? '◎ 復習日' : '◎ 完璧', cls: due ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-700' };
+    }
+
+    function renderQuestionList() {
+      const list = getFilteredQuestions();
+      document.getElementById('filtered-count').textContent = list.length;
+      const container = document.getElementById('question-list');
+
+      if (list.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white rounded-2xl p-8 border border-slate-200 text-center space-y-2">
+            <i class="fa-regular fa-folder-open text-3xl text-slate-300"></i>
+            <p class="text-sm font-bold text-slate-600">該当する問題がありません</p>
+            <button onclick="quickFilter('all')" class="text-xs font-bold text-blue-600 hover:underline">フィルターをリセット</button>
           </div>`;
         return;
       }
 
-      listEl.innerHTML = filtered.map(q => {
-        const isSelected = q.id === state.selectedQuestionId;
-        const rec = state.reviewProgress[q.id];
-        const due = isDueToday(q.id);
-
-        let statusBadge = `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-100 text-slate-500">未演習</span>`;
-        if (rec) {
-          if (rec.level === 'NG') statusBadge = `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-rose-100 text-rose-700">× 要復習</span>`;
-          if (rec.level === 'OK') statusBadge = `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-blue-100 text-blue-700">○ 再現OK</span>`;
-          if (rec.level === 'PERFECT') statusBadge = `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-100 text-emerald-700">◎ 完璧</span>`;
-        }
-
-        const tierColor = {
-          SS: 'bg-rose-600 text-white',
-          S: 'bg-amber-500 text-white',
-          A: 'bg-blue-600 text-white',
-          B: 'bg-slate-600 text-white'
-        }[q.tier] || 'bg-slate-600 text-white';
-
+      container.innerHTML = list.map((q, idx) => {
+        const ts = getTierBadgeStyle(q.tier);
+        const st = getStatusDisplay(q.id);
+        const tagsHtml = q.tags.slice(0, 4).map(t => `<span class="text-[11px] text-slate-400">#${escapeHtml(t)}</span>`).join(' ');
         return `
-          <button onclick="selectQuestion('${q.id}')" class="w-full text-left p-3.5 transition hover:bg-blue-50/50 flex flex-col gap-1.5 ${isSelected ? 'bg-blue-50/90 border-l-4 border-l-blue-600' : ''}">
-            <div class="flex items-center justify-between gap-1.5">
-              <div class="flex items-center gap-1.5">
-                <span class="px-1.5 py-0.5 rounded text-[10px] font-extrabold ${tierColor}">${q.tier}</span>
-                <span class="text-[11px] font-semibold text-slate-500">${q.limit}字</span>
-                ${due ? '<span class="px-1.5 py-0.5 rounded bg-rose-600 text-white text-[10px] font-bold animate-pulse">今日復習</span>' : ''}
+          <button onclick="openQuestionFromList('${escapeHtml(q.id)}')"
+            class="w-full text-left bg-white hover:bg-slate-50 rounded-2xl p-3.5 sm:p-4 border border-slate-200 border-l-4 ${ts.border} shadow-sm transition active:scale-[0.99] block">
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded-md text-[11px] font-extrabold ${ts.badge}">${escapeHtml(q.tier)}</span>
+                <span class="text-xs font-bold text-slate-500">${q.limit}字</span>
               </div>
-              ${statusBadge}
+              <span class="px-2 py-0.5 rounded-md text-[11px] font-bold ${st.cls}">${st.label}</span>
             </div>
-            <p class="text-xs sm:text-sm font-bold text-slate-900 line-clamp-2 leading-snug">${escapeHtml(q.title)}</p>
-            <div class="flex items-center justify-between text-[10px] text-slate-400">
-              <span>${(q.tags || []).map(t => '#' + escapeHtml(t)).join(' ')}</span>
-              <span>${rec && rec.nextReviewDate ? '次回: ' + rec.nextReviewDate.slice(5) : ''}</span>
-            </div>
-          </button>
-        `;
+            <div class="font-bold text-sm sm:text-base text-slate-900 leading-snug">${escapeHtml(q.title)}</div>
+            <div class="mt-1.5 flex flex-wrap gap-1.5">${tagsHtml}</div>
+          </button>`;
       }).join('');
     }
 
-    function selectQuestion(id) {
-      state.selectedQuestionId = id;
-      clearCurrentInput();
-      resetOralTimer();
-      resetWriteTimer();
-      document.getElementById('explanationSection').classList.add('hidden');
-      renderQuestionList();
-      renderActiveQuestion();
-    }
-
-    function renderActiveQuestion() {
-      const all = getAllQuestions();
-      let q = all.find(item => item.id === state.selectedQuestionId);
-      if (!q && all.length > 0) {
-        q = all[0];
-        state.selectedQuestionId = q.id;
-      }
-      if (!q) return;
-
-      const tierColor = {
-        SS: 'bg-rose-600 text-white',
-        S: 'bg-amber-500 text-white',
-        A: 'bg-blue-600 text-white',
-        B: 'bg-slate-600 text-white'
-      }[q.tier] || 'bg-slate-600 text-white';
-
-      const badgesHtml = [
-        `<span class="px-2.5 py-0.5 rounded-md text-xs font-extrabold ${tierColor}">Tier ${q.tier}</span>`,
-        ...(q.tags || []).map(t => `<span class="px-2.5 py-0.5 rounded-md text-xs font-semibold bg-slate-200/80 text-slate-700">${escapeHtml(t)}</span>`),
-        `<span class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-slate-100 text-slate-500 border border-slate-200">${escapeHtml(q.source || '')}</span>`
-      ].join('');
-
-      document.getElementById('activeBadges').innerHTML = badgesHtml;
-      document.getElementById('activeLimitBadge').textContent = `指定字数: ${q.limit}字以内`;
-      document.getElementById('activeTitle').textContent = q.title;
-      document.getElementById('activePrompt').textContent = q.prompt;
-
-      // 定着度ボタンのアクティブ強調
-      const rec = state.reviewProgress[q.id];
-      ['NG', 'OK', 'PERFECT'].forEach(lvl => {
-        const btn = document.getElementById(`btnReview${lvl}`);
-        if (rec && rec.level === lvl) {
-          btn.classList.add('ring-2', 'ring-offset-1', 'ring-slate-800');
-        } else {
-          btn.classList.remove('ring-2', 'ring-offset-1', 'ring-slate-800');
-        }
-      });
-
-      updateCharCounter();
-    }
-
     // =========================================================================
-    // 8. 2つの演習モード（30秒口頭再現 / 本格記述エディタ）制御
+    // 6. CONTINUOUS QUEUE & PRACTICE VIEW (Step 1 Feature #2)
     // =========================================================================
-    function setPracticeMode(mode) {
-      state.practiceMode = mode;
-      const oralBtn = document.getElementById('modeOralBtn');
-      const writeBtn = document.getElementById('modeWriteBtn');
-      const oralPanel = document.getElementById('oralModePanel');
-      const writePanel = document.getElementById('writeModePanel');
-
-      if (mode === 'oral') {
-        oralBtn.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition flex items-center gap-1.5 bg-white text-navy-900 shadow-xs';
-        writeBtn.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition flex items-center gap-1.5 text-slate-600 hover:text-slate-900';
-        oralPanel.classList.remove('hidden');
-        writePanel.classList.add('hidden');
-      } else {
-        writeBtn.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition flex items-center gap-1.5 bg-white text-navy-900 shadow-xs';
-        oralBtn.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition flex items-center gap-1.5 text-slate-600 hover:text-slate-900';
-        writePanel.classList.remove('hidden');
-        oralPanel.classList.add('hidden');
-      }
-    }
-
-    // --- 30秒口頭再現タイマー（無音・視覚バー） ---
-    function startOralTimer() {
-      if (state.oralTimerId) return;
-      if (state.oralRemaining <= 0) state.oralRemaining = 30.0;
-
-      document.getElementById('oralStartBtn').innerHTML = '<i class="fa-solid fa-pause mr-1"></i>計測中...';
-      state.oralTimerId = setInterval(() => {
-        state.oralRemaining = Math.max(0, state.oralRemaining - 0.1);
-        updateOralTimerUI();
-        if (state.oralRemaining <= 0) {
-          clearInterval(state.oralTimerId);
-          state.oralTimerId = null;
-          document.getElementById('oralStartBtn').innerHTML = '<i class="fa-solid fa-rotate-right mr-1"></i>再スタート';
-          showToast('30秒経過！解答・採点を開いて要素を確認しましょう。', 'info');
-        }
-      }, 100);
-    }
-
-    function resetOralTimer() {
-      if (state.oralTimerId) {
-        clearInterval(state.oralTimerId);
-        state.oralTimerId = null;
-      }
-      state.oralRemaining = 30.0;
-      document.getElementById('oralStartBtn').innerHTML = '<i class="fa-solid fa-play mr-1"></i>スタート';
-      updateOralTimerUI();
-    }
-
-    function updateOralTimerUI() {
-      const secText = document.getElementById('oralSecondsText');
-      const bar = document.getElementById('oralProgressBar');
-      secText.textContent = `${state.oralRemaining.toFixed(1)}s`;
-      const pct = (state.oralRemaining / 30.0) * 100;
-      bar.style.width = `${pct}%`;
-
-      if (state.oralRemaining <= 5) {
-        secText.className = 'text-2xl font-extrabold tabular-nums text-rose-400';
-      } else if (state.oralRemaining <= 12) {
-        secText.className = 'text-2xl font-extrabold tabular-nums text-amber-400';
-      } else {
-        secText.className = 'text-2xl font-extrabold tabular-nums text-emerald-400';
-      }
-    }
-
-    // --- 本格記述用タイマー（3分 / 5分 / 8分） ---
-    function setWriteTimer(seconds) {
-      if (state.writeTimerId) {
-        clearInterval(state.writeTimerId);
-        state.writeTimerId = null;
-      }
-      state.writeRunning = false;
-      state.writeDefaultSeconds = seconds;
-      state.writeRemaining = seconds;
-      document.getElementById('writeTimerToggleBtn').textContent = '開始';
-      updateWriteTimerUI();
-    }
-
-    function toggleWriteTimer() {
-      if (state.writeRunning) {
-        clearInterval(state.writeTimerId);
-        state.writeTimerId = null;
-        state.writeRunning = false;
-        document.getElementById('writeTimerToggleBtn').textContent = '再開';
-      } else {
-        if (state.writeRemaining <= 0) state.writeRemaining = state.writeDefaultSeconds;
-        state.writeRunning = true;
-        document.getElementById('writeTimerToggleBtn').textContent = '一時停止';
-        state.writeTimerId = setInterval(() => {
-          state.writeRemaining = Math.max(0, state.writeRemaining - 1);
-          updateWriteTimerUI();
-          if (state.writeRemaining <= 0) {
-            clearInterval(state.writeTimerId);
-            state.writeTimerId = null;
-            state.writeRunning = false;
-            document.getElementById('writeTimerToggleBtn').textContent = '開始';
-            showToast('制限時間終了です！答案を仕上げて採点しましょう。', 'info');
-          }
-        }, 1000);
-      }
-    }
-
-    function resetWriteTimer() {
-      setWriteTimer(state.writeDefaultSeconds);
-    }
-
-    function updateWriteTimerUI() {
-      const m = String(Math.floor(state.writeRemaining / 60)).padStart(2, '0');
-      const s = String(state.writeRemaining % 60).padStart(2, '0');
-      const el = document.getElementById('writeTimerDisplay');
-      el.textContent = `${m}:${s}`;
-      el.className = state.writeRemaining <= 30
-        ? 'font-mono text-base font-bold text-rose-600 px-2'
-        : 'font-mono text-base font-bold text-slate-800 px-2';
-    }
-
-    // --- リアルタイム文字数カウンター（85%〜100%で適正グリーン、超過でレッド警告） ---
-    function updateCharCounter() {
-      const q = getAllQuestions().find(item => item.id === state.selectedQuestionId);
-      const limit = q ? q.limit : 300;
-      const text = document.getElementById('answerTextarea').value;
-      // 改行を除いた文字数をカウント
-      const count = text.replace(/\r?\n/g, '').length;
-      const pct = Math.round((count / limit) * 100);
-
-      const badge = document.getElementById('charCountBadge');
-      const bar = document.getElementById('charProgressBar');
-
-      badge.textContent = `${count} / ${limit}字 (${pct}%)`;
-      bar.style.width = `${Math.min(100, pct)}%`;
-
-      if (count > limit) {
-        badge.className = 'px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-rose-100 text-rose-700 border border-rose-300';
-        bar.className = 'h-full bg-rose-600 transition-all duration-150';
-      } else if (pct >= 85) {
-        badge.className = 'px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-800 border border-emerald-300';
-        bar.className = 'h-full bg-emerald-500 transition-all duration-150';
-      } else {
-        badge.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-100 text-slate-700';
-        bar.className = 'h-full bg-blue-500 transition-all duration-150';
-      }
-    }
-
-    function clearCurrentInput() {
-      document.getElementById('outlineMemo').value = '';
-      document.getElementById('answerTextarea').value = '';
-      updateCharCounter();
-    }
-
-    // =========================================================================
-    // 9. 要素自動チェック & 3色構造化解説の表示
-    // =========================================================================
-    function revealExplanation() {
-      const q = getAllQuestions().find(item => item.id === state.selectedQuestionId);
-      if (!q) return;
-
-      const userAnswer = document.getElementById('answerTextarea').value.trim();
-      const keywords = q.keywords || [];
-      let hitCount = 0;
-
-      const badgesHtml = keywords.map(kw => {
-        const isHit = userAnswer.length > 0 && userAnswer.includes(kw);
-        if (isHit) hitCount++;
-
-        if (userAnswer.length === 0) {
-          // 未入力（口頭再現モード時など）
-          return `<span class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-800 border border-slate-300 flex items-center gap-1.5">
-            <i class="fa-solid fa-key text-blue-600 text-[10px]"></i>${escapeHtml(kw)}
-          </span>`;
-        } else if (isHit) {
-          return `<span class="px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-300 flex items-center gap-1.5">
-            <i class="fa-solid fa-circle-check text-emerald-600"></i>${escapeHtml(kw)}
-          </span>`;
-        } else {
-          return `<span class="px-3 py-1.5 rounded-xl text-xs font-bold bg-rose-50 text-rose-700 border border-rose-200 flex items-center gap-1.5">
-            <i class="fa-solid fa-circle-xmark text-rose-500"></i>${escapeHtml(kw)}
-          </span>`;
-        }
-      }).join('');
-
-      const scoreBadge = document.getElementById('keywordScoreBadge');
-      if (userAnswer.length === 0) {
-        scoreBadge.textContent = `必須要素 全${keywords.length}項目（口頭確認用）`;
-        scoreBadge.className = 'px-3 py-1 rounded-full text-xs font-extrabold bg-slate-100 text-slate-700';
-      } else {
-        const rate = keywords.length > 0 ? Math.round((hitCount / keywords.length) * 100) : 0;
-        scoreBadge.textContent = `要素ヒット率: ${hitCount} / ${keywords.length}要素 (${rate}%)`;
-        scoreBadge.className = rate >= 80
-          ? 'px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-800'
-          : 'px-3 py-1 rounded-full text-xs font-extrabold bg-amber-100 text-amber-800';
-      }
-
-      document.getElementById('keywordBadgesContainer').innerHTML = badgesHtml;
-      document.getElementById('expBlue').textContent = q.blue;
-      document.getElementById('expGreen').textContent = q.green;
-      document.getElementById('expRed').textContent = q.red;
-      document.getElementById('expModelAnswer').textContent = q.modelAnswer;
-      document.getElementById('modelAnswerLength').textContent = `${q.modelAnswer.replace(/\r?\n/g, '').length}字`;
-
-      const expSec = document.getElementById('explanationSection');
-      expSec.classList.remove('hidden');
-      expSec.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-    }
-
-    function copyModelAnswer() {
-      const text = document.getElementById('expModelAnswer').textContent;
-      const temp = document.createElement('textarea');
-      temp.value = text;
-      document.body.appendChild(temp);
-      temp.select();
-      document.execCommand('copy');
-      document.body.removeChild(temp);
-      showToast('模範解答をクリップボードにコピーしました！', 'success');
-    }
-
-    // =========================================================================
-    // 10. 問題作成ビルダー & GitHub用JSON書き出し機能
-    // =========================================================================
-    function switchView(viewName) {
-      const practiceView = document.getElementById('practiceView');
-      const builderView = document.getElementById('builderView');
-      const toggleBtn = document.getElementById('toggleBuilderBtn');
-
-      if (viewName === 'builder') {
-        practiceView.classList.add('hidden');
-        builderView.classList.remove('hidden');
-        toggleBtn.innerHTML = '<i class="fa-solid fa-pen-nib"></i><span>演習画面へ戻る</span>';
-        toggleBtn.setAttribute('onclick', "switchView('practice')");
-      } else {
-        builderView.classList.add('hidden');
-        practiceView.classList.remove('hidden');
-        toggleBtn.innerHTML = '<i class="fa-solid fa-plus"></i><span>問題追加 / JSON出力</span>';
-        toggleBtn.setAttribute('onclick', "switchView('builder')");
-      }
-    }
-
-    function handleCreateQuestion(event) {
-      event.preventDefault();
-
-      const title = document.getElementById('bTitle').value.trim();
-      const limit = Number(document.getElementById('bLimit').value) || 250;
-      const tier = document.getElementById('bTier').value;
-      const tags = document.getElementById('bTags').value
-        .split(/[,、]/)
-        .map(s => s.trim())
-        .filter(Boolean);
-      const prompt = document.getElementById('bPrompt').value.trim();
-      const keywords = document.getElementById('bKeywords').value
-        .split(/[,、]/)
-        .map(s => s.trim())
-        .filter(Boolean);
-      const blue = document.getElementById('bBlue').value.trim();
-      const green = document.getElementById('bGreen').value.trim();
-      const red = document.getElementById('bRed').value.trim();
-      const modelAnswer = document.getElementById('bModel').value.trim();
-
-      const newQ = {
-        id: `custom-${Date.now()}`,
-        title,
-        tier,
-        tags: tags.length > 0 ? tags : ['自作'],
-        limit,
-        prompt,
-        keywords,
-        blue,
-        green,
-        red,
-        modelAnswer,
-        source: '自作追加'
-      };
-
-      state.customQuestions.unshift(newQ);
-      saveCustomQuestions();
-      state.selectedQuestionId = newQ.id;
-
-      document.getElementById('questionBuilderForm').reset();
-      document.getElementById('bLimit').value = 300;
-      document.getElementById('bTags').value = '自作, 慶應法';
-
-      renderAll();
+    function openQuestionFromList(qId) {
+      const filtered = getFilteredQuestions();
+      state.queue = filtered.map(q => q.id);
+      const idx = state.queue.indexOf(qId);
+      state.queueIndex = idx >= 0 ? idx : 0;
+      loadCurrentQuestion();
       switchView('practice');
-      showToast('新しい記述問題を追加しました！「JSON出力」からGitHub用ファイルも書き出せます。', 'success');
     }
 
-    function downloadCustomQuestionsJson() {
-      // フォームに入力途中の内容があれば確認して含めるか、保存済みカスタム問題を書き出す
-      const titleInput = document.getElementById('bTitle').value.trim();
-      let exportList = [...state.customQuestions];
-
-      if (titleInput && document.getElementById('bPrompt').value.trim()) {
-        const draftQ = {
-          id: `wh-${Date.now()}`,
-          title: titleInput,
-          tier: document.getElementById('bTier').value,
-          tags: document.getElementById('bTags').value.split(/[,、]/).map(s => s.trim()).filter(Boolean),
-          limit: Number(document.getElementById('bLimit').value) || 250,
-          prompt: document.getElementById('bPrompt').value.trim(),
-          keywords: document.getElementById('bKeywords').value.split(/[,、]/).map(s => s.trim()).filter(Boolean),
-          blue: document.getElementById('bBlue').value.trim(),
-          green: document.getElementById('bGreen').value.trim(),
-          red: document.getElementById('bRed').value.trim(),
-          modelAnswer: document.getElementById('bModel').value.trim()
-        };
-        exportList.unshift(draftQ);
-      }
-
-      if (exportList.length === 0) {
-        showToast('書き出す追加問題がありません。先にフォームへ入力して追加してください。', 'error');
+    function startContinuousSession(shuffle = false) {
+      const filtered = getFilteredQuestions();
+      if (filtered.length === 0) {
+        showToast('演習対象の問題がありません', 'error');
         return;
       }
-
-      // GitHubアップロード用にクリーンなJSONオブジェクト配列を生成
-      const cleanExport = exportList.map(({ source, ...rest }) => rest);
-      const dateStamp = getTodayStr().replace(/-/g, '');
-      triggerJsonDownload(cleanExport, `wh_questions_${dateStamp}.json`);
-      showToast(`wh_questions_${dateStamp}.json をダウンロードしました！GitHubの data/ へアップロードしてください。`, 'success');
+      const ids = filtered.map(q => q.id);
+      if (shuffle) {
+        for (let i = ids.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [ids[i], ids[j]] = [ids[j], ids[i]];
+        }
+      }
+      state.queue = ids;
+      state.queueIndex = 0;
+      loadCurrentQuestion();
+      switchView('practice');
+      showToast(shuffle ? `シャッフル連続演習を開始（全${ids.length}問）` : `連続演習を開始（全${ids.length}問）`, 'info');
     }
 
-    function downloadAllQuestionsJson() {
-      const cleanAll = getAllQuestions().map(({ source, ...rest }) => rest);
-      const dateStamp = getTodayStr().replace(/-/g, '');
-      triggerJsonDownload(cleanAll, `wh_all_backup_${dateStamp}.json`);
-      showToast(`全${cleanAll.length}問のバックアップJSONをダウンロードしました。`, 'success');
+    function navigateQueue(delta) {
+      const nextIdx = state.queueIndex + delta;
+      if (nextIdx < 0 || nextIdx >= state.queue.length) return;
+      state.queueIndex = nextIdx;
+      loadCurrentQuestion();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    function triggerJsonDownload(dataObj, filename) {
-      const jsonStr = JSON.stringify(dataObj, null, 2);
+    function loadCurrentQuestion() {
+      stopAllTimers();
+      const qId = state.queue[state.queueIndex];
+      const q = state.allQuestions.find(item => item.id === qId);
+      if (!q) {
+        showListView();
+        return;
+      }
+      state.currentQuestion = q;
+      state.answerRevealed = false;
+      state.checkedKeywords = new Set();
+
+      // Queue Progress
+      document.getElementById('queue-progress-badge').textContent = `${state.queueIndex + 1} / ${state.queue.length}`;
+      document.getElementById('btn-prev-q').disabled = state.queueIndex <= 0;
+      document.getElementById('btn-next-q').disabled = state.queueIndex >= state.queue.length - 1;
+
+      // Badges & Prompt
+      const ts = getTierBadgeStyle(q.tier);
+      const tierEl = document.getElementById('p-tier');
+      tierEl.textContent = q.tier;
+      tierEl.className = `px-2 py-0.5 rounded-md text-xs font-extrabold ${ts.badge}`;
+
+      document.getElementById('p-limit').textContent = `${q.limit}字`;
+      const st = getStatusDisplay(q.id);
+      const stEl = document.getElementById('p-status-badge');
+      stEl.textContent = st.label;
+      stEl.className = `text-xs font-bold px-2 py-0.5 rounded-md ${st.cls}`;
+
+      const rec = state.progress[q.id];
+      document.getElementById('p-next-review').textContent =
+        rec && rec.nextDate ? `次回復習: ${rec.nextDate}（演習${rec.count || 1}回）` : '初回演習';
+
+      document.getElementById('p-title').textContent = q.title;
+      document.getElementById('p-tags').innerHTML = q.tags
+        .map(t => `<span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">#${escapeHtml(t)}</span>`).join('');
+      document.getElementById('p-prompt').textContent = q.prompt;
+
+      // Reset inputs & timers
+      document.getElementById('write-outline').value = '';
+      document.getElementById('write-answer').value = '';
+      updateCharCounter();
+      resetTimer('oral');
+      resetTimer('write');
+
+      // Hide Answer Section
+      document.getElementById('answer-section').classList.add('hidden');
+      document.getElementById('btn-reveal-answer').classList.remove('hidden');
+
+      setPracticeMode(state.practiceMode);
+    }
+
+    function setPracticeMode(mode) {
+      state.practiceMode = mode;
+      const tabOral = document.getElementById('tab-oral');
+      const tabWrite = document.getElementById('tab-write');
+      const panelOral = document.getElementById('panel-oral');
+      const panelWrite = document.getElementById('panel-write');
+
+      if (mode === 'oral') {
+        tabOral.className = 'py-2 rounded-lg text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 bg-white text-blue-700 shadow-sm';
+        tabWrite.className = 'py-2 rounded-lg text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 text-slate-500 hover:text-slate-700';
+        panelOral.classList.remove('hidden');
+        panelWrite.classList.add('hidden');
+      } else {
+        tabWrite.className = 'py-2 rounded-lg text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 bg-white text-blue-700 shadow-sm';
+        tabOral.className = 'py-2 rounded-lg text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 text-slate-500 hover:text-slate-700';
+        panelWrite.classList.remove('hidden');
+        panelOral.classList.add('hidden');
+      }
+    }
+
+    function updateCharCounter() {
+      const q = state.currentQuestion;
+      if (!q) return;
+      const len = document.getElementById('write-answer').value.replace(/\n/g, '').length;
+      const limit = q.limit;
+      const el = document.getElementById('char-counter');
+      el.textContent = `${len} / ${limit}字`;
+      if (len > limit) {
+        el.className = 'text-xs font-extrabold px-2 py-0.5 rounded-md bg-rose-100 text-rose-700';
+      } else if (len >= Math.floor(limit * 0.85)) {
+        el.className = 'text-xs font-extrabold px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-700';
+      } else {
+        el.className = 'text-xs font-extrabold px-2 py-0.5 rounded-md bg-slate-100 text-slate-600';
+      }
+    }
+
+    // =========================================================================
+    // 7. TIMERS (Oral & Write)
+    // =========================================================================
+    function formatSec(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function setOralDuration(sec) {
+      state.oralDuration = sec;
+      document.querySelectorAll('.oral-dur-btn').forEach(b => {
+        b.className = Number(b.dataset.sec) === sec
+          ? 'oral-dur-btn text-[11px] px-2 py-0.5 rounded bg-blue-600 text-white font-bold'
+          : 'oral-dur-btn text-[11px] px-2 py-0.5 rounded bg-slate-700 text-slate-300 hover:bg-slate-600';
+      });
+      resetTimer('oral');
+    }
+
+    function setWriteDuration(sec) {
+      state.writeDuration = sec;
+      document.querySelectorAll('.write-dur-btn').forEach(b => {
+        b.className = Number(b.dataset.sec) === sec
+          ? 'write-dur-btn text-[11px] px-2 py-0.5 rounded bg-blue-600 text-white font-bold'
+          : 'write-dur-btn text-[11px] px-2 py-0.5 rounded bg-slate-200 text-slate-700';
+      });
+      resetTimer('write');
+    }
+
+    function toggleTimer(kind) {
+      if (kind === 'oral') {
+        if (state.oralInterval) {
+          clearInterval(state.oralInterval);
+          state.oralInterval = null;
+          document.getElementById('btn-oral-start').innerHTML = '<i class="fa-solid fa-play"></i> 再開';
+        } else {
+          if (state.oralRemaining <= 0) state.oralRemaining = state.oralDuration;
+          document.getElementById('btn-oral-start').innerHTML = '<i class="fa-solid fa-pause"></i> 一時停止';
+          state.oralInterval = setInterval(() => {
+            state.oralRemaining--;
+            renderOralTimer();
+            if (state.oralRemaining <= 0) {
+              clearInterval(state.oralInterval);
+              state.oralInterval = null;
+              document.getElementById('btn-oral-start').innerHTML = '<i class="fa-solid fa-rotate-left"></i> もう1回';
+            }
+          }, 1000);
+        }
+      } else {
+        if (state.writeInterval) {
+          clearInterval(state.writeInterval);
+          state.writeInterval = null;
+          document.getElementById('btn-write-start').textContent = '再開';
+        } else {
+          if (state.writeRemaining <= 0) state.writeRemaining = state.writeDuration;
+          document.getElementById('btn-write-start').textContent = '一時停止';
+          state.writeInterval = setInterval(() => {
+            state.writeRemaining--;
+            document.getElementById('write-timer-display').textContent = formatSec(Math.max(0, state.writeRemaining));
+            if (state.writeRemaining <= 0) {
+              clearInterval(state.writeInterval);
+              state.writeInterval = null;
+              document.getElementById('btn-write-start').textContent = '終了';
+              showToast('制限時間になりました！', 'info');
+            }
+          }, 1000);
+        }
+      }
+    }
+
+    function resetTimer(kind) {
+      if (kind === 'oral') {
+        clearInterval(state.oralInterval);
+        state.oralInterval = null;
+        state.oralRemaining = state.oralDuration;
+        document.getElementById('btn-oral-start').innerHTML = '<i class="fa-solid fa-play"></i> スタート';
+        renderOralTimer();
+      } else {
+        clearInterval(state.writeInterval);
+        state.writeInterval = null;
+        state.writeRemaining = state.writeDuration;
+        document.getElementById('write-timer-display').textContent = formatSec(state.writeRemaining);
+        document.getElementById('btn-write-start').textContent = '開始';
+      }
+    }
+
+    function stopAllTimers() {
+      clearInterval(state.oralInterval);
+      state.oralInterval = null;
+      clearInterval(state.writeInterval);
+      state.writeInterval = null;
+    }
+
+    function renderOralTimer() {
+      const rem = Math.max(0, state.oralRemaining);
+      const pct = state.oralDuration > 0 ? (rem / state.oralDuration) * 100 : 0;
+      const disp = document.getElementById('oral-timer-display');
+      const bar = document.getElementById('oral-timer-bar');
+      disp.textContent = formatSec(rem);
+      bar.style.width = `${pct}%`;
+
+      if (rem === 0) {
+        disp.className = 'font-mono text-xl font-extrabold text-rose-400';
+        bar.className = 'h-full bg-rose-500 transition-all duration-300';
+      } else if (pct <= 30) {
+        disp.className = 'font-mono text-xl font-extrabold text-amber-400';
+        bar.className = 'h-full bg-amber-400 transition-all duration-300';
+      } else {
+        disp.className = 'font-mono text-xl font-extrabold text-emerald-400';
+        bar.className = 'h-full bg-emerald-400 transition-all duration-300';
+      }
+    }
+
+    // =========================================================================
+    // 8. ANSWER REVEAL, TAP SCORING & GEMINI PROMPT COPY (Step 1 Features #2 & #3)
+    // =========================================================================
+    function revealAnswer() {
+      stopAllTimers();
+      const q = state.currentQuestion;
+      if (!q) return;
+      state.answerRevealed = true;
+      state.checkedKeywords = new Set();
+
+      // In write mode, auto-check keywords found in user's essay
+      const userEssay = document.getElementById('write-answer').value || '';
+      if (state.practiceMode === 'write' && userEssay.trim().length > 0) {
+        document.getElementById('kw-panel-title').textContent = '必須キーワード自動判定（タップで手動調整可）';
+        q.keywords.forEach((kw, idx) => {
+          if (userEssay.includes(kw)) state.checkedKeywords.add(idx);
+        });
+      } else {
+        document.getElementById('kw-panel-title').textContent = '口頭再現チェック（言えた語句をタップ）';
+      }
+
+      // Render Model Answer & 3-Color Cards
+      document.getElementById('p-model-answer').textContent = q.modelAnswer;
+      document.getElementById('model-char-count').textContent = `（${q.modelAnswer.length}字）`;
+
+      const blueCard = document.getElementById('card-blue');
+      const greenCard = document.getElementById('card-green');
+      const redCard = document.getElementById('card-red');
+
+      document.getElementById('p-blue').textContent = q.blue || '（記載なし）';
+      document.getElementById('p-green').textContent = q.green || '（記載なし）';
+      document.getElementById('p-red').textContent = q.red || '（記載なし）';
+      blueCard.classList.toggle('hidden', !q.blue);
+      greenCard.classList.toggle('hidden', !q.green);
+      redCard.classList.toggle('hidden', !q.red);
+
+      renderKeywordChips();
+      document.getElementById('btn-reveal-answer').classList.add('hidden');
+      document.getElementById('answer-section').classList.remove('hidden');
+    }
+
+    function toggleKeywordCheck(idx) {
+      if (state.checkedKeywords.has(idx)) {
+        state.checkedKeywords.delete(idx);
+      } else {
+        state.checkedKeywords.add(idx);
+      }
+      renderKeywordChips();
+    }
+
+    function selectAllKeywords() {
+      const q = state.currentQuestion;
+      if (!q) return;
+      if (state.checkedKeywords.size === q.keywords.length) {
+        state.checkedKeywords.clear();
+      } else {
+        q.keywords.forEach((_, idx) => state.checkedKeywords.add(idx));
+      }
+      renderKeywordChips();
+    }
+
+    function renderKeywordChips() {
+      const q = state.currentQuestion;
+      if (!q) return;
+      const container = document.getElementById('keyword-chips');
+      const total = q.keywords.length;
+      const hit = state.checkedKeywords.size;
+      const pct = total > 0 ? Math.round((hit / total) * 100) : 0;
+
+      container.innerHTML = q.keywords.map((kw, idx) => {
+        const checked = state.checkedKeywords.has(idx);
+        const cls = checked
+          ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm'
+          : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50';
+        const icon = checked ? 'fa-solid fa-check' : 'fa-regular fa-circle text-slate-300';
+        return `
+          <button onclick="toggleKeywordCheck(${idx})"
+            class="px-3 py-1.5 rounded-xl border text-xs sm:text-sm font-bold flex items-center gap-1.5 transition active:scale-95 ${cls}">
+            <i class="${icon} text-xs"></i>
+            <span>${escapeHtml(kw)}</span>
+          </button>`;
+      }).join('');
+
+      const badge = document.getElementById('kw-score-badge');
+      badge.textContent = `${hit} / ${total}語 (${pct}%)`;
+      if (pct === 100 && total > 0) {
+        badge.className = 'text-xs font-extrabold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700';
+      } else if (pct >= 70) {
+        badge.className = 'text-xs font-extrabold px-2.5 py-1 rounded-full bg-blue-100 text-blue-700';
+      } else {
+        badge.className = 'text-xs font-extrabold px-2.5 py-1 rounded-full bg-rose-100 text-rose-700';
+      }
+
+      // Highlight recommended grade button
+      const recText = document.getElementById('recommended-grade-text');
+      const bx = document.getElementById('grade-btn-x');
+      const bo = document.getElementById('grade-btn-o');
+      const boo = document.getElementById('grade-btn-oo');
+      [bx, bo, boo].forEach(b => b.classList.remove('ring-4', 'ring-offset-1', 'ring-rose-400', 'ring-blue-400', 'ring-emerald-400'));
+
+      if (total > 0) {
+        if (pct === 100) {
+          recText.textContent = '全キーワード達成！因果も滑らかだったなら「◎ 完璧（7日後）」がおすすめ';
+          boo.classList.add('ring-4', 'ring-offset-1', 'ring-emerald-400');
+        } else if (pct >= 70) {
+          recText.textContent = `達成率${pct}%：骨格OKなら「○ 再現OK（3日後）」、抜けが重要語なら「×」`;
+          bo.classList.add('ring-4', 'ring-offset-1', 'ring-blue-400');
+        } else {
+          recText.textContent = `達成率${pct}%：重要要素が抜けているため「× 要復習（翌日）」がおすすめ`;
+          bx.classList.add('ring-4', 'ring-offset-1', 'ring-rose-400');
+        }
+      }
+    }
+
+    async function copyGeminiGradingPrompt() {
+      const q = state.currentQuestion;
+      if (!q) return;
+
+      const userEssay = (document.getElementById('write-answer').value || '').trim();
+      const userOutline = (document.getElementById('write-outline').value || '').trim();
+      const hitKws = q.keywords.filter((_, i) => state.checkedKeywords.has(i));
+      const missKws = q.keywords.filter((_, i) => !state.checkedKeywords.has(i));
+
+      let promptText = `以下の世界史論述問題を、慶應法・慶應経済・MARCH入試の採点基準で厳密に添削してください。\n`;
+      promptText += `【問題】${q.title}（制限字数: ${q.limit}字）\n${q.prompt}\n\n`;
+
+      if (userEssay) {
+        promptText += `【自分の答案】（${userEssay.replace(/\n/g, '').length}字）\n${userEssay}\n\n`;
+        if (userOutline) promptText += `【構成メモ】\n${userOutline}\n\n`;
+      } else {
+        promptText += `【口頭再現の自己チェック結果】\n`;
+        promptText += `・言えた要素: ${hitKws.length ? hitKws.join('、') : 'なし'}\n`;
+        promptText += `・抜けた要素: ${missKws.length ? missKws.join('、') : 'なし'}\n\n`;
+      }
+
+      promptText += `【テキスト模範解答】\n${q.modelAnswer}\n\n`;
+      promptText += `【添削してほしい点】\n`;
+      if (userEssay) {
+        promptText += `1. 10点満点での採点と、減点ポイント（要素漏れ・因果のねじれ・主語述語の不備・字数バランス）\n`;
+        promptText += `2. 自分の答案をベースにした満点レベルのブラッシュアップ案（${q.limit}字以内）\n`;
+        promptText += `3. 慶應・MARCH本番で狙われやすい関連知識・すり替えの注意点（1〜2行）`;
+      } else {
+        promptText += `1. 抜けた要素を忘れないための「30秒因果ストーリー（青→緑→赤）」のつなぎ方\n`;
+        promptText += `2. この問題から派生して慶應法・経済で狙われやすい関連論点（1〜2行）`;
+      }
+
+      const ok = await copyToClipboard(promptText);
+      if (ok) {
+        showToast('添削プロンプトをコピーしました！そのままGeminiに貼り付けてください');
+      } else {
+        showToast('コピーに失敗しました', 'error');
+      }
+    }
+
+    function saveAutoNextPref() {
+      state.prefs.autoNext = document.getElementById('chk-auto-next').checked;
+      localStorage.setItem(KEYS.PREFS, JSON.stringify(state.prefs));
+    }
+
+    function recordGrade(grade) {
+      const q = state.currentQuestion;
+      if (!q) return;
+
+      const offset = grade === 'x' ? 1 : (grade === 'o' ? 3 : 7);
+      const prev = state.progress[q.id] || { count: 0 };
+      state.progress[q.id] = {
+        grade,
+        lastDate: getTodayStr(0),
+        nextDate: getTodayStr(offset),
+        count: (prev.count || 0) + 1
+      };
+
+      localStorage.setItem(KEYS.PROGRESS, JSON.stringify(state.progress));
+      updateDashboardStats();
+
+      const labelMap = { x: '× 要復習（翌日）', o: '○ 再現OK（3日後）', oo: '◎ 完璧（7日後）' };
+
+      if (state.prefs.autoNext && state.queueIndex < state.queue.length - 1) {
+        showToast(`${labelMap[grade]} を記録 → 次の問題へ`);
+        state.queueIndex++;
+        loadCurrentQuestion();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else if (state.prefs.autoNext && state.queueIndex >= state.queue.length - 1) {
+        showToast(`${labelMap[grade]} を記録！キューの全${state.queue.length}問を完走しました`);
+        showListView();
+      } else {
+        showToast(`${labelMap[grade]} を記録しました`);
+        // Refresh current badge
+        const st = getStatusDisplay(q.id);
+        const stEl = document.getElementById('p-status-badge');
+        stEl.textContent = st.label;
+        stEl.className = `text-xs font-bold px-2 py-0.5 rounded-md ${st.cls}`;
+        document.getElementById('p-next-review').textContent =
+          `次回復習: ${state.progress[q.id].nextDate}（演習${state.progress[q.id].count}回）`;
+      }
+    }
+
+    // =========================================================================
+    // 9. CREATOR VIEW & JSON EXPORT
+    // =========================================================================
+    function handleCreateQuestion(e) {
+      e.preventDefault();
+      const kws = document.getElementById('c-keywords').value.split(/[,、]/).map(s => s.trim()).filter(Boolean);
+      const tags = document.getElementById('c-tags').value.split(/[,、]/).map(s => s.trim()).filter(Boolean);
+
+      const newQ = {
+        id: `wh-${Date.now()}`,
+        title: document.getElementById('c-title').value.trim(),
+        tier: document.getElementById('c-tier').value,
+        tags: tags.length ? tags : ['自作'],
+        limit: Number(document.getElementById('c-limit').value) || 100,
+        prompt: document.getElementById('c-prompt').value.trim(),
+        keywords: kws,
+        blue: document.getElementById('c-blue').value.trim(),
+        green: document.getElementById('c-green').value.trim(),
+        red: document.getElementById('c-red').value.trim(),
+        modelAnswer: document.getElementById('c-model').value.trim()
+      };
+
+      state.customQuestions.push(newQ);
+      localStorage.setItem(KEYS.CUSTOM, JSON.stringify(state.customQuestions));
+      rebuildAllQuestions();
+      document.getElementById('creator-form').reset();
+      document.getElementById('c-limit').value = 120;
+      document.getElementById('c-tags').value = '自作,慶應法';
+      showToast('問題を追加しました！');
+    }
+
+    function renderCustomPreview() {
+      document.getElementById('custom-count').textContent = state.customQuestions.length;
+      document.getElementById('custom-json-preview').textContent =
+        JSON.stringify(state.customQuestions, null, 2);
+    }
+
+    async function copyCustomJson() {
+      const ok = await copyToClipboard(JSON.stringify(state.customQuestions, null, 2));
+      showToast(ok ? 'JSONをコピーしました' : 'コピーに失敗しました', ok ? 'success' : 'error');
+    }
+
+    function downloadCustomJson() {
+      const jsonStr = JSON.stringify(state.customQuestions, null, 2);
       const blob = new Blob([jsonStr], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = filename;
+      a.download = `wh_questions_${getTodayStr().replace(/-/g, '')}.json`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
+      showToast('JSONファイルを保存しました');
     }
 
     // =========================================================================
-    // 11. ユーティリティ（モーダル制御・トースト通知・HTMLエスケープ）
+    // 10. VIEW ROUTING & SETTINGS MODAL
     // =========================================================================
-    function openModal(id) {
-      document.getElementById(id).classList.remove('hidden');
+    function switchView(viewName) {
+      stopAllTimers();
+      document.getElementById('view-list').classList.toggle('hidden', viewName !== 'list');
+      document.getElementById('view-practice').classList.toggle('hidden', viewName !== 'practice');
+      document.getElementById('view-creator').classList.toggle('hidden', viewName !== 'creator');
+      document.getElementById('dashboard-stats').classList.toggle('hidden', viewName === 'practice');
+
+      const btn = document.getElementById('btn-toggle-creator');
+      if (viewName === 'creator') {
+        btn.innerHTML = '<i class="fa-solid fa-pen"></i><span>演習へ戻る</span>';
+      } else {
+        btn.innerHTML = '<i class="fa-solid fa-plus"></i><span class="hidden sm:inline">問題追加</span>';
+      }
     }
 
-    function closeModal(id) {
-      document.getElementById(id).classList.add('hidden');
+    function showListView() {
+      switchView('list');
+      renderQuestionList();
     }
 
-    function showToast(message, type = 'info') {
-      const container = document.getElementById('toastContainer');
-      const toast = document.createElement('div');
-      const colors = {
-        success: 'bg-emerald-900 text-white border-emerald-700',
-        error: 'bg-rose-900 text-white border-rose-700',
-        info: 'bg-navy-900 text-white border-slate-700'
-      }[type] || 'bg-navy-900 text-white border-slate-700';
-
-      toast.className = `pointer-events-auto p-3.5 rounded-xl border shadow-lg text-xs sm:text-sm font-medium flex items-start gap-2.5 transition-all duration-300 ${colors}`;
-      toast.innerHTML = `
-        <i class="fa-solid ${type === 'success' ? 'fa-circle-check text-emerald-400' : type === 'error' ? 'fa-triangle-exclamation text-rose-400' : 'fa-circle-info text-sky-400'} mt-0.5"></i>
-        <span class="flex-1 leading-snug">${escapeHtml(message)}</span>
-      `;
-      container.appendChild(toast);
-
-      setTimeout(() => {
-        toast.style.opacity = '0';
-        toast.style.transform = 'translateY(8px)';
-        setTimeout(() => toast.remove(), 300);
-      }, 4200);
+    function toggleCreatorView() {
+      const isCreatorOpen = !document.getElementById('view-creator').classList.contains('hidden');
+      if (isCreatorOpen) {
+        showListView();
+      } else {
+        switchView('creator');
+      }
     }
 
-    function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#039;');
+    function openSettingsModal() {
+      document.getElementById('cfg-owner').value = state.config.owner;
+      document.getElementById('cfg-repo').value = state.config.repo;
+      document.getElementById('cfg-branch').value = state.config.branch || 'main';
+      document.getElementById('modal-cache-info').textContent = state.cacheMeta
+        ? `最終同期: ${formatDateTime(state.cacheMeta.syncedAt)} / ${state.cacheMeta.fileCount}ファイル / ${state.cacheMeta.questionCount}問キャッシュ済`
+        : 'まだキャッシュされていません（下のボタンで同期してください）';
+      document.getElementById('settings-modal').classList.remove('hidden');
     }
+
+    function closeSettingsModal() {
+      document.getElementById('settings-modal').classList.add('hidden');
+    }
+
+    function saveRepoSettingsAndSync() {
+      const owner = document.getElementById('cfg-owner').value.trim();
+      const repo = document.getElementById('cfg-repo').value.trim();
+      const branch = document.getElementById('cfg-branch').value.trim() || 'main';
+      if (!owner || !repo) {
+        showToast('OwnerとRepoを入力してください', 'error');
+        return;
+      }
+      state.config = { owner, repo, branch };
+      localStorage.setItem(KEYS.CONFIG, JSON.stringify(state.config));
+      document.getElementById('header-repo-label').textContent = `GitHub: ${owner}/${repo}`;
+      closeSettingsModal();
+      syncFromGitHub(true);
+    }
+
+    function clearQuestionCache() {
+      localStorage.removeItem(KEYS.CACHE);
+      state.githubQuestions = [];
+      state.cacheMeta = null;
+      rebuildAllQuestions();
+      closeSettingsModal();
+      syncFromGitHub(true);
+    }
+
+    // =========================================================================
+    // 11. INITIALIZATION
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      detectRepoConfig();
+      loadLocalState();
+      // Only auto-sync on first visit (when no cache exists yet) to protect GitHub API rate limit!
+      if (!state.cacheMeta) {
+        syncFromGitHub(false);
+      }
+    });
   </script>
 </body>
 </html>
