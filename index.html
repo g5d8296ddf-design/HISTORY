@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>世界史 記述・論述演習スタジオ | v2.1</title>
+  <title>世界史 記述・論述演習スタジオ | v2.2</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Google Fonts: Inter & Noto Sans JP -->
@@ -63,7 +63,7 @@
         <div class="min-w-0">
           <div class="font-bold text-sm sm:text-base leading-tight truncate flex items-center gap-1.5">
             <span>世界史 記述スタジオ</span>
-            <span class="text-[10px] font-bold bg-blue-500/30 text-blue-200 px-1.5 py-0.5 rounded">v2.1</span>
+            <span class="text-[10px] font-bold bg-blue-500/30 text-blue-200 px-1.5 py-0.5 rounded">v2.2</span>
           </div>
           <div id="header-repo-label" class="text-[11px] text-slate-400 truncate">GitHub: 検出中...</div>
         </div>
@@ -158,6 +158,47 @@
     <section id="view-list" class="space-y-3.5 animate-fade-in">
       <!-- Search & Filter Box -->
       <div class="bg-white rounded-2xl p-3.5 sm:p-4 border border-slate-200 shadow-sm space-y-3">
+
+        <!-- Target School / Study Presets (NEW in v2.2) -->
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-extrabold text-slate-500 flex items-center gap-1">
+              <i class="fa-solid fa-bullseye text-indigo-500"></i>
+              <span>志望校・目的別プリセット</span>
+            </span>
+            <span id="preset-desc" class="text-[11px] text-slate-400 truncate max-w-[60%]">全単元を表示</span>
+          </div>
+          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+            <button data-preset="ALL" onclick="setPresetFilter('ALL')" class="preset-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 text-white shrink-0 flex items-center gap-1.5 transition">
+              <span>全範囲</span>
+              <span class="preset-count text-[10px] px-1.5 py-0.5 rounded-full bg-white/20" data-preset-cnt="ALL">0</span>
+            </button>
+            <button data-preset="keio_econ" onclick="setPresetFilter('keio_econ')" class="preset-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 shrink-0 flex items-center gap-1.5 transition">
+              <i class="fa-solid fa-chart-line text-[11px]"></i>
+              <span>慶應経済（16c〜）</span>
+              <span class="preset-count text-[10px] px-1.5 py-0.5 rounded-full bg-slate-200 text-slate-600" data-preset-cnt="keio_econ">0</span>
+            </button>
+            <button data-preset="keio_law" onclick="setPresetFilter('keio_law')" class="preset-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 shrink-0 flex items-center gap-1.5 transition">
+              <i class="fa-solid fa-scale-balanced text-[11px]"></i>
+              <span>慶應法フォーカス</span>
+              <span class="preset-count text-[10px] px-1.5 py-0.5 rounded-full bg-slate-200 text-slate-600" data-preset-cnt="keio_law">0</span>
+            </button>
+            <button data-preset="designated" onclick="setPresetFilter('designated')" class="preset-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 shrink-0 flex items-center gap-1.5 transition">
+              <i class="fa-solid fa-tags text-[11px]"></i>
+              <span>指定語句特訓</span>
+              <span class="preset-count text-[10px] px-1.5 py-0.5 rounded-full bg-slate-200 text-slate-600" data-preset-cnt="designated">0</span>
+            </button>
+            <button data-preset="modern" onclick="setPresetFilter('modern')" class="preset-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 shrink-0 flex items-center gap-1.5 transition">
+              <span>完成（15〜28講）</span>
+              <span class="preset-count text-[10px] px-1.5 py-0.5 rounded-full bg-slate-200 text-slate-600" data-preset-cnt="modern">0</span>
+            </button>
+            <button data-preset="premodern" onclick="setPresetFilter('premodern')" class="preset-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 shrink-0 flex items-center gap-1.5 transition">
+              <span>基礎（1〜14講）</span>
+              <span class="preset-count text-[10px] px-1.5 py-0.5 rounded-full bg-slate-200 text-slate-600" data-preset-cnt="premodern">0</span>
+            </button>
+          </div>
+        </div>
+
         <div class="relative">
           <i class="fa-solid fa-magnifying-glass text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 text-sm"></i>
           <input id="filter-search" type="text" placeholder="テーマ・時代・キーワード検索..."
@@ -195,7 +236,7 @@
           </select>
         </div>
 
-        <!-- Continuous Study Launch Bar (NEW in v2.1) -->
+        <!-- Continuous Study Launch Bar -->
         <div class="pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
           <div class="text-xs text-slate-500 font-medium">
             該当: <span id="filtered-count" class="font-bold text-slate-900">0</span> 問
@@ -301,7 +342,7 @@
           </div>
           <p class="text-xs text-slate-500 leading-relaxed">
             <i class="fa-solid fa-lightbulb text-amber-500 mr-1"></i>
-            頭の中で<strong>「因果ルート(青) → 要素3〜5語 → 意義(赤)」</strong>を組み立てたら、下のボタンを押して<strong>言えたキーワードをタップ採点</strong>しましょう。
+            詰まったら、まず<strong>「段階ヒント（青：因果）」</strong>だけ開いて自力で文章を組み立ててみましょう。
           </p>
         </div>
 
@@ -337,23 +378,50 @@
               <label class="text-xs font-bold text-slate-600">記述答案</label>
               <span id="char-counter" class="text-xs font-extrabold px-2 py-0.5 rounded-md bg-slate-100 text-slate-600">0 / 100字</span>
             </div>
-            <textarea id="write-answer" rows="5" oninput="updateCharCounter()" placeholder="ここに答案を入力してください..."
+            <textarea id="write-answer" rows="5" oninput="updateCharCounter()" placeholder="ここに答案を入力してください（表記揺れは自動吸収して採点されます）..."
               class="w-full p-3 rounded-xl bg-white border border-slate-300 text-sm leading-relaxed focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
           </div>
         </div>
 
-        <!-- Reveal Answer Button -->
-        <button id="btn-reveal-answer" onclick="revealAnswer()"
-          class="w-full py-3.5 rounded-xl bg-navy-900 hover:bg-slate-800 text-white font-bold text-sm sm:text-base shadow flex items-center justify-center gap-2 transition active:scale-[0.99]">
-          <i class="fa-solid fa-eye"></i>
-          <span>解答・キーワード採点を見る</span>
-        </button>
+        <!-- Progressive Hint Panel (NEW in v2.2) -->
+        <div id="hint-area" class="space-y-2">
+          <div id="hint-stage-blue" class="hidden bg-blue-50/90 border-l-4 border-blue-600 rounded-xl p-3 space-y-1 animate-fade-in">
+            <div class="text-xs font-extrabold text-blue-800 flex items-center justify-between">
+              <span><i class="fa-solid fa-route mr-1"></i>ヒント1（青：因果ルート・要素）</span>
+              <span class="text-[10px] font-bold bg-blue-100 text-blue-700 px-1.5 py-0.5 rounded">STEP 1/2</span>
+            </div>
+            <div id="hint-blue-text" class="text-xs sm:text-sm text-slate-800 leading-relaxed whitespace-pre-wrap"></div>
+          </div>
+
+          <div id="hint-stage-green" class="hidden bg-emerald-50/90 border-l-4 border-emerald-600 rounded-xl p-3 space-y-1 animate-fade-in">
+            <div class="text-xs font-extrabold text-emerald-800 flex items-center justify-between">
+              <span><i class="fa-solid fa-scale-balanced mr-1"></i>ヒント2（緑：対比軸・対立構造）</span>
+              <span class="text-[10px] font-bold bg-emerald-100 text-emerald-700 px-1.5 py-0.5 rounded">STEP 2/2</span>
+            </div>
+            <div id="hint-green-text" class="text-xs sm:text-sm text-slate-800 leading-relaxed whitespace-pre-wrap"></div>
+          </div>
+        </div>
+
+        <!-- Hint & Reveal Action Buttons (NEW in v2.2) -->
+        <div id="pre-reveal-actions" class="grid grid-cols-1 sm:grid-cols-5 gap-2">
+          <button id="btn-step-hint" onclick="advanceHint()"
+            class="sm:col-span-2 py-3 px-3 rounded-xl bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-700 font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition active:scale-[0.99]">
+            <i class="fa-solid fa-lightbulb"></i>
+            <span id="btn-step-hint-label">ヒント1（青：因果）を見る</span>
+          </button>
+
+          <button id="btn-reveal-answer" onclick="revealAnswer()"
+            class="sm:col-span-3 py-3.5 px-4 rounded-xl bg-navy-900 hover:bg-slate-800 text-white font-bold text-sm sm:text-base shadow flex items-center justify-center gap-2 transition active:scale-[0.99]">
+            <i class="fa-solid fa-eye"></i>
+            <span>解答・キーワード採点を見る</span>
+          </button>
+        </div>
       </div>
 
       <!-- ==================== ANSWER & SCORING PANEL ==================== -->
       <div id="answer-section" class="hidden space-y-3.5 animate-fade-in">
 
-        <!-- Interactive Keyword Checklist (Tap for Oral / Auto+Tap for Write) -->
+        <!-- Interactive Keyword Checklist (Tap for Oral / Smart Fuzzy Auto+Tap for Write) -->
         <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
@@ -371,6 +439,12 @@
 
           <div id="keyword-chips" class="flex flex-wrap gap-2"></div>
 
+          <!-- Fuzzy Match Note (shown when write mode matched aliases/variants) -->
+          <div id="fuzzy-match-note" class="hidden text-[11px] font-medium px-3 py-1.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 flex items-center gap-1.5">
+            <i class="fa-solid fa-check-double text-emerald-600"></i>
+            <span id="fuzzy-match-note-text"></span>
+          </div>
+
           <!-- Recommended Grade Hint -->
           <div id="recommended-grade-box" class="text-xs font-medium px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-slate-600 flex items-center gap-2">
             <i class="fa-solid fa-wand-magic-sparkles text-indigo-500"></i>
@@ -387,7 +461,7 @@
               <span id="model-char-count" class="text-xs font-semibold text-slate-400"></span>
             </h2>
 
-            <!-- One-tap Gemini Prompt Copy (NEW in v2.1) -->
+            <!-- One-tap Gemini Prompt Copy -->
             <button onclick="copyGeminiGradingPrompt()"
               class="px-3 py-1.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white text-xs font-bold shadow-sm flex items-center gap-1.5 transition active:scale-95">
               <i class="fa-solid fa-wand-magic-sparkles"></i>
@@ -722,7 +796,7 @@
     ];
 
     // =========================================================================
-    // 2. STORAGE KEYS & APPLICATION STATE
+    // 2. STORAGE KEYS (Keep v21 keys for seamless migration without losing data!)
     // =========================================================================
     const KEYS = {
       CACHE: 'wh_studio_github_cache_v21',
@@ -736,21 +810,24 @@
       githubQuestions: [],
       customQuestions: [],
       allQuestions: [],
-      progress: {},        // { [id]: { grade: 'x'|'o'|'oo', lastDate: 'YYYY-MM-DD', nextDate: 'YYYY-MM-DD', count: n } }
+      progress: {},
       config: { owner: '', repo: '', branch: 'main' },
-      cacheMeta: null,     // { syncedAt, fileCount, questionCount }
+      cacheMeta: null,
       prefs: { autoNext: true },
 
       // Filters
+      presetFilter: 'ALL',   // NEW in v2.2: 'ALL'|'keio_econ'|'keio_law'|'designated'|'modern'|'premodern'
       tierFilter: 'ALL',
 
       // Practice Queue & Current Item
-      queue: [],           // array of question IDs
+      queue: [],
       queueIndex: 0,
       currentQuestion: null,
-      practiceMode: 'oral', // 'oral' | 'write'
+      practiceMode: 'oral',
       answerRevealed: false,
+      hintStage: 0,          // NEW in v2.2: 0=none, 1=blue, 2=blue+green
       checkedKeywords: new Set(),
+      fuzzyMatchedMap: new Map(), // NEW in v2.2: idx -> matched alias/label
 
       // Timers
       oralDuration: 30,
@@ -762,7 +839,7 @@
     };
 
     // =========================================================================
-    // 3. UTILITIES
+    // 3. UTILITIES & FUZZY NORMALIZATION ENGINE (Step 2 Feature #6)
     // =========================================================================
     function getTodayStr(offsetDays = 0) {
       const d = new Date();
@@ -792,6 +869,119 @@
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;')
         .replace(/'/g, '&#39;');
+    }
+
+    // Synonym / Abbreviation groups for World History essay grading
+    const KEYWORD_SYNONYM_GROUPS = [
+      ['アメリカ合衆国', '合衆国', 'アメリカ', '米国'],
+      ['アメリカ合衆国軍', 'アメリカ軍', '米軍', '合衆国軍'],
+      ['国際通貨基金', 'IMF'],
+      ['関税と貿易に関する一般協定', 'GATT'],
+      ['北大西洋条約機構', 'NATO'],
+      ['東南アジア諸国連合', 'ASEAN'],
+      ['ヨーロッパ共同体', 'EC'],
+      ['ヨーロッパ経済共同体', 'EEC'],
+      ['ヨーロッパ石炭鉄鋼共同体', 'ECSC'],
+      ['ヨーロッパ原子力共同体', 'EURATOM', 'ユーラトム'],
+      ['テネシー河域開発公社', 'TVA'],
+      ['新興工業経済地域', 'NIES'],
+      ['アイルランド共和軍', 'IRA'],
+      ['インド人民党', 'BJP'],
+      ['全国産業復興法', 'NIRA'],
+      ['農業調整法', 'AAA'],
+      ['新経済政策', 'ネップ', 'NEP'],
+      ['ドイツ連邦共和国', '西ドイツ', '西独'],
+      ['ドイツ民主共和国', '東ドイツ', '東独'],
+      ['アヘン', '阿片'],
+      ['普仏戦争', 'プロイセンフランス戦争', 'プロイセン＝フランス戦争'],
+      ['普墺戦争', 'プロイセンオーストリア戦争', 'プロイセン＝オーストリア戦争'],
+      ['アメリカスペイン戦争', '米西戦争'],
+      ['南ア戦争', '南アフリカ戦争', 'ボーア戦争'],
+      ['シパーヒーの反乱', 'インド大反乱', 'セポイの反乱'],
+      ['フサインマクマホン協定', 'フセインマクマホン協定'],
+      ['オスマン帝国', 'オスマントルコ'],
+      ['ビザンツ帝国', '東ローマ帝国'],
+      ['ガージャール朝', 'カージャール朝'],
+      ['アメンホテプ', 'アメンヘテプ'],
+      ['アケメネス', 'アカイメネス'],
+      ['アトン', 'アテン'],
+      ['サンフランシスコ講和条約', 'サンフランシスコ平和条約'],
+      ['パリ和平協定', 'ベトナム和平協定'],
+      ['日朝修好条規', '江華島条約', '江華条約'],
+      ['日韓併合条約', '韓国併合'],
+      ['固定為替相場制', '固定相場制'],
+      ['変動為替相場制', '変動相場制'],
+      ['領事裁判権', '治外法権'],
+      ['行商', '公行'],
+      ['大西洋憲章', '大西洋憲章'],
+      ['不戦条約', 'ケロッグブリアン条約'],
+      ['ローマ字', 'ラテン文字'],
+      ['五三〇事件', '五三〇', '五・三〇事件', '530事件']
+    ];
+
+    function normalizeText(str) {
+      if (!str) return '';
+      let s = String(str);
+      // Full-width alphanumeric -> half-width
+      s = s.replace(/[Ａ-Ｚａ-ｚ０-９]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0xFEE0));
+      s = s.toLowerCase();
+      // Remove punctuation, separators, equals, middle dots, brackets, spaces
+      s = s.replace(/[\s　＝=・･\-‐―ー－「」『』（）()【】［］\[\]、,。\.]/g, '');
+      // Kanji & Kana variants common in World History
+      s = s.replace(/満洲/g, '満州')
+           .replace(/曾/g, '曽')
+           .replace(/條/g, '条')
+           .replace(/國/g, '国')
+           .replace(/戰/g, '戦')
+           .replace(/獨/g, '独')
+           .replace(/廣/g, '広')
+           .replace(/萬/g, '万')
+           .replace(/關/g, '関')
+           .replace(/體/g, '体')
+           .replace(/[ヵヶケか]国/g, 'カ国')
+           .replace(/[ヵヶケか]条/g, 'カ条')
+           .replace(/[ヵヶケか]年/g, 'カ年')
+           .replace(/ヴァ/g, 'バ').replace(/ヴィ/g, 'ビ').replace(/ヴェ/g, 'ベ').replace(/ヴォ/g, 'ボ').replace(/ヴ/g, 'ブ')
+           .replace(/ウィ/g, 'ウイ').replace(/ウェ/g, 'ウエ').replace(/ウォ/g, 'ウオ')
+           .replace(/ティ/g, 'チ')
+           .replace(/ディ/g, 'ジ')
+           .replace(/ファ/g, 'ハ').replace(/フィ/g, 'ヒ').replace(/フェ/g, 'ヘ').replace(/フォ/g, 'ホ')
+           .replace(/ツァ/g, 'ツア').replace(/ツィ/g, 'ツイ').replace(/ツェ/g, 'ツエ').replace(/ツォ/g, 'ツオ');
+      // Normalize simple Japanese ordinal/small numbers in compounds (第一次 <-> 第1次, 5港 <-> 五港, etc.)
+      s = s.replace(/第一/g, '第1').replace(/第二/g, '第2').replace(/第三/g, '第3').replace(/第四/g, '第4').replace(/第五/g, '第5')
+           .replace(/一カ/g, '1カ').replace(/二カ/g, '2カ').replace(/三カ/g, '3カ').replace(/四カ/g, '4カ')
+           .replace(/五カ/g, '5カ').replace(/八カ/g, '8カ').replace(/九カ/g, '9カ')
+           .replace(/十四カ/g, '14カ').replace(/二十一カ/g, '21カ').replace(/九十五カ/g, '95カ')
+           .replace(/五港/g, '5港').replace(/三国/g, '3国').replace(/四国/g, '4国').replace(/五大国/g, '5大国')
+           .replace(/四部族/g, '4部族').replace(/十部族/g, '10部族').replace(/七人/g, '7人')
+           .replace(/二〇/g, '20').replace(/三〇/g, '30').replace(/五三〇/g, '530');
+      return s;
+    }
+
+    function checkKeywordMatch(userEssay, keyword) {
+      if (!userEssay || !keyword) return { matched: false, via: null };
+      // 1. Exact raw substring match
+      if (userEssay.includes(keyword)) {
+        return { matched: true, via: 'exact' };
+      }
+      // 2. Normalized variant match
+      const normEssay = normalizeText(userEssay);
+      const normKw = normalizeText(keyword);
+      if (normKw && normEssay.includes(normKw)) {
+        return { matched: true, via: 'normalized' };
+      }
+      // 3. Synonym / Abbreviation dictionary match
+      for (const group of KEYWORD_SYNONYM_GROUPS) {
+        const normGroup = group.map(normalizeText);
+        if (normGroup.includes(normKw)) {
+          for (let i = 0; i < group.length; i++) {
+            if (normGroup[i] && normEssay.includes(normGroup[i])) {
+              return { matched: true, via: 'alias', aliasText: group[i] };
+            }
+          }
+        }
+      }
+      return { matched: false, via: null };
     }
 
     let toastTimer = null;
@@ -838,7 +1028,7 @@
     }
 
     // =========================================================================
-    // 4. REPO DETECTION & LOCAL CACHE + GITHUB SYNC (Step 1 Feature #1)
+    // 4. REPO DETECTION & LOCAL CACHE + GITHUB SYNC
     // =========================================================================
     function detectRepoConfig() {
       let saved = null;
@@ -884,7 +1074,6 @@
       const chkAuto = document.getElementById('chk-auto-next');
       if (chkAuto) chkAuto.checked = state.prefs.autoNext;
 
-      // Load GitHub Cache (instant offline startup)
       try {
         const cached = JSON.parse(localStorage.getItem(KEYS.CACHE) || 'null');
         if (cached && Array.isArray(cached.questions)) {
@@ -902,19 +1091,17 @@
 
     function rebuildAllQuestions() {
       const map = new Map();
-      // 1. Built-in defaults
       DEFAULT_QUESTIONS.forEach(q => map.set(q.id, normalizeQuestion(q, '内蔵')));
-      // 2. GitHub synced (cached)
       state.githubQuestions.forEach(q => {
         if (q && q.id) map.set(q.id, normalizeQuestion(q, 'GitHub'));
       });
-      // 3. Local custom additions
       state.customQuestions.forEach(q => {
         if (q && q.id) map.set(q.id, normalizeQuestion(q, '自作'));
       });
       state.allQuestions = Array.from(map.values());
       populateTagDropdown();
       updateDashboardStats();
+      updatePresetCounts();
       renderQuestionList();
       renderCustomPreview();
     }
@@ -988,27 +1175,19 @@
 
       try {
         const res = await fetch(apiUrl, { headers: { 'Accept': 'application/vnd.github.v3+json' } });
-        if (res.status === 403) {
-          throw new Error('GitHub API制限中（しばらく待って再試行）');
-        }
-        if (res.status === 404) {
-          throw new Error('data/フォルダが見つかりません');
-        }
-        if (!res.ok) {
-          throw new Error(`接続エラー (${res.status})`);
-        }
+        if (res.status === 403) throw new Error('GitHub API制限中（しばらく待って再試行）');
+        if (res.status === 404) throw new Error('data/フォルダが見つかりません');
+        if (!res.ok) throw new Error(`接続エラー (${res.status})`);
 
         const files = await res.json();
         const jsonFiles = (Array.isArray(files) ? files : [])
           .filter(f => f.type === 'file' && f.name.toLowerCase().endsWith('.json'))
           .sort((a, b) => a.name.localeCompare(b.name));
 
-        // Fetch raw JSON contents directly (does NOT consume GitHub REST API rate limit)
         const isSameGithubPages = window.location.hostname === `${owner}.github.io`;
         const fetchedResults = await Promise.allSettled(
           jsonFiles.map(async (file) => {
             const cacheBuster = `?t=${Date.now()}`;
-            // Prefer relative path on same GitHub Pages to avoid raw CDN delay/CORS; fallback to download_url
             const urls = [];
             if (isSameGithubPages) urls.push(`./data/${encodeURIComponent(file.name)}${cacheBuster}`);
             if (file.download_url) urls.push(`${file.download_url}${cacheBuster}`);
@@ -1077,8 +1256,93 @@
     }
 
     // =========================================================================
-    // 5. DASHBOARD, FILTERING & QUESTION LIST
+    // 5. TARGET SCHOOL PRESETS & FILTERING (Step 2 Feature #5)
     // =========================================================================
+    const PRESET_META = {
+      ALL:        { desc: '全単元を表示' },
+      keio_econ:  { desc: '16世紀以降の近世〜現代・経済/貿易/税制史（慶應経済出題範囲）' },
+      keio_law:   { desc: 'SSランク＋法・国際機構・主権国家・海域交易・中東・中国史' },
+      designated: { desc: '指定語句ありの論述問題のみ抽出' },
+      modern:     { desc: '完成シリーズ（第15〜28講：近代〜現代）中心' },
+      premodern:  { desc: '基礎シリーズ（第1〜14講：古代〜近世）中心' }
+    };
+
+    function matchesPreset(q, preset) {
+      if (preset === 'ALL') return true;
+      const id = q.id || '';
+      const tagStr = q.tags.join(' ');
+      const fullStr = `${q.title} ${tagStr}`;
+
+      if (preset === 'designated') {
+        if (q.tags.includes('指定語句')) return true;
+        return /(下線を引|語句を(すべ|全|使|用)|用語を(すべ|全|使|用)|言葉を使|語群の語|2語を用|3語を用|次の\d+語)/.test(q.prompt);
+      }
+
+      if (preset === 'modern') {
+        if (id.startsWith('kawai-')) return true;
+        return ['builtin-01', 'builtin-07', 'builtin-08'].includes(id);
+      }
+
+      if (preset === 'premodern') {
+        if (id.startsWith('kiso-')) return true;
+        return ['builtin-02', 'builtin-03', 'builtin-04', 'builtin-05', 'builtin-06'].includes(id);
+      }
+
+      if (preset === 'keio_econ') {
+        // 慶應経済は1500年以降（16世紀以降）が出題範囲：完成15〜28講・基礎13〜14講・基礎11〜12講の近世(11〜20番)・基礎7〜8講の明清(15〜20番)・基礎3〜4講マラッカ(20番)・経済/税制関連
+        if (id.startsWith('kawai-')) return true;
+        if (id.startsWith('kiso-13-14-')) return true;
+        if (q.tags.includes('慶應経済')) return true;
+        if (id.startsWith('kiso-11-12-')) {
+          const num = parseInt(id.split('-').pop(), 10);
+          return num >= 11; // 大航海・価格革命・宗教改革・軍事革命・三十年戦争
+        }
+        if (id.startsWith('kiso-07-08-')) {
+          const num = parseInt(id.split('-').pop(), 10);
+          return num >= 15; // 明清の穀倉・一条鞭法/地丁銀・典礼問題・朱印船
+        }
+        if (id === 'kiso-03-04-20') return true; // マラッカ・バンテン(16c)
+        if (id === 'kiso-09-10-09' || id === 'kiso-09-10-10') return true; // サファヴィー・ムガル(16-17c)
+        return /(経済史|国際経済|銀流通|税制史|三角貿易|産業革命|戦後経済)/.test(tagStr);
+      }
+
+      if (preset === 'keio_law') {
+        // 慶應法：SS最優先＋7大DNA（法・憲政・国際機構・主権国家・海域交易・中東パレスチナ・中国・朝鮮・アイルランド・ラテンアメリカ・オスマン・宋明清）
+        if (q.tier === 'SS') return true;
+        if (q.tags.includes('慶應法')) return true;
+        return /(法制史|憲政史|国際機構|国際関係|主権国家|三十年戦争|パレスチナ|中東戦争|東南アジア|海域交易|オスマン|冷戦|アイルランド|ラテンアメリカ|朝鮮|中国近代史|中国現代史|宋|明|清)/.test(fullStr);
+      }
+
+      return true;
+    }
+
+    function updatePresetCounts() {
+      const presets = ['ALL', 'keio_econ', 'keio_law', 'designated', 'modern', 'premodern'];
+      presets.forEach(p => {
+        const cnt = state.allQuestions.filter(q => matchesPreset(q, p)).length;
+        const el = document.querySelector(`[data-preset-cnt="${p}"]`);
+        if (el) el.textContent = cnt;
+      });
+    }
+
+    function setPresetFilter(preset) {
+      state.presetFilter = preset;
+      document.getElementById('preset-desc').textContent = (PRESET_META[preset] && PRESET_META[preset].desc) || '';
+
+      document.querySelectorAll('.preset-btn').forEach(btn => {
+        const isActive = btn.dataset.preset === preset;
+        const badge = btn.querySelector('.preset-count');
+        if (isActive) {
+          btn.className = 'preset-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 text-white shrink-0 flex items-center gap-1.5 shadow-sm transition';
+          if (badge) badge.className = 'preset-count text-[10px] px-1.5 py-0.5 rounded-full bg-white/25 text-white';
+        } else {
+          btn.className = 'preset-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 shrink-0 flex items-center gap-1.5 transition';
+          if (badge) badge.className = 'preset-count text-[10px] px-1.5 py-0.5 rounded-full bg-slate-200 text-slate-600';
+        }
+      });
+      renderQuestionList();
+    }
+
     function isDueToday(qId) {
       const rec = state.progress[qId];
       if (!rec || !rec.nextDate) return false;
@@ -1137,7 +1401,7 @@
       showListView();
       const statusSel = document.getElementById('filter-status');
       if (type === 'all') {
-        state.tierFilter = 'ALL';
+        setPresetFilter('ALL');
         setTierFilter('ALL');
         document.getElementById('filter-tag').value = 'ALL';
         document.getElementById('filter-search').value = '';
@@ -1161,6 +1425,7 @@
       const statusVal = document.getElementById('filter-status').value;
 
       return state.allQuestions.filter(q => {
+        if (!matchesPreset(q, state.presetFilter)) return false;
         if (state.tierFilter !== 'ALL' && q.tier !== state.tierFilter) return false;
         if (tagVal !== 'ALL' && !q.tags.includes(tagVal)) return false;
 
@@ -1207,12 +1472,12 @@
           <div class="bg-white rounded-2xl p-8 border border-slate-200 text-center space-y-2">
             <i class="fa-regular fa-folder-open text-3xl text-slate-300"></i>
             <p class="text-sm font-bold text-slate-600">該当する問題がありません</p>
-            <button onclick="quickFilter('all')" class="text-xs font-bold text-blue-600 hover:underline">フィルターをリセット</button>
+            <button onclick="quickFilter('all')" class="text-xs font-bold text-blue-600 hover:underline">フィルターをすべてリセット</button>
           </div>`;
         return;
       }
 
-      container.innerHTML = list.map((q, idx) => {
+      container.innerHTML = list.map((q) => {
         const ts = getTierBadgeStyle(q.tier);
         const st = getStatusDisplay(q.id);
         const tagsHtml = q.tags.slice(0, 4).map(t => `<span class="text-[11px] text-slate-400">#${escapeHtml(t)}</span>`).join(' ');
@@ -1233,7 +1498,7 @@
     }
 
     // =========================================================================
-    // 6. CONTINUOUS QUEUE & PRACTICE VIEW (Step 1 Feature #2)
+    // 6. CONTINUOUS QUEUE, PRACTICE VIEW & PROGRESSIVE HINTS (Step 2 Feature #4)
     // =========================================================================
     function openQuestionFromList(qId) {
       const filtered = getFilteredQuestions();
@@ -1282,7 +1547,9 @@
       }
       state.currentQuestion = q;
       state.answerRevealed = false;
+      state.hintStage = 0;
       state.checkedKeywords = new Set();
+      state.fuzzyMatchedMap = new Map();
 
       // Queue Progress
       document.getElementById('queue-progress-badge').textContent = `${state.queueIndex + 1} / ${state.queue.length}`;
@@ -1310,6 +1577,14 @@
         .map(t => `<span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">#${escapeHtml(t)}</span>`).join('');
       document.getElementById('p-prompt').textContent = q.prompt;
 
+      // Reset Progressive Hints
+      document.getElementById('hint-blue-text').textContent = q.blue || '（ヒント情報なし）';
+      document.getElementById('hint-green-text').textContent = q.green || '（対比情報なし）';
+      document.getElementById('hint-stage-blue').classList.add('hidden');
+      document.getElementById('hint-stage-green').classList.add('hidden');
+      document.getElementById('hint-area').classList.remove('hidden');
+      updateHintButtonUI();
+
       // Reset inputs & timers
       document.getElementById('write-outline').value = '';
       document.getElementById('write-answer').value = '';
@@ -1317,11 +1592,58 @@
       resetTimer('oral');
       resetTimer('write');
 
-      // Hide Answer Section
+      // Show Pre-Reveal Actions & Hide Answer Section
       document.getElementById('answer-section').classList.add('hidden');
-      document.getElementById('btn-reveal-answer').classList.remove('hidden');
+      document.getElementById('pre-reveal-actions').classList.remove('hidden');
 
       setPracticeMode(state.practiceMode);
+    }
+
+    function advanceHint() {
+      const q = state.currentQuestion;
+      if (!q) return;
+      if (state.hintStage === 0) {
+        state.hintStage = 1;
+        document.getElementById('hint-stage-blue').classList.remove('hidden');
+        updateHintButtonUI();
+      } else if (state.hintStage === 1) {
+        if (q.green) {
+          state.hintStage = 2;
+          document.getElementById('hint-stage-green').classList.remove('hidden');
+          updateHintButtonUI();
+        } else {
+          showToast('これ以上のヒントはありません。解答を確認しましょう', 'info');
+        }
+      }
+    }
+
+    function updateHintButtonUI() {
+      const q = state.currentQuestion;
+      const btn = document.getElementById('btn-step-hint');
+      const lbl = document.getElementById('btn-step-hint-label');
+      const hasBlue = !!(q && q.blue);
+      const hasGreen = !!(q && q.green);
+
+      if (!hasBlue && !hasGreen) {
+        btn.disabled = true;
+        btn.className = 'sm:col-span-2 py-3 px-3 rounded-xl bg-slate-100 border border-slate-200 text-slate-400 font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 cursor-not-allowed';
+        lbl.textContent = 'ヒントなし';
+        return;
+      }
+
+      if (state.hintStage === 0) {
+        btn.disabled = false;
+        btn.className = 'sm:col-span-2 py-3 px-3 rounded-xl bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-700 font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition active:scale-[0.99]';
+        lbl.textContent = 'ヒント1（青：因果）を見る';
+      } else if (state.hintStage === 1 && hasGreen) {
+        btn.disabled = false;
+        btn.className = 'sm:col-span-2 py-3 px-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-700 font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition active:scale-[0.99]';
+        lbl.textContent = 'ヒント2（緑：対比）を見る';
+      } else {
+        btn.disabled = true;
+        btn.className = 'sm:col-span-2 py-3 px-3 rounded-xl bg-slate-100 border border-slate-200 text-slate-400 font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 cursor-not-allowed';
+        lbl.textContent = '全ヒント開示済み';
+      }
     }
 
     function setPracticeMode(mode) {
@@ -1474,7 +1796,7 @@
     }
 
     // =========================================================================
-    // 8. ANSWER REVEAL, TAP SCORING & GEMINI PROMPT COPY (Step 1 Features #2 & #3)
+    // 8. ANSWER REVEAL, FUZZY SCORING & GEMINI PROMPT COPY
     // =========================================================================
     function revealAnswer() {
       stopAllTimers();
@@ -1482,16 +1804,41 @@
       if (!q) return;
       state.answerRevealed = true;
       state.checkedKeywords = new Set();
+      state.fuzzyMatchedMap = new Map();
 
-      // In write mode, auto-check keywords found in user's essay
+      // Hide pre-reveal hint boxes to avoid visual duplication with the full 3-color cards below
+      document.getElementById('hint-area').classList.add('hidden');
+      document.getElementById('pre-reveal-actions').classList.add('hidden');
+
+      // Smart Fuzzy Matching for write mode
       const userEssay = document.getElementById('write-answer').value || '';
+      const fuzzyNotes = [];
       if (state.practiceMode === 'write' && userEssay.trim().length > 0) {
-        document.getElementById('kw-panel-title').textContent = '必須キーワード自動判定（タップで手動調整可）';
+        document.getElementById('kw-panel-title').textContent = '必須キーワード自動判定（表記揺れ自動吸収ON）';
         q.keywords.forEach((kw, idx) => {
-          if (userEssay.includes(kw)) state.checkedKeywords.add(idx);
+          const res = checkKeywordMatch(userEssay, kw);
+          if (res.matched) {
+            state.checkedKeywords.add(idx);
+            if (res.via === 'normalized') {
+              state.fuzzyMatchedMap.set(idx, '表記揺れ一致');
+              fuzzyNotes.push(`「${kw}」`);
+            } else if (res.via === 'alias') {
+              state.fuzzyMatchedMap.set(idx, `別名「${res.aliasText}」で一致`);
+              fuzzyNotes.push(`「${kw}」←${res.aliasText}`);
+            }
+          }
         });
       } else {
         document.getElementById('kw-panel-title').textContent = '口頭再現チェック（言えた語句をタップ）';
+      }
+
+      const fuzzyBox = document.getElementById('fuzzy-match-note');
+      if (fuzzyNotes.length > 0) {
+        document.getElementById('fuzzy-match-note-text').textContent =
+          `表記揺れ・略称を自動吸収して正解判定しました：${fuzzyNotes.join('、')}`;
+        fuzzyBox.classList.remove('hidden');
+      } else {
+        fuzzyBox.classList.add('hidden');
       }
 
       // Render Model Answer & 3-Color Cards
@@ -1510,7 +1857,6 @@
       redCard.classList.toggle('hidden', !q.red);
 
       renderKeywordChips();
-      document.getElementById('btn-reveal-answer').classList.add('hidden');
       document.getElementById('answer-section').classList.remove('hidden');
     }
 
@@ -1544,15 +1890,20 @@
 
       container.innerHTML = q.keywords.map((kw, idx) => {
         const checked = state.checkedKeywords.has(idx);
+        const fuzzyInfo = state.fuzzyMatchedMap.get(idx);
         const cls = checked
           ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm'
           : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50';
         const icon = checked ? 'fa-solid fa-check' : 'fa-regular fa-circle text-slate-300';
+        const fuzzyTag = (checked && fuzzyInfo)
+          ? `<span class="text-[9px] bg-white/25 px-1 rounded" title="${escapeHtml(fuzzyInfo)}">揺れOK</span>`
+          : '';
         return `
           <button onclick="toggleKeywordCheck(${idx})"
             class="px-3 py-1.5 rounded-xl border text-xs sm:text-sm font-bold flex items-center gap-1.5 transition active:scale-95 ${cls}">
             <i class="${icon} text-xs"></i>
             <span>${escapeHtml(kw)}</span>
+            ${fuzzyTag}
           </button>`;
       }).join('');
 
@@ -1566,7 +1917,7 @@
         badge.className = 'text-xs font-extrabold px-2.5 py-1 rounded-full bg-rose-100 text-rose-700';
       }
 
-      // Highlight recommended grade button
+      // Highlight recommended grade button (factor in whether hints were used)
       const recText = document.getElementById('recommended-grade-text');
       const bx = document.getElementById('grade-btn-x');
       const bo = document.getElementById('grade-btn-o');
@@ -1574,11 +1925,15 @@
       [bx, bo, boo].forEach(b => b.classList.remove('ring-4', 'ring-offset-1', 'ring-rose-400', 'ring-blue-400', 'ring-emerald-400'));
 
       if (total > 0) {
-        if (pct === 100) {
-          recText.textContent = '全キーワード達成！因果も滑らかだったなら「◎ 完璧（7日後）」がおすすめ';
+        const usedHint = state.hintStage > 0;
+        if (pct === 100 && !usedHint) {
+          recText.textContent = 'ヒントなしで全キーワード達成！因果も滑らかなら「◎ 完璧（7日後）」がおすすめ';
           boo.classList.add('ring-4', 'ring-offset-1', 'ring-emerald-400');
+        } else if (pct === 100 && usedHint) {
+          recText.textContent = `全キーワード達成（ヒント${state.hintStage}参照あり）：自力再現確認のため「○ 再現OK（3日後）」がおすすめ`;
+          bo.classList.add('ring-4', 'ring-offset-1', 'ring-blue-400');
         } else if (pct >= 70) {
-          recText.textContent = `達成率${pct}%：骨格OKなら「○ 再現OK（3日後）」、抜けが重要語なら「×」`;
+          recText.textContent = `達成率${pct}%：骨格OKなら「○ 再現OK（3日後）」、重要語が抜けたなら「×」`;
           bo.classList.add('ring-4', 'ring-offset-1', 'ring-blue-400');
         } else {
           recText.textContent = `達成率${pct}%：重要要素が抜けているため「× 要復習（翌日）」がおすすめ`;
@@ -1605,7 +1960,9 @@
       } else {
         promptText += `【口頭再現の自己チェック結果】\n`;
         promptText += `・言えた要素: ${hitKws.length ? hitKws.join('、') : 'なし'}\n`;
-        promptText += `・抜けた要素: ${missKws.length ? missKws.join('、') : 'なし'}\n\n`;
+        promptText += `・抜けた要素: ${missKws.length ? missKws.join('、') : 'なし'}\n`;
+        if (state.hintStage > 0) promptText += `・ヒント使用: 段階${state.hintStage}まで参照\n`;
+        promptText += `\n`;
       }
 
       promptText += `【テキスト模範解答】\n${q.modelAnswer}\n\n`;
@@ -1660,7 +2017,6 @@
         showListView();
       } else {
         showToast(`${labelMap[grade]} を記録しました`);
-        // Refresh current badge
         const st = getStatusDisplay(q.id);
         const stEl = document.getElementById('p-status-badge');
         stEl.textContent = st.label;
@@ -1802,7 +2158,6 @@
     window.addEventListener('DOMContentLoaded', () => {
       detectRepoConfig();
       loadLocalState();
-      // Only auto-sync on first visit (when no cache exists yet) to protect GitHub API rate limit!
       if (!state.cacheMeta) {
         syncFromGitHub(false);
       }
