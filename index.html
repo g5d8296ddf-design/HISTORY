@@ -9,7 +9,7 @@
   <meta name="theme-color" content="#05080a" />
   <meta name="color-scheme" content="dark light" />
   <link rel="apple-touch-startup-image" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAAAFklEQVR42mNg5eAiCTGMahjVMHw1AAA4HRcBUoTOrgAAAABJRU5ErkJggg==" />
-  <title>世界史 記述・論述演習スタジオ | v3.0</title>
+  <title>世界史 記述・論述演習スタジオ | v3.0.1</title>
 
   <!-- Critical Zero-White-Flash CSS (Runs at 0ms BEFORE any external CDN!) -->
   <style>
@@ -52,7 +52,7 @@
     }
     .animate-fade-in { animation: fadeIn 0.2s ease-out forwards; }
 
-    /* ===== Iron Throne & Ravens Splash Loader (100% Standalone CSS, Zero Tailwind Wait) ===== */
+    /* ===== Iron Throne & Ravens Splash Loader (100% Standalone CSS, Zero White/SVG Flash) ===== */
     #medieval-loader {
       position: fixed;
       top: 0;
@@ -72,13 +72,16 @@
       user-select: none;
       -webkit-user-select: none;
       cursor: pointer;
+      background: #05080a;
+      opacity: 1;
+      visibility: visible;
+      transition: opacity 0.65s ease, visibility 0.65s ease;
+    }
+    #medieval-loader.svg-fallback {
       background:
         radial-gradient(ellipse at 50% 96%, rgba(185, 28, 28, 0.52) 0%, rgba(127, 29, 29, 0.24) 26%, transparent 56%),
         radial-gradient(ellipse at 56% 36%, rgba(45, 92, 96, 0.48) 0%, rgba(17, 38, 42, 0.72) 48%, #05080a 100%),
         #05080a;
-      opacity: 1;
-      visibility: visible;
-      transition: opacity 0.65s ease, visibility 0.65s ease;
     }
     #medieval-loader.loader-hidden {
       opacity: 0;
@@ -101,9 +104,28 @@
       width: 100%;
       height: 100%;
       pointer-events: none;
-      transition: opacity 0.28s ease;
+      transition: opacity 0s;
     }
-    /* ===== Full-Screen Intro Video (./assets/intro.mp4) & Fire Exit Overlay (v3.0) ===== */
+    /* Hide SVG/mist/canvas/progress by default until .svg-fallback is explicitly activated (Zero SVG Flash at 0ms) */
+    #medieval-loader:not(.svg-fallback) .throne-mist-layer,
+    #medieval-loader:not(.svg-fallback) #loader-embers-canvas,
+    #medieval-loader:not(.svg-fallback) .throne-svg-el,
+    #medieval-loader:not(.svg-fallback) .ember-progress-track,
+    #medieval-loader.video-active .throne-mist-layer,
+    #medieval-loader.video-active #loader-embers-canvas,
+    #medieval-loader.video-active .throne-svg-el,
+    #medieval-loader.video-active .ember-progress-track {
+      opacity: 0 !important;
+      visibility: hidden !important;
+      pointer-events: none;
+      transition: 0s !important;
+    }
+    #medieval-loader:not(.video-active):not(.svg-fallback) .history-title-overlay {
+      opacity: 0 !important;
+      visibility: hidden !important;
+      transition: 0s !important;
+    }
+    /* ===== Full-Screen Intro Video (./assets/intro.mp4) & Fire Exit Overlay (v3.0.1) ===== */
     .loader-intro-video {
       position: absolute;
       top: 0;
@@ -116,18 +138,10 @@
       z-index: 2;
       opacity: 0;
       pointer-events: none;
-      transition: opacity 0.28s ease;
+      transition: none;
     }
     #medieval-loader.video-active .loader-intro-video {
       opacity: 1;
-    }
-    #medieval-loader.video-active .throne-mist-layer,
-    #medieval-loader.video-active #loader-embers-canvas,
-    #medieval-loader.video-active .throne-svg-el,
-    #medieval-loader.video-active .ember-progress-track {
-      opacity: 0 !important;
-      pointer-events: none;
-      transition: opacity 0.22s ease;
     }
     #medieval-loader.video-active .history-title-overlay {
       bottom: 13%;
@@ -700,7 +714,7 @@
         <div class="min-w-0">
           <div class="font-bold text-[13px] sm:text-base leading-tight flex items-center gap-1.5">
             <span class="truncate">世界史 記述スタジオ</span>
-            <span class="text-[9px] sm:text-[10px] font-bold bg-amber-500/25 text-amber-200 border border-amber-400/30 px-1.5 py-0.5 rounded shrink-0">v3.0</span>
+            <span class="text-[9px] sm:text-[10px] font-bold bg-amber-500/25 text-amber-200 border border-amber-400/30 px-1.5 py-0.5 rounded shrink-0">v3.0.1</span>
           </div>
           <div id="header-repo-label" class="text-[10px] sm:text-[11px] text-slate-400 truncate">GitHub: 検出中...</div>
         </div>
@@ -4620,6 +4634,7 @@
     // =========================================================================
     const INTRO_VIDEO_URL = './assets/intro.mp4';
     let loaderTimers = [];
+    let loaderSafetyTimer = null;
     let emberAnimFrame = null;
     let loaderRunId = 0;
 
@@ -4661,7 +4676,7 @@
 
       function tick() {
         const loader = document.getElementById('medieval-loader');
-        if (!loader || loader.classList.contains('loader-hidden') || loader.classList.contains('video-active')) {
+        if (!loader || loader.classList.contains('loader-hidden') || loader.classList.contains('video-active') || !loader.classList.contains('svg-fallback')) {
           stopEmberCanvas();
           return;
         }
@@ -4703,10 +4718,15 @@
     function clearLoaderTimers() {
       loaderTimers.forEach(t => clearTimeout(t));
       loaderTimers = [];
+      if (loaderSafetyTimer !== null) {
+        clearTimeout(loaderSafetyTimer);
+        loaderSafetyTimer = null;
+      }
     }
 
     function cleanupIntroVideo(video) {
       if (!video) return;
+      video.oncanplay = null;
       video.onplaying = null;
       video.onloadedmetadata = null;
       video.ontimeupdate = null;
@@ -4806,6 +4826,7 @@
       loaderRunId++;
       const myRun = loaderRunId;
       clearLoaderTimers();
+      stopEmberCanvas();
       cleanupIntroVideo(video);
 
       if (!forcePlay && state.prefs.showLoader === false) {
@@ -4813,7 +4834,7 @@
         document.body.style.backgroundColor = '';
         document.documentElement.classList.add('no-splash', 'splash-done');
         el.classList.add('loader-hidden');
-        stopEmberCanvas();
+        el.classList.remove('video-active', 'svg-fallback', 'loader-fire-exit');
         applyThemeUI();
         return;
       }
@@ -4825,33 +4846,35 @@
       const barEl = document.getElementById('loader-progress-bar');
       if (barEl) barEl.style.width = '14%';
 
-      el.classList.remove('loader-hidden', 'video-active', 'video-hide-title', 'loader-fire-exit');
+      el.classList.remove('loader-hidden', 'video-active', 'video-hide-title', 'loader-fire-exit', 'svg-fallback');
       if (state.prefs.videoShowTitle === false) {
         el.classList.add('video-hide-title');
       }
-      startEmberCanvas();
 
       const shouldTryVideo = video && state.prefs.useVideoLoader !== false;
       if (!shouldTryVideo) {
+        el.classList.remove('video-hide-title');
+        el.classList.add('svg-fallback');
+        startEmberCanvas();
         startSvgFallbackTimeline(myRun, 1850);
         return;
       }
 
-      let videoStarted = false;
+      let videoActivated = false;
+      let videoPlaying = false;
       let fireExitStarted = false;
       let fallbackUsed = false;
-      let maxSafetyTimer = null;
 
       const clearVideoSafety = () => {
-        if (maxSafetyTimer !== null) {
-          clearTimeout(maxSafetyTimer);
-          maxSafetyTimer = null;
+        if (loaderSafetyTimer !== null) {
+          clearTimeout(loaderSafetyTimer);
+          loaderSafetyTimer = null;
         }
       };
 
       const scheduleMaxSafety = (ms) => {
         clearVideoSafety();
-        maxSafetyTimer = setTimeout(() => {
+        loaderSafetyTimer = setTimeout(() => {
           if (myRun === loaderRunId && !fireExitStarted) {
             fireExitStarted = true;
             triggerFireExitAndDismiss(myRun);
@@ -4859,21 +4882,45 @@
         }, ms);
       };
 
+      const activateVideo = (isPlayingEvent) => {
+        if (myRun !== loaderRunId || fallbackUsed) return;
+        if (isPlayingEvent) videoPlaying = true;
+        if (!videoActivated) {
+          videoActivated = true;
+          el.classList.remove('svg-fallback');
+          el.classList.add('video-active');
+          if (state.prefs.videoShowTitle === false) {
+            el.classList.add('video-hide-title');
+          }
+          stopEmberCanvas();
+        }
+        if (isPlayingEvent) {
+          clearLoaderTimers();
+          state.introVideoStatus = 'ready';
+          applyVideoLoaderUI();
+          const durMs = (video.duration > 0 && isFinite(video.duration)) ? Math.round(video.duration * 1000) : 6000;
+          scheduleMaxSafety(Math.min(10000, durMs + 1200));
+        }
+      };
+
       const fallbackToSvg = (reason) => {
-        if (myRun !== loaderRunId || videoStarted || fallbackUsed) return;
+        if (myRun !== loaderRunId || videoPlaying || fallbackUsed) return;
         fallbackUsed = true;
-        clearVideoSafety();
+        clearLoaderTimers();
         cleanupIntroVideo(video);
         state.introVideoStatus = reason;
         applyVideoLoaderUI();
-        el.classList.remove('video-active', 'loader-fire-exit');
-        if (state.prefs.videoShowTitle === false) el.classList.remove('video-hide-title');
+        el.classList.remove('video-active', 'loader-fire-exit', 'video-hide-title');
+        el.classList.add('svg-fallback');
+        startEmberCanvas();
         startSvgFallbackTimeline(myRun, 1300);
       };
 
-      // If video doesn't begin playing swiftly (missing file / slow mobile network), stay smoothly on SVG
+      // If video fails to start playing within timeout, fall back smoothly to SVG once
       const startWatchdog = setTimeout(() => {
-        if (!videoStarted) fallbackToSvg(state.introVideoStatus === 'ready' ? 'unknown' : 'missing');
+        if (myRun === loaderRunId && !videoPlaying) {
+          fallbackToSvg(state.introVideoStatus === 'ready' ? 'unknown' : 'missing');
+        }
       }, forcePlay ? 2600 : 1800);
       loaderTimers.push(startWatchdog);
 
@@ -4886,27 +4933,27 @@
 
       video.onloadedmetadata = () => {
         if (myRun !== loaderRunId) return;
-        if (videoStarted && video.duration > 0 && isFinite(video.duration)) {
+        if (videoPlaying && video.duration > 0 && isFinite(video.duration)) {
           scheduleMaxSafety(Math.min(10000, Math.round(video.duration * 1000) + 1200));
         }
       };
 
+      video.oncanplay = () => {
+        if (myRun !== loaderRunId) return;
+        activateVideo(false);
+      };
+
       video.onplaying = () => {
         if (myRun !== loaderRunId) return;
-        videoStarted = true;
-        clearLoaderTimers();
-        state.introVideoStatus = 'ready';
-        applyVideoLoaderUI();
-        stopEmberCanvas();
-        el.classList.add('video-active');
-        if (state.prefs.videoShowTitle === false) el.classList.add('video-hide-title');
-        const durMs = (video.duration > 0 && isFinite(video.duration)) ? Math.round(video.duration * 1000) : 6000;
-        scheduleMaxSafety(Math.min(10000, durMs + 1200));
+        activateVideo(true);
       };
 
       video.ontimeupdate = () => {
-        if (myRun !== loaderRunId || !videoStarted || fireExitStarted) return;
-        if (video.duration > 0 && isFinite(video.duration)) {
+        if (myRun !== loaderRunId || fallbackUsed || fireExitStarted) return;
+        if (!videoPlaying && video.currentTime > 0) {
+          activateVideo(true);
+        }
+        if (videoPlaying && video.duration > 0 && isFinite(video.duration)) {
           // Smoothly fade the "History" title right before the dragon fire engulfs the lens
           if (state.prefs.videoShowTitle !== false && video.currentTime >= Math.max(0.6, video.duration - 1.15)) {
             el.classList.add('video-hide-title');
@@ -4921,7 +4968,7 @@
       };
 
       video.onended = () => {
-        if (myRun !== loaderRunId || fireExitStarted) return;
+        if (myRun !== loaderRunId || fallbackUsed || fireExitStarted) return;
         fireExitStarted = true;
         clearVideoSafety();
         triggerFireExitAndDismiss(myRun);
@@ -4938,13 +4985,16 @@
         try { video.load(); } catch (e) {}
       } else {
         try { video.currentTime = 0; } catch (e) {}
+        if (video.readyState >= 3) {
+          activateVideo(false);
+        }
       }
 
       try {
         const playPromise = video.play();
         if (playPromise && typeof playPromise.catch === 'function') {
           playPromise.catch((err) => {
-            if (myRun === loaderRunId && !videoStarted) {
+            if (myRun === loaderRunId && !videoPlaying) {
               const isBlocked = err && err.name === 'NotAllowedError';
               fallbackToSvg(isBlocked ? 'blocked' : 'missing');
             }
@@ -4968,7 +5018,7 @@
         el.classList.add('loader-hidden');
         setTimeout(() => {
           if (el.classList.contains('loader-hidden')) {
-            el.classList.remove('loader-fire-exit');
+            el.classList.remove('loader-fire-exit', 'svg-fallback');
           }
         }, 700);
       }
