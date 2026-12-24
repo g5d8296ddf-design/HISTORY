@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="世界史論述" />
   <meta name="theme-color" content="#0f172a" />
-  <title>世界史 記述・論述演習スタジオ | v2.5</title>
+  <title>世界史 記述・論述演習スタジオ | v2.6</title>
   <!-- Early Dark Mode Init (Prevent Flash) -->
   <script>
     (function() {
@@ -577,7 +577,7 @@
         <div class="min-w-0">
           <div class="font-bold text-sm sm:text-base leading-tight truncate flex items-center gap-1.5">
             <span>世界史 記述スタジオ</span>
-            <span class="text-[10px] font-bold bg-amber-500/25 text-amber-200 border border-amber-400/30 px-1.5 py-0.5 rounded">v2.5</span>
+            <span class="text-[10px] font-bold bg-amber-500/25 text-amber-200 border border-amber-400/30 px-1.5 py-0.5 rounded">v2.6</span>
           </div>
           <div id="header-repo-label" class="text-[11px] text-slate-400 truncate">GitHub: 検出中...</div>
         </div>
@@ -877,9 +877,14 @@
               <span>連続演習スタート</span>
             </button>
             <button onclick="startContinuousSession(true)"
-              class="px-3.5 py-2.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition active:scale-95">
+              class="px-3 py-2.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition active:scale-95">
               <i class="fa-solid fa-shuffle"></i>
               <span>シャッフル</span>
+            </button>
+            <button onclick="openMockLauncherModal()"
+              class="px-3 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-600 hover:to-orange-700 text-white text-xs sm:text-sm font-extrabold shadow-sm flex items-center justify-center gap-1.5 transition active:scale-95">
+              <i class="fa-solid fa-bolt"></i>
+              <span>ミニ模試</span>
             </button>
           </div>
         </div>
@@ -1110,6 +1115,38 @@
           </div>
         </div>
 
+        <!-- Previous Saved Essay Comparison Card (NEW in v2.6 Feature #6) -->
+        <div id="prev-essay-card" class="hidden bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-indigo-200 dark:border-indigo-800/80 shadow-sm space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-sm font-extrabold text-indigo-900 dark:text-indigo-200 flex items-center gap-1.5">
+              <i class="fa-solid fa-clock-rotate-left text-indigo-500"></i>
+              <span>自分の答案ログ比較</span>
+              <span id="prev-essay-growth-badge" class="hidden text-[11px] font-extrabold px-2 py-0.5 rounded-full"></span>
+            </h2>
+            <button type="button" onclick="togglePrevEssayBody()" id="btn-toggle-prev-essay"
+              class="text-xs font-bold text-indigo-600 dark:text-indigo-400 hover:underline">
+              詳細を開く
+            </button>
+          </div>
+          <div id="prev-essay-summary" class="text-xs text-slate-500 dark:text-slate-400"></div>
+          <div id="prev-essay-body" class="hidden space-y-2.5 pt-1 animate-fade-in">
+            <div id="current-essay-compare-box" class="hidden p-3 rounded-xl bg-blue-50/70 dark:bg-blue-950/35 border border-blue-200 dark:border-blue-800 space-y-1">
+              <div class="text-[11px] font-extrabold text-blue-700 dark:text-blue-300 flex items-center justify-between">
+                <span>今回の答案</span>
+                <span id="current-essay-compare-meta"></span>
+              </div>
+              <div id="current-essay-compare-text" class="text-xs sm:text-sm text-slate-800 dark:text-slate-100 leading-relaxed whitespace-pre-wrap"></div>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 space-y-1">
+              <div class="text-[11px] font-extrabold text-slate-600 dark:text-slate-300 flex items-center justify-between">
+                <span id="prev-essay-label">前回保存した答案</span>
+                <span id="prev-essay-meta"></span>
+              </div>
+              <div id="prev-essay-text" class="text-xs sm:text-sm text-slate-700 dark:text-slate-200 leading-relaxed whitespace-pre-wrap"></div>
+            </div>
+          </div>
+        </div>
+
         <!-- Model Answer & Gemini AI Copy Card -->
         <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
@@ -1155,6 +1192,20 @@
             </div>
             <div id="p-red" class="text-xs sm:text-sm text-slate-800 dark:text-slate-200 leading-relaxed whitespace-pre-wrap"></div>
           </div>
+        </div>
+
+        <!-- Related Questions Link Card (NEW in v2.6 Feature #7: 240-300字 長文論述への接続) -->
+        <div id="related-questions-card" class="hidden bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-200 dark:border-slate-800 shadow-sm space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-extrabold text-slate-900 dark:text-white flex items-center gap-1.5">
+                <i class="fa-solid fa-diagram-project text-indigo-500"></i>
+                <span>関連問題リンク（パーツを長文論述へ接続）</span>
+              </h2>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">同時代・因果の近い問題を続けて解くと慶應法240〜300字の構成力が伸びます</p>
+            </div>
+          </div>
+          <div id="related-questions-list" class="space-y-2"></div>
         </div>
 
         <!-- Per-Question My Memo Card (NEW in v2.3) -->
@@ -1214,6 +1265,159 @@
             </button>
           </div>
         </div>
+      </div>
+    </section>
+
+    <!-- ==================== MINI MOCK EXAM VIEW (NEW in v2.6 Feature #5) ==================== -->
+    <section id="view-mock" class="hidden space-y-3.5 animate-fade-in">
+      <!-- Sticky Mock Exam Status Bar -->
+      <div class="bg-slate-900 text-white rounded-2xl p-3.5 border border-amber-500/40 shadow-lg space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="w-8 h-8 rounded-xl bg-amber-500/20 border border-amber-400/40 text-amber-300 flex items-center justify-center shrink-0">
+              <i class="fa-solid fa-bolt text-sm"></i>
+            </span>
+            <div class="min-w-0">
+              <div id="mock-title-label" class="text-xs sm:text-sm font-extrabold truncate">本番ミニ模試</div>
+              <div id="mock-progress-sub" class="text-[11px] text-slate-400">回答済: 0 / 10問</div>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2 shrink-0">
+            <div class="text-right">
+              <div class="text-[9px] font-bold text-slate-400 uppercase">残り時間</div>
+              <div id="mock-timer-display" class="font-mono text-lg sm:text-xl font-black text-amber-300 leading-none">25:00</div>
+            </div>
+            <button onclick="abortMockExam()" title="模試を中断して一覧へ"
+              class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 text-xs font-bold">
+              中断
+            </button>
+          </div>
+        </div>
+
+        <!-- Question Number Navigator Strip -->
+        <div id="mock-q-pills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-1"></div>
+      </div>
+
+      <!-- ACTIVE MOCK QUESTION PANEL -->
+      <div id="mock-active-panel" class="space-y-3">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span id="mock-q-num" class="px-2.5 py-0.5 rounded-md bg-navy-900 dark:bg-blue-600 text-white text-xs font-extrabold">第1問</span>
+              <span id="mock-q-tier" class="px-2 py-0.5 rounded-md text-xs font-extrabold">SS</span>
+              <span id="mock-q-limit" class="text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 px-2 py-0.5 rounded-md">100字</span>
+              <span id="mock-q-des-badge" class="hidden text-xs font-extrabold px-2 py-0.5 rounded-md bg-rose-100 dark:bg-rose-950/70 text-rose-700 dark:text-rose-300">指定語句あり</span>
+            </div>
+            <div class="flex items-center gap-1">
+              <button id="mock-btn-prev" onclick="mockNavigate(-1)" class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 flex items-center justify-center disabled:opacity-35">
+                <i class="fa-solid fa-chevron-left text-xs"></i>
+              </button>
+              <button id="mock-btn-next" onclick="mockNavigate(1)" class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 flex items-center justify-center disabled:opacity-35">
+                <i class="fa-solid fa-chevron-right text-xs"></i>
+              </button>
+            </div>
+          </div>
+
+          <h2 id="mock-q-title" class="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white leading-snug"></h2>
+          <div id="mock-q-prompt" class="p-3.5 sm:p-4 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-sm sm:text-base text-slate-800 dark:text-slate-100 leading-relaxed whitespace-pre-wrap font-medium"></div>
+
+          <!-- Mock Write Input (for Timed Essay Mock) -->
+          <div id="mock-write-box" class="space-y-2">
+            <div class="flex items-center justify-between">
+              <label class="text-xs font-bold text-slate-600 dark:text-slate-300">答案入力（ヒント・模範解答は提出後に一括採点）</label>
+              <span id="mock-char-counter" class="text-xs font-extrabold px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">0 / 100字</span>
+            </div>
+            <textarea id="mock-essay-input" rows="5" oninput="saveMockCurrentEssay()" placeholder="本番同様に時間を意識して書き切ってください..."
+              class="w-full p-3 rounded-xl bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm text-slate-900 dark:text-slate-100 leading-relaxed focus:outline-none focus:ring-2 focus:ring-amber-500"></textarea>
+          </div>
+
+          <!-- Mock Oral Sprint Box (for 30-sec Oral Sprint Mode) -->
+          <div id="mock-oral-box" class="hidden space-y-3">
+            <div id="mock-oral-pre" class="space-y-2">
+              <p class="text-xs text-slate-500 dark:text-slate-400">
+                <i class="fa-solid fa-microphone text-amber-500 mr-1"></i>
+                頭の中で30秒以内に因果・対比・意義を組み立てたら、下のボタンで即チェック！
+              </p>
+              <button onclick="revealMockOralCheck()" class="w-full py-3 rounded-xl bg-navy-900 dark:bg-blue-600 hover:bg-slate-800 dark:hover:bg-blue-500 text-white font-bold text-sm shadow transition active:scale-[0.99]">
+                <i class="fa-solid fa-eye mr-1.5"></i>キーワード・模範解答を確認して自己採点
+              </button>
+            </div>
+            <div id="mock-oral-post" class="hidden space-y-2.5 animate-fade-in">
+              <div class="text-xs font-extrabold text-slate-700 dark:text-slate-200 flex items-center justify-between">
+                <span>言えた語句をタップ（赤枠は指定語句）</span>
+                <button onclick="mockOralSelectAll()" class="text-blue-600 dark:text-blue-400 hover:underline">全選択</button>
+              </div>
+              <div id="mock-oral-chips" class="flex flex-wrap gap-2"></div>
+              <div id="mock-oral-model" class="p-3 rounded-xl bg-amber-50/70 dark:bg-amber-950/35 border border-amber-200 dark:border-amber-800/70 text-xs sm:text-sm text-slate-900 dark:text-amber-50 leading-relaxed"></div>
+            </div>
+          </div>
+
+          <!-- Bottom Action Row inside Mock Question -->
+          <div class="pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
+            <button id="mock-btn-next-main" onclick="mockNextOrSubmit()"
+              class="flex-1 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm shadow-sm transition active:scale-95">
+              次の問題へ →
+            </button>
+            <button onclick="finishMockExam(false)"
+              class="px-4 py-3 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-600 hover:to-orange-700 text-white font-extrabold text-sm shadow-sm transition active:scale-95">
+              提出・一括採点
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- MOCK EXAM RESULT SUMMARY PANEL -->
+      <div id="mock-result-panel" class="hidden space-y-3.5 animate-fade-in">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-amber-300 dark:border-amber-800 shadow-md space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <div class="text-xs font-extrabold text-amber-600 dark:text-amber-400 uppercase tracking-wider">MOCK EXAM RESULT</div>
+              <h2 id="mock-res-heading" class="text-lg sm:text-xl font-black text-slate-900 dark:text-white mt-0.5">採点結果</h2>
+            </div>
+            <div class="text-right">
+              <div id="mock-res-score-big" class="text-3xl font-black text-blue-600 dark:text-blue-400 font-mono">0%</div>
+              <div id="mock-res-time-used" class="text-[11px] font-bold text-slate-500">所要時間: 00:00</div>
+            </div>
+          </div>
+
+          <!-- 3 Summary KPI Boxes -->
+          <div class="grid grid-cols-3 gap-2 text-center">
+            <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+              <div class="text-[10px] font-bold text-slate-500">合格ライン(70%〜)</div>
+              <div id="mock-res-pass-cnt" class="text-base font-extrabold text-emerald-600 dark:text-emerald-400 mt-0.5">0 / 10問</div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+              <div class="text-[10px] font-bold text-slate-500">キーワード合計</div>
+              <div id="mock-res-kw-cnt" class="text-base font-extrabold text-blue-600 dark:text-blue-400 mt-0.5">0 / 0語</div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+              <div class="text-[10px] font-bold text-slate-500">指定語句漏れ</div>
+              <div id="mock-res-des-miss" class="text-base font-extrabold text-rose-600 dark:text-rose-400 mt-0.5">0語</div>
+            </div>
+          </div>
+
+          <!-- Result Bulk Actions -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <button onclick="applyMockResultsToProgress()"
+              class="py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-sm transition active:scale-95">
+              <i class="fa-solid fa-check-double"></i>
+              <span>全問を復習ログへ一括反映</span>
+            </button>
+            <button onclick="copyMockGeminiBatchPrompt()"
+              class="py-2.5 px-3 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-sm transition active:scale-95">
+              <i class="fa-solid fa-wand-magic-sparkles"></i>
+              <span>Gemini一括添削用にコピー</span>
+            </button>
+            <button onclick="showListView()"
+              class="py-2.5 px-3 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold text-xs transition active:scale-95">
+              一覧へ戻る
+            </button>
+          </div>
+        </div>
+
+        <!-- Question-by-Question Breakdown -->
+        <div id="mock-result-breakdown" class="space-y-3"></div>
       </div>
     </section>
 
@@ -1356,6 +1560,63 @@
       </button>
     </div>
   </nav>
+
+  <!-- ==================== MINI MOCK LAUNCHER MODAL (NEW in v2.6) ==================== -->
+  <div id="mock-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-4 animate-fade-in">
+      <div class="flex items-center justify-between">
+        <h3 class="font-extrabold text-base text-slate-900 dark:text-white flex items-center gap-2">
+          <i class="fa-solid fa-bolt text-amber-500"></i>
+          <span>本番タイムアタック（ミニ模試）</span>
+        </h3>
+        <button onclick="closeMockLauncherModal()" class="text-slate-400 hover:text-slate-600 text-lg">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+        制限時間内に複数問を一気に解き切り、最後にまとめて自動採点（表記揺れ吸収＋指定語句チェック）します。記述答案は自動で前回ログにも保存されます。
+      </p>
+
+      <div class="space-y-2.5">
+        <button onclick="startMockExam('keio_econ_10')"
+          class="w-full text-left p-3.5 rounded-2xl border-2 border-amber-300 dark:border-amber-700 bg-amber-50/70 dark:bg-amber-950/35 hover:bg-amber-100/70 dark:hover:bg-amber-900/40 transition active:scale-[0.99]">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-extrabold text-sm text-amber-900 dark:text-amber-200 flex items-center gap-1.5">
+              <i class="fa-solid fa-chart-line text-amber-600"></i>
+              慶應経済ミニ模試（記述）
+            </span>
+            <span class="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-amber-500 text-white">10問 / 25分</span>
+          </div>
+          <p class="text-[11px] text-amber-800/80 dark:text-amber-300/80 mt-1">16世紀以降の出題範囲から未習得・要復習を優先して10問出題。本番の記述スピードを養成します。</p>
+        </button>
+
+        <button onclick="startMockExam('oral_sprint_10')"
+          class="w-full text-left p-3.5 rounded-2xl border-2 border-blue-200 dark:border-blue-800 bg-blue-50/70 dark:bg-blue-950/35 hover:bg-blue-100/70 dark:hover:bg-blue-900/40 transition active:scale-[0.99]">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-extrabold text-sm text-blue-900 dark:text-blue-200 flex items-center gap-1.5">
+              <i class="fa-solid fa-stopwatch text-blue-600"></i>
+              30秒口頭スプリント（高速）
+            </span>
+            <span class="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-blue-600 text-white">10問 / 5分</span>
+          </div>
+          <p class="text-[11px] text-blue-800/80 dark:text-blue-300/80 mt-1">要復習・未演習から10問を5分で回し切るスキマ時間特化ドリル（1問30秒ペース）。</p>
+        </button>
+
+        <button onclick="startMockExam('filtered_5')"
+          class="w-full text-left p-3.5 rounded-2xl border-2 border-indigo-200 dark:border-indigo-800 bg-indigo-50/70 dark:bg-indigo-950/35 hover:bg-indigo-100/70 dark:hover:bg-indigo-900/40 transition active:scale-[0.99]">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-extrabold text-sm text-indigo-900 dark:text-indigo-200 flex items-center gap-1.5">
+              <i class="fa-solid fa-filter text-indigo-600"></i>
+              現在の絞り込みで記述ミニ模試
+            </span>
+            <span class="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-indigo-600 text-white">最大5問 / 12分</span>
+          </div>
+          <p id="mock-filtered-preview" class="text-[11px] text-indigo-800/80 dark:text-indigo-300/80 mt-1">今フィルタ中の問題（慶應法・指定語句・特定の講など）から5問をランダム出題します。</p>
+        </button>
+      </div>
+    </div>
+  </div>
 
   <!-- ==================== SETTINGS & BACKUP MODAL (v2.3) ==================== -->
   <div id="settings-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
@@ -1674,7 +1935,8 @@
       PREFS: 'wh_studio_prefs_v21',
       MEMOS: 'wh_studio_memos_v23',
       SESSION: 'wh_studio_session_v25',
-      DAILY: 'wh_studio_daily_v25'
+      DAILY: 'wh_studio_daily_v25',
+      ESSAYS: 'wh_studio_essays_v26'
     };
 
     const state = {
@@ -1683,7 +1945,10 @@
       allQuestions: [],
       progress: {},
       memos: {},             // { [id]: "user memo text" }
-      dailyLog: {},          // NEW in v2.5: { "YYYY-MM-DD": count }
+      dailyLog: {},          // { "YYYY-MM-DD": count }
+      essays: {},            // NEW in v2.6: { [id]: { latest: {...}, previous: {...} } }
+      mock: null,            // NEW in v2.6: active mock exam state
+      mockInterval: null,
       savedSession: null,    // NEW in v2.5: { queue, queueIndex, label, updatedAt }
       config: { owner: '', repo: '', branch: 'main' },
       cacheMeta: null,
@@ -1715,7 +1980,7 @@
       checkedDesignated: new Set(), // NEW in v2.5
       regularKeywords: [],          // NEW in v2.5: non-designated keywords
       fuzzyMatchedMap: new Map(),
-      designatedFuzzyMap: new Map()
+      designatedFuzzyMap: new Map(),
 
       // Timers
       oralDuration: 30,
@@ -2046,6 +2311,10 @@
       try {
         state.dailyLog = JSON.parse(localStorage.getItem(KEYS.DAILY) || '{}');
       } catch (e) { state.dailyLog = {}; }
+
+      try {
+        state.essays = JSON.parse(localStorage.getItem(KEYS.ESSAYS) || '{}');
+      } catch (e) { state.essays = {}; }
 
       try {
         state.savedSession = JSON.parse(localStorage.getItem(KEYS.SESSION) || 'null');
@@ -3033,6 +3302,19 @@
       redCard.classList.toggle('hidden', !q.red);
 
       renderKeywordChips();
+
+      // Save current written essay & render Previous Essay Comparison (NEW in v2.6 Feature #6)
+      if (isWriteEval) {
+        const totalAll = desWords.length + regWords.length;
+        const hitAll = state.checkedDesignated.size + state.checkedKeywords.size;
+        const scorePct = totalAll > 0 ? Math.round((hitAll / totalAll) * 100) : 0;
+        saveUserEssayForQuestion(q.id, userEssay, (document.getElementById('write-outline').value || '').trim(), scorePct);
+      }
+      renderPreviousEssayComparison(q.id, isWriteEval ? userEssay : '');
+
+      // Render Related Questions Link Card (NEW in v2.6 Feature #7)
+      renderRelatedQuestions(q);
+
       document.getElementById('answer-section').classList.remove('hidden');
     }
 
@@ -3213,69 +3495,39 @@
       const hitKws = regWords.filter((_, i) => state.checkedKeywords.has(i));
       const missKws = regWords.filter((_, i) => !state.checkedKeywords.has(i));
 
-      let promptText = `以下の世界史論述問題を、慶應法・慶應経済・MARCH入試の採点基準で厳密に添削してください。
-`;
-      promptText += `【問題】${q.title}（制限字数: ${q.limit}字）
-${q.prompt}
-
-`;
+      let promptText = `以下の世界史論述問題を、慶應法・慶應経済・MARCH入試の採点基準で厳密に添削してください。\n`;
+      promptText += `【問題】${q.title}（制限字数: ${q.limit}字）\n${q.prompt}\n\n`;
 
       if (userEssay) {
-        promptText += `【自分の答案】（${userEssay.replace(/
-/g, '').length}字）
-${userEssay}
-
-`;
-        if (userOutline) promptText += `【構成メモ】
-${userOutline}
-
-`;
+        promptText += `【自分の答案】（${userEssay.replace(/\n/g, '').length}字）\n${userEssay}\n\n`;
+        if (userOutline) promptText += `【構成メモ】\n${userOutline}\n\n`;
         if (desWords.length > 0 && missDes.length > 0) {
-          promptText += `※自動判定で未達の指定語句: ${missDes.join('、')}
-
-`;
+          promptText += `※自動判定で未達の指定語句: ${missDes.join('、')}\n\n`;
         }
       } else {
-        promptText += `【口頭再現の自己チェック結果】
-`;
+        promptText += `【口頭再現の自己チェック結果】\n`;
         if (desWords.length > 0) {
-          promptText += `・指定語句（達成）: ${hitDes.length ? hitDes.join('、') : 'なし'}
-`;
-          promptText += `・指定語句（未達）: ${missDes.length ? missDes.join('、') : 'なし'}
-`;
+          promptText += `・指定語句（達成）: ${hitDes.length ? hitDes.join('、') : 'なし'}\n`;
+          promptText += `・指定語句（未達）: ${missDes.length ? missDes.join('、') : 'なし'}\n`;
         }
-        promptText += `・その他言えた要素: ${hitKws.length ? hitKws.join('、') : 'なし'}
-`;
-        promptText += `・その他抜けた要素: ${missKws.length ? missKws.join('、') : 'なし'}
-`;
-        if (state.hintStage > 0) promptText += `・ヒント使用: 段階${state.hintStage}まで参照
-`;
-        promptText += `
-`;
+        promptText += `・その他言えた要素: ${hitKws.length ? hitKws.join('、') : 'なし'}\n`;
+        promptText += `・その他抜けた要素: ${missKws.length ? missKws.join('、') : 'なし'}\n`;
+        if (state.hintStage > 0) promptText += `・ヒント使用: 段階${state.hintStage}まで参照\n`;
+        promptText += `\n`;
       }
 
-      promptText += `【テキスト模範解答】
-${q.modelAnswer}
-
-`;
+      promptText += `【テキスト模範解答】\n${q.modelAnswer}\n\n`;
       const currentMemo = (state.memos[q.id] || '').trim();
       if (currentMemo) {
-        promptText += `【自分の注意メモ】
-${currentMemo}
-
-`;
+        promptText += `【自分の注意メモ】\n${currentMemo}\n\n`;
       }
-      promptText += `【添削してほしい点】
-`;
+      promptText += `【添削してほしい点】\n`;
       if (userEssay) {
-        promptText += `1. 10点満点での採点と、減点ポイント（指定語句・要素漏れ・因果のねじれ・主語述語の不備・字数バランス）
-`;
-        promptText += `2. 自分の答案をベースにした満点レベルのブラッシュアップ案（${q.limit}字以内）
-`;
+        promptText += `1. 10点満点での採点と、減点ポイント（指定語句・要素漏れ・因果のねじれ・主語述語の不備・字数バランス）\n`;
+        promptText += `2. 自分の答案をベースにした満点レベルのブラッシュアップ案（${q.limit}字以内）\n`;
         promptText += `3. 慶應・MARCH本番で狙われやすい関連知識・すり替えの注意点（1〜2行）`;
       } else {
-        promptText += `1. 抜けた要素を忘れないための「30秒因果ストーリー（青→緑→赤）」のつなぎ方
-`;
+        promptText += `1. 抜けた要素を忘れないための「30秒因果ストーリー（青→緑→赤）」のつなぎ方\n`;
         promptText += `2. この問題から派生して慶應法・経済で狙われやすい関連論点（1〜2行）`;
       }
 
@@ -3415,11 +3667,14 @@ ${currentMemo}
     // =========================================================================
     function switchView(viewName) {
       stopAllTimers();
+      if (viewName !== 'mock') stopMockTimer();
       document.getElementById('view-list').classList.toggle('hidden', viewName !== 'list');
       document.getElementById('view-practice').classList.toggle('hidden', viewName !== 'practice');
+      document.getElementById('view-mock').classList.toggle('hidden', viewName !== 'mock');
       document.getElementById('view-creator').classList.toggle('hidden', viewName !== 'creator');
-      document.getElementById('dashboard-stats').classList.toggle('hidden', viewName === 'practice');
-      document.getElementById('mission-bar').classList.toggle('hidden', viewName === 'practice');
+      const hideTop = (viewName === 'practice' || viewName === 'mock');
+      document.getElementById('dashboard-stats').classList.toggle('hidden', hideTop);
+      document.getElementById('mission-bar').classList.toggle('hidden', hideTop);
 
       const btn = document.getElementById('btn-toggle-creator');
       if (viewName === 'creator') {
@@ -3509,8 +3764,9 @@ ${currentMemo}
       const progCount = Object.keys(state.progress || {}).length;
       const memoCount = Object.keys(state.memos || {}).filter(k => (state.memos[k] || '').trim()).length;
       const customCount = (state.customQuestions || []).length;
+      const essayCount = Object.keys(state.essays || {}).length;
       document.getElementById('backup-summary-text').textContent =
-        `演習記録: ${progCount}問 / マイメモ: ${memoCount}件 / 自作問題: ${customCount}問`;
+        `演習記録: ${progCount}問 / マイメモ: ${memoCount}件 / 保存答案: ${essayCount}問 / 自作: ${customCount}問`;
     }
 
     function buildBackupPayload() {
@@ -3521,6 +3777,7 @@ ${currentMemo}
         memos: state.memos || {},
         customQuestions: state.customQuestions || [],
         dailyLog: state.dailyLog || {},
+        essays: state.essays || {},
         prefs: state.prefs || { autoNext: true }
       };
     }
@@ -3608,6 +3865,20 @@ ${currentMemo}
           });
         }
         localStorage.setItem(KEYS.DAILY, JSON.stringify(state.dailyLog));
+      }
+      if (data.essays && typeof data.essays === 'object') {
+        if (mode === 'replace') {
+          state.essays = { ...data.essays };
+        } else {
+          Object.entries(data.essays).forEach(([id, entry]) => {
+            if (!entry || !entry.latest) return;
+            const existing = state.essays[id];
+            if (!existing || !existing.latest || (entry.latest.savedAt || '') >= (existing.latest.savedAt || '')) {
+              state.essays[id] = entry;
+            }
+          });
+        }
+        localStorage.setItem(KEYS.ESSAYS, JSON.stringify(state.essays));
       }
       if (data.prefs && typeof data.prefs === 'object') {
         if (typeof data.prefs.autoNext === 'boolean') state.prefs.autoNext = data.prefs.autoNext;
@@ -4117,6 +4388,706 @@ ${currentMemo}
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">${cardsHtml}</div>
           </div>`;
       }).join('');
+    }
+
+    // =========================================================================
+    // 10.9. PREVIOUS ESSAY COMPARISON (#6), RELATED LINKS (#7) & MINI MOCK (#5)
+    // =========================================================================
+    function saveUserEssayForQuestion(qId, text, outline, scorePct) {
+      const cleanText = (text || '').trim();
+      if (!qId || !cleanText) return;
+      const entry = {
+        text: cleanText,
+        outline: (outline || '').trim(),
+        charCount: cleanText.replace(/\n/g, '').length,
+        scorePct: typeof scorePct === 'number' ? scorePct : null,
+        date: getTodayStr(0),
+        savedAt: new Date().toISOString()
+      };
+      const existing = state.essays[qId];
+      if (existing && existing.latest) {
+        if (existing.latest.text !== cleanText) {
+          state.essays[qId] = { latest: entry, previous: existing.latest };
+        } else {
+          state.essays[qId] = { latest: entry, previous: existing.previous || null };
+        }
+      } else {
+        state.essays[qId] = { latest: entry, previous: null };
+      }
+      try {
+        localStorage.setItem(KEYS.ESSAYS, JSON.stringify(state.essays));
+      } catch (e) {
+        console.warn('Essay save warning:', e);
+      }
+    }
+
+    function renderPreviousEssayComparison(qId, currentEssayText) {
+      const card = document.getElementById('prev-essay-card');
+      const body = document.getElementById('prev-essay-body');
+      const btn = document.getElementById('btn-toggle-prev-essay');
+      const sumEl = document.getElementById('prev-essay-summary');
+      const growthEl = document.getElementById('prev-essay-growth-badge');
+      const curBox = document.getElementById('current-essay-compare-box');
+      if (!card) return;
+
+      const record = state.essays[qId];
+      const hasCurrent = !!(currentEssayText && currentEssayText.trim());
+      const past = hasCurrent ? (record && record.previous ? record.previous : null) : (record && record.latest ? record.latest : null);
+
+      if (!past) {
+        card.classList.add('hidden');
+        return;
+      }
+
+      card.classList.remove('hidden');
+      body.classList.add('hidden');
+      btn.textContent = '詳細を開く';
+
+      const pastScoreStr = typeof past.scorePct === 'number' ? `達成率 ${past.scorePct}%` : '';
+      document.getElementById('prev-essay-label').textContent = hasCurrent ? '前回保存した答案' : '直近に書いた自分の記述答案';
+      document.getElementById('prev-essay-meta').textContent = `${past.date} / ${past.charCount}字 ${pastScoreStr}`.trim();
+      document.getElementById('prev-essay-text').textContent = past.text;
+
+      if (hasCurrent && record && record.latest) {
+        const cur = record.latest;
+        curBox.classList.remove('hidden');
+        document.getElementById('current-essay-compare-meta').textContent =
+          `${cur.charCount}字${typeof cur.scorePct === 'number' ? ` / 達成率 ${cur.scorePct}%` : ''}`;
+        document.getElementById('current-essay-compare-text').textContent = cur.text;
+        sumEl.textContent = `前回（${past.date}・${past.charCount}字）と今回の答案（${cur.charCount}字）を並べて比較できます。`;
+
+        if (typeof cur.scorePct === 'number' && typeof past.scorePct === 'number') {
+          const diff = cur.scorePct - past.scorePct;
+          growthEl.classList.remove('hidden');
+          if (diff > 0) {
+            growthEl.textContent = `前回 ${past.scorePct}% → 今回 ${cur.scorePct}% (+${diff}%)`;
+            growthEl.className = 'text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300';
+          } else if (diff < 0) {
+            growthEl.textContent = `前回 ${past.scorePct}% → 今回 ${cur.scorePct}% (${diff}%)`;
+            growthEl.className = 'text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-rose-100 dark:bg-rose-950/70 text-rose-700 dark:text-rose-300';
+          } else {
+            growthEl.textContent = `前回と同じ ${cur.scorePct}%`;
+            growthEl.className = 'text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300';
+          }
+        } else {
+          growthEl.classList.add('hidden');
+        }
+      } else {
+        curBox.classList.add('hidden');
+        growthEl.classList.add('hidden');
+        sumEl.textContent = `${past.date} に書いた記述答案（${past.charCount}字${pastScoreStr ? '・' + pastScoreStr : ''}）が残っています。`;
+      }
+    }
+
+    function togglePrevEssayBody() {
+      const body = document.getElementById('prev-essay-body');
+      const btn = document.getElementById('btn-toggle-prev-essay');
+      const isHidden = body.classList.toggle('hidden');
+      btn.textContent = isHidden ? '詳細を開く' : '閉じる';
+    }
+
+    // ---------- Feature #7: Related Questions Link Engine ----------
+    const GENERIC_TAGS = new Set(['基礎シリーズ', '完成シリーズ', '指定語句', '自作', '慶應法', '慶應経済', 'MARCH']);
+
+    function findRelatedQuestions(targetQ, maxCount = 3) {
+      if (!targetQ) return [];
+      const targetSpecTags = new Set(targetQ.tags.filter(t => !GENERIC_TAGS.has(t)));
+      const targetKws = new Set(targetQ.keywords.map(normalizeText).filter(Boolean));
+      const targetLecIdx = LECTURE_GROUPS.findIndex(g => g.key === targetQ._lectureKey);
+
+      const scored = [];
+      state.allQuestions.forEach(cand => {
+        if (cand.id === targetQ.id) return;
+        let score = 0;
+        const reasons = [];
+
+        const sharedKws = [];
+        cand.keywords.forEach(kw => {
+          const nk = normalizeText(kw);
+          if (nk && targetKws.has(nk)) sharedKws.push(kw);
+        });
+        if (sharedKws.length > 0) {
+          score += sharedKws.length * 6;
+          reasons.push(`共通語: ${sharedKws.slice(0, 2).join('・')}`);
+        }
+
+        const sharedTags = cand.tags.filter(t => targetSpecTags.has(t));
+        if (sharedTags.length > 0) {
+          score += sharedTags.length * 4;
+          if (reasons.length === 0) reasons.push(`#${sharedTags[0]}`);
+        }
+
+        const candLecIdx = LECTURE_GROUPS.findIndex(g => g.key === cand._lectureKey);
+        if (cand._lectureKey === targetQ._lectureKey && cand._lectureKey !== 'other') {
+          score += 2.5;
+          if (reasons.length === 0) reasons.push('同講の関連テーマ');
+        } else if (targetLecIdx >= 0 && candLecIdx >= 0 && Math.abs(targetLecIdx - candLecIdx) === 1) {
+          score += 1;
+        }
+
+        if (cand.tier === 'SS') score += 0.6;
+        if (cand.limit >= 120) score += 0.3;
+
+        if (score >= 2.5) {
+          scored.push({ q: cand, score, reason: reasons[0] || '関連テーマ' });
+        }
+      });
+
+      scored.sort((a, b) => b.score - a.score);
+      return scored.slice(0, maxCount);
+    }
+
+    function renderRelatedQuestions(q) {
+      const card = document.getElementById('related-questions-card');
+      const listEl = document.getElementById('related-questions-list');
+      if (!card || !listEl) return;
+
+      const related = findRelatedQuestions(q, 3);
+      if (related.length === 0) {
+        card.classList.add('hidden');
+        return;
+      }
+
+      listEl.innerHTML = related.map(({ q: rq, reason }) => {
+        const ts = getTierBadgeStyle(rq.tier);
+        const st = getStatusDisplay(rq.id);
+        return `
+          <button onclick="jumpToRelatedQuestion('${escapeHtml(rq.id)}')"
+            class="w-full text-left p-3 rounded-xl bg-slate-50 dark:bg-slate-800/80 hover:bg-indigo-50/70 dark:hover:bg-indigo-950/40 border border-slate-200 dark:border-slate-700 hover:border-indigo-300 dark:hover:border-indigo-700 transition active:scale-[0.99] flex items-center justify-between gap-2.5">
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="px-1.5 py-0.5 rounded text-[10px] font-extrabold ${ts.badge}">${escapeHtml(rq.tier)}</span>
+                <span class="text-[11px] font-bold text-slate-500">${rq.limit}字</span>
+                <span class="text-[10px] font-bold text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/60 px-1.5 py-0.5 rounded truncate max-w-[160px]">${escapeHtml(reason)}</span>
+              </div>
+              <div class="text-xs sm:text-sm font-bold text-slate-900 dark:text-slate-100 truncate mt-1">${escapeHtml(rq.title)}</div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${st.cls}">${st.label}</span>
+              <i class="fa-solid fa-chevron-right text-slate-400 text-xs"></i>
+            </div>
+          </button>`;
+      }).join('');
+      card.classList.remove('hidden');
+    }
+
+    function jumpToRelatedQuestion(qId) {
+      const idx = state.queue.indexOf(qId);
+      if (idx >= 0) {
+        state.queueIndex = idx;
+      } else {
+        state.queue.splice(state.queueIndex + 1, 0, qId);
+        state.queueIndex = state.queueIndex + 1;
+      }
+      loadCurrentQuestion();
+      saveCurrentSession();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      showToast('関連問題へジャンプしました', 'info');
+    }
+
+    // ---------- Feature #5: Mini Mock Exam (Time Attack) Mode ----------
+    function openMockLauncherModal() {
+      const fCnt = getFilteredQuestions().length;
+      const previewEl = document.getElementById('mock-filtered-preview');
+      if (previewEl) {
+        previewEl.textContent = fCnt > 0
+          ? `現在の絞り込み（該当${fCnt}問）から最大${Math.min(5, fCnt)}問をランダム出題します。`
+          : '現在該当する問題が0問です（フィルターを解除してください）。';
+      }
+      document.getElementById('mock-modal').classList.remove('hidden');
+    }
+
+    function closeMockLauncherModal() {
+      document.getElementById('mock-modal').classList.add('hidden');
+    }
+
+    function stopMockTimer() {
+      clearInterval(state.mockInterval);
+      state.mockInterval = null;
+    }
+
+    function pickMockPool(candidates, count) {
+      const priorityA = [];
+      const priorityB = [];
+      candidates.forEach(q => {
+        const rec = state.progress[q.id];
+        if (!rec || rec.grade === 'x' || isDueToday(q.id)) {
+          priorityA.push(q);
+        } else {
+          priorityB.push(q);
+        }
+      });
+      const shuffleArr = (arr) => {
+        const copy = [...arr];
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      };
+      return [...shuffleArr(priorityA), ...shuffleArr(priorityB)].slice(0, count);
+    }
+
+    function startMockExam(presetType) {
+      closeMockLauncherModal();
+      let pool = [];
+      let title = '';
+      let mode = 'write';
+      let durationSec = 1500;
+      let targetCount = 10;
+
+      if (presetType === 'keio_econ_10') {
+        pool = state.allQuestions.filter(q => matchesPreset(q, 'keio_econ'));
+        title = '慶應経済ミニ模試（16c〜記述）';
+        mode = 'write';
+        durationSec = 25 * 60;
+        targetCount = 10;
+      } else if (presetType === 'oral_sprint_10') {
+        pool = state.allQuestions.slice();
+        title = '30秒口頭スプリント（高速10問）';
+        mode = 'oral';
+        durationSec = 5 * 60;
+        targetCount = 10;
+      } else {
+        pool = getFilteredQuestions();
+        title = 'カスタム記述ミニ模試';
+        mode = 'write';
+        durationSec = 12 * 60;
+        targetCount = 5;
+      }
+
+      if (pool.length === 0) {
+        showToast('出題できる問題がありません。フィルターを確認してください', 'error');
+        return;
+      }
+
+      const selected = pickMockPool(pool, Math.min(targetCount, pool.length));
+      if (presetType === 'filtered_5' && selected.length < 5) {
+        durationSec = Math.max(180, selected.length * 150);
+      }
+
+      state.mock = {
+        type: presetType,
+        title,
+        mode,
+        questions: selected,
+        index: 0,
+        durationSec,
+        remainingSec: durationSec,
+        essays: selected.map(() => ''),
+        oralRevealed: selected.map(() => false),
+        oralCheckedDes: selected.map(() => new Set()),
+        oralCheckedReg: selected.map(() => new Set()),
+        finished: false,
+        results: null
+      };
+
+      document.getElementById('mock-title-label').textContent = title;
+      document.getElementById('mock-active-panel').classList.remove('hidden');
+      document.getElementById('mock-result-panel').classList.add('hidden');
+      switchView('mock');
+      renderMockQuestion();
+      startMockCountdown();
+      showToast(`${title} スタート！（全${selected.length}問）`, 'info');
+    }
+
+    function startMockCountdown() {
+      stopMockTimer();
+      renderMockTimerUI();
+      state.mockInterval = setInterval(() => {
+        if (!state.mock || state.mock.finished) {
+          stopMockTimer();
+          return;
+        }
+        state.mock.remainingSec--;
+        renderMockTimerUI();
+        if (state.mock.remainingSec <= 0) {
+          stopMockTimer();
+          showToast('制限時間終了！自動で一括採点します', 'info');
+          finishMockExam(true);
+        }
+      }, 1000);
+    }
+
+    function renderMockTimerUI() {
+      if (!state.mock) return;
+      const rem = Math.max(0, state.mock.remainingSec);
+      const disp = document.getElementById('mock-timer-display');
+      disp.textContent = formatSec(rem);
+      if (rem <= 60) {
+        disp.className = 'font-mono text-lg sm:text-xl font-black text-rose-400 leading-none animate-pulse';
+      } else if (rem <= 180) {
+        disp.className = 'font-mono text-lg sm:text-xl font-black text-amber-300 leading-none';
+      } else {
+        disp.className = 'font-mono text-lg sm:text-xl font-black text-emerald-400 leading-none';
+      }
+    }
+
+    function renderMockPills() {
+      const m = state.mock;
+      if (!m) return;
+      let answeredCnt = 0;
+      const pillsHtml = m.questions.map((q, idx) => {
+        const isCurrent = idx === m.index && !m.finished;
+        const isDone = m.mode === 'write'
+          ? (m.essays[idx] || '').trim().length > 0
+          : m.oralRevealed[idx];
+        if (isDone) answeredCnt++;
+        const cls = isCurrent
+          ? 'bg-amber-500 text-slate-950 font-black ring-2 ring-amber-300'
+          : (isDone
+              ? 'bg-emerald-600/85 text-white font-bold'
+              : 'bg-slate-800 text-slate-400 hover:bg-slate-700 font-semibold');
+        return `
+          <button onclick="mockJumpTo(${idx})"
+            class="w-7 h-7 rounded-lg text-xs shrink-0 flex items-center justify-center transition ${cls}">
+            ${idx + 1}
+          </button>`;
+      }).join('');
+      document.getElementById('mock-q-pills').innerHTML = pillsHtml;
+      document.getElementById('mock-progress-sub').textContent =
+        m.finished ? `採点完了（全${m.questions.length}問）` : `回答済: ${answeredCnt} / ${m.questions.length}問`;
+    }
+
+    function renderMockQuestion() {
+      const m = state.mock;
+      if (!m) return;
+      const idx = m.index;
+      const q = m.questions[idx];
+      const ts = getTierBadgeStyle(q.tier);
+
+      document.getElementById('mock-q-num').textContent = `第${idx + 1}問 / ${m.questions.length}`;
+      const tierEl = document.getElementById('mock-q-tier');
+      tierEl.textContent = q.tier;
+      tierEl.className = `px-2 py-0.5 rounded-md text-xs font-extrabold ${ts.badge}`;
+      document.getElementById('mock-q-limit').textContent = `${q.limit}字`;
+      document.getElementById('mock-q-des-badge').classList.toggle('hidden', !(q._designated && q._designated.length > 0));
+      document.getElementById('mock-q-title').textContent = q.title;
+      document.getElementById('mock-q-prompt').textContent = q.prompt;
+
+      document.getElementById('mock-btn-prev').disabled = idx <= 0;
+      document.getElementById('mock-btn-next').disabled = idx >= m.questions.length - 1;
+      const nextMain = document.getElementById('mock-btn-next-main');
+      nextMain.textContent = idx >= m.questions.length - 1 ? 'これが最終問題です（右で提出）' : `第${idx + 2}問へ進む →`;
+      nextMain.disabled = idx >= m.questions.length - 1;
+      nextMain.classList.toggle('opacity-50', idx >= m.questions.length - 1);
+
+      const writeBox = document.getElementById('mock-write-box');
+      const oralBox = document.getElementById('mock-oral-box');
+
+      if (m.mode === 'write') {
+        writeBox.classList.remove('hidden');
+        oralBox.classList.add('hidden');
+        document.getElementById('mock-essay-input').value = m.essays[idx] || '';
+        updateMockCharCounter();
+      } else {
+        writeBox.classList.add('hidden');
+        oralBox.classList.remove('hidden');
+        const revealed = m.oralRevealed[idx];
+        document.getElementById('mock-oral-pre').classList.toggle('hidden', revealed);
+        document.getElementById('mock-oral-post').classList.toggle('hidden', !revealed);
+        if (revealed) renderMockOralChips();
+      }
+
+      renderMockPills();
+    }
+
+    function updateMockCharCounter() {
+      const m = state.mock;
+      if (!m) return;
+      const q = m.questions[m.index];
+      const len = (document.getElementById('mock-essay-input').value || '').replace(/\n/g, '').length;
+      const el = document.getElementById('mock-char-counter');
+      el.textContent = `${len} / ${q.limit}字`;
+      if (len > q.limit) {
+        el.className = 'text-xs font-extrabold px-2 py-0.5 rounded-md bg-rose-100 text-rose-700';
+      } else if (len >= Math.floor(q.limit * 0.85)) {
+        el.className = 'text-xs font-extrabold px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-700';
+      } else {
+        el.className = 'text-xs font-extrabold px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300';
+      }
+    }
+
+    function saveMockCurrentEssay() {
+      if (!state.mock || state.mock.mode !== 'write') return;
+      state.mock.essays[state.mock.index] = document.getElementById('mock-essay-input').value;
+      updateMockCharCounter();
+      renderMockPills();
+    }
+
+    function getMockSplitKeywords(q) {
+      const des = q._designated || [];
+      const normDes = new Set(des.map(normalizeText));
+      const reg = q.keywords.filter(kw => !normDes.has(normalizeText(kw)));
+      return { des, reg };
+    }
+
+    function revealMockOralCheck() {
+      if (!state.mock) return;
+      state.mock.oralRevealed[state.mock.index] = true;
+      document.getElementById('mock-oral-pre').classList.add('hidden');
+      document.getElementById('mock-oral-post').classList.remove('hidden');
+      renderMockOralChips();
+      renderMockPills();
+    }
+
+    function renderMockOralChips() {
+      const m = state.mock;
+      if (!m) return;
+      const idx = m.index;
+      const q = m.questions[idx];
+      const { des, reg } = getMockSplitKeywords(q);
+
+      const desHtml = des.map((w, i) => {
+        const hit = m.oralCheckedDes[idx].has(i);
+        const cls = hit
+          ? 'bg-emerald-600 text-white border-emerald-600'
+          : 'bg-white dark:bg-slate-800 text-rose-700 dark:text-rose-300 border-rose-400';
+        return `<button onclick="toggleMockOralChip('des', ${i})" class="px-2.5 py-1 rounded-xl border-2 text-xs font-extrabold transition active:scale-95 ${cls}"><i class="${hit ? 'fa-solid fa-check' : 'fa-solid fa-asterisk'} mr-1 text-[10px]"></i>${escapeHtml(w)}</button>`;
+      }).join('');
+
+      const regHtml = reg.map((w, i) => {
+        const hit = m.oralCheckedReg[idx].has(i);
+        const cls = hit
+          ? 'bg-emerald-600 text-white border-emerald-600'
+          : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-300 dark:border-slate-700';
+        return `<button onclick="toggleMockOralChip('reg', ${i})" class="px-2.5 py-1 rounded-xl border text-xs font-bold transition active:scale-95 ${cls}">${escapeHtml(w)}</button>`;
+      }).join('');
+
+      document.getElementById('mock-oral-chips').innerHTML = desHtml + regHtml;
+      document.getElementById('mock-oral-model').textContent = q.modelAnswer;
+    }
+
+    function toggleMockOralChip(kind, i) {
+      const m = state.mock;
+      if (!m) return;
+      const targetSet = kind === 'des' ? m.oralCheckedDes[m.index] : m.oralCheckedReg[m.index];
+      if (targetSet.has(i)) targetSet.delete(i);
+      else targetSet.add(i);
+      renderMockOralChips();
+    }
+
+    function mockOralSelectAll() {
+      const m = state.mock;
+      if (!m) return;
+      const idx = m.index;
+      const { des, reg } = getMockSplitKeywords(m.questions[idx]);
+      const allSelected = m.oralCheckedDes[idx].size === des.length && m.oralCheckedReg[idx].size === reg.length;
+      if (allSelected) {
+        m.oralCheckedDes[idx].clear();
+        m.oralCheckedReg[idx].clear();
+      } else {
+        des.forEach((_, i) => m.oralCheckedDes[idx].add(i));
+        reg.forEach((_, i) => m.oralCheckedReg[idx].add(i));
+      }
+      renderMockOralChips();
+    }
+
+    function mockJumpTo(idx) {
+      if (!state.mock || state.mock.finished) return;
+      if (idx < 0 || idx >= state.mock.questions.length) return;
+      state.mock.index = idx;
+      renderMockQuestion();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function mockNavigate(delta) {
+      if (!state.mock) return;
+      mockJumpTo(state.mock.index + delta);
+    }
+
+    function mockNextOrSubmit() {
+      if (!state.mock) return;
+      if (state.mock.index < state.mock.questions.length - 1) {
+        mockJumpTo(state.mock.index + 1);
+      } else {
+        finishMockExam(false);
+      }
+    }
+
+    function abortMockExam() {
+      if (state.mock && !state.mock.finished) {
+        if (!confirm('ミニ模試を中断して一覧へ戻りますか？')) return;
+      }
+      stopMockTimer();
+      state.mock = null;
+      showListView();
+    }
+
+    function finishMockExam(isAutoTimeout = false) {
+      const m = state.mock;
+      if (!m) return;
+      if (!isAutoTimeout && !m.finished) {
+        const unanswered = m.questions.filter((_, idx) =>
+          m.mode === 'write' ? !(m.essays[idx] || '').trim() : !m.oralRevealed[idx]
+        ).length;
+        if (unanswered > 0 && !confirm(`未回答が ${unanswered} 問あります。このまま提出・一括採点しますか？`)) {
+          return;
+        }
+      }
+
+      stopMockTimer();
+      m.finished = true;
+
+      let totalKwAll = 0;
+      let hitKwAll = 0;
+      let totalDesMiss = 0;
+      let passCnt = 0;
+
+      const results = m.questions.map((q, idx) => {
+        const { des, reg } = getMockSplitKeywords(q);
+        const essay = (m.essays[idx] || '').trim();
+        const hitDes = [];
+        const missDes = [];
+        const hitReg = [];
+        const missReg = [];
+
+        if (m.mode === 'write') {
+          des.forEach(w => {
+            if (checkKeywordMatch(essay, w).matched) hitDes.push(w);
+            else missDes.push(w);
+          });
+          reg.forEach(w => {
+            if (checkKeywordMatch(essay, w).matched) hitReg.push(w);
+            else missReg.push(w);
+          });
+        } else {
+          des.forEach((w, i) => {
+            if (m.oralCheckedDes[idx].has(i)) hitDes.push(w);
+            else missDes.push(w);
+          });
+          reg.forEach((w, i) => {
+            if (m.oralCheckedReg[idx].has(i)) hitReg.push(w);
+            else missReg.push(w);
+          });
+        }
+
+        const total = des.length + reg.length;
+        const hit = hitDes.length + hitReg.length;
+        const pct = total > 0 ? Math.round((hit / total) * 100) : 0;
+        const passed = pct >= 70 && missDes.length === 0;
+        const autoGrade = (pct === 100 && missDes.length === 0) ? 'oo' : (passed ? 'o' : 'x');
+
+        totalKwAll += total;
+        hitKwAll += hit;
+        totalDesMiss += missDes.length;
+        if (passed) passCnt++;
+
+        if (m.mode === 'write' && essay.length > 0) {
+          saveUserEssayForQuestion(q.id, essay, '', pct);
+        }
+
+        return { q, essay, hitDes, missDes, hitReg, missReg, total, hit, pct, passed, autoGrade };
+      });
+
+      m.results = results;
+
+      const overallPct = totalKwAll > 0 ? Math.round((hitKwAll / totalKwAll) * 100) : 0;
+      const timeUsed = Math.max(0, m.durationSec - Math.max(0, m.remainingSec));
+
+      document.getElementById('mock-res-heading').textContent = `${m.title} 結果`;
+      document.getElementById('mock-res-score-big').textContent = `${overallPct}%`;
+      document.getElementById('mock-res-time-used').textContent = `所要時間: ${formatSec(timeUsed)} / ${formatSec(m.durationSec)}`;
+      document.getElementById('mock-res-pass-cnt').textContent = `${passCnt} / ${m.questions.length}問`;
+      document.getElementById('mock-res-kw-cnt').textContent = `${hitKwAll} / ${totalKwAll}語`;
+      document.getElementById('mock-res-des-miss').textContent = `${totalDesMiss}語`;
+
+      document.getElementById('mock-result-breakdown').innerHTML = results.map((r, i) => {
+        const statusPill = r.autoGrade === 'oo'
+          ? '<span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-100 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300">◎ 満点</span>'
+          : (r.autoGrade === 'o'
+              ? '<span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-blue-100 dark:bg-blue-950/70 text-blue-700 dark:text-blue-300">○ 合格</span>'
+              : '<span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-rose-100 dark:bg-rose-950/70 text-rose-700 dark:text-rose-300">× 要復習</span>');
+
+        const desChips = [
+          ...r.hitDes.map(w => `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-emerald-600 text-white">★${escapeHtml(w)}</span>`),
+          ...r.missDes.map(w => `<span class="px-2 py-0.5 rounded-md text-[11px] font-extrabold bg-rose-600 text-white">未達★${escapeHtml(w)}</span>`)
+        ].join('');
+
+        const regChips = [
+          ...r.hitReg.map(w => `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-emerald-100 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300">${escapeHtml(w)}</span>`),
+          ...r.missReg.map(w => `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-500 line-through">${escapeHtml(w)}</span>`)
+        ].join('');
+
+        const essayHtml = m.mode === 'write'
+          ? `<div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs text-slate-700 dark:text-slate-200 whitespace-pre-wrap"><div class="text-[10px] font-bold text-slate-400 mb-0.5">自分の答案（${r.essay.replace(/\n/g, '').length}/${r.q.limit}字）</div>${r.essay ? escapeHtml(r.essay) : '（未記入）'}</div>`
+          : '';
+
+        return `
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="font-extrabold text-xs sm:text-sm text-slate-900 dark:text-white">第${i + 1}問: ${escapeHtml(r.q.title)}</div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <span class="font-mono text-xs font-extrabold text-slate-600 dark:text-slate-300">${r.pct}%</span>
+                ${statusPill}
+              </div>
+            </div>
+            <div class="flex flex-wrap gap-1.5">${desChips}${regChips}</div>
+            ${essayHtml}
+            <div class="p-2.5 rounded-xl bg-amber-50/70 dark:bg-amber-950/35 border border-amber-200 dark:border-amber-800/70 text-xs text-slate-800 dark:text-amber-50 leading-relaxed">
+              <div class="text-[10px] font-bold text-amber-700 dark:text-amber-300 mb-0.5">模範解答</div>
+              ${escapeHtml(r.q.modelAnswer)}
+            </div>
+          </div>`;
+      }).join('');
+
+      document.getElementById('mock-active-panel').classList.add('hidden');
+      document.getElementById('mock-result-panel').classList.remove('hidden');
+      renderMockPills();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function applyMockResultsToProgress() {
+      const m = state.mock;
+      if (!m || !m.results) return;
+      const pace = getActivePace();
+      const today = getTodayStr(0);
+
+      m.results.forEach(r => {
+        const grade = r.autoGrade;
+        const offset = grade === 'x' ? pace.x : (grade === 'o' ? pace.o : pace.oo);
+        const prev = state.progress[r.q.id] || { count: 0, missCount: 0, streak: 0 };
+        const prevMiss = getMissCount(prev);
+        state.progress[r.q.id] = {
+          grade,
+          lastDate: today,
+          nextDate: getTodayStr(offset),
+          count: (prev.count || 0) + 1,
+          missCount: grade === 'x' ? prevMiss + 1 : prevMiss,
+          streak: grade === 'x' ? 0 : (prev.streak || 0) + 1
+        };
+      });
+
+      state.dailyLog[today] = (state.dailyLog[today] || 0) + m.results.length;
+      localStorage.setItem(KEYS.PROGRESS, JSON.stringify(state.progress));
+      localStorage.setItem(KEYS.DAILY, JSON.stringify(state.dailyLog));
+      updateDashboardStats();
+      updateMissionBar();
+      updatePresetCounts();
+      renderLectureHeatmap();
+      showToast(`全${m.results.length}問の結果を復習ログ＆今日のノルマへ反映しました！`);
+    }
+
+    async function copyMockGeminiBatchPrompt() {
+      const m = state.mock;
+      if (!m || !m.results) return;
+
+      let text = `以下の世界史ミニ模試（${m.title}・全${m.results.length}問）の結果を一括で講評・添削してください。\n\n`;
+      m.results.forEach((r, i) => {
+        text += `=== 第${i + 1}問: ${r.q.title}（${r.q.limit}字 / 自動判定 ${r.pct}%） ===\n`;
+        text += `【設問】${r.q.prompt}\n`;
+        if (m.mode === 'write') {
+          text += `【自分の答案】${r.essay || '（未記入）'}\n`;
+        } else {
+          text += `【口頭再現】達成: ${[...r.hitDes, ...r.hitReg].join('、') || 'なし'} / 未達: ${[...r.missDes, ...r.missReg].join('、') || 'なし'}\n`;
+        }
+        if (r.missDes.length > 0) text += `※未達の指定語句: ${r.missDes.join('、')}\n`;
+        text += `【模範解答】${r.q.modelAnswer}\n\n`;
+      });
+      text += `【お願いしたいこと】\n1. 全体を通じた弱点パターン（どの時代・因果・指定語句の扱いに課題があるか）を3点で総評\n2. 特に減点が大きい上位3問について、本番で満点を取るための改善ポイントと修正例を提示`;
+
+      const ok = await copyToClipboard(text);
+      showToast(ok ? 'ミニ模試の一括添削プロンプトをコピーしました！' : 'コピーに失敗しました', ok ? 'success' : 'error');
     }
 
     // =========================================================================
