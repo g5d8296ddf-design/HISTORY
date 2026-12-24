@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="世界史論述" />
   <meta name="theme-color" content="#0f172a" />
-  <title>世界史 記述・論述演習スタジオ | v2.6</title>
+  <title>世界史 記述・論述演習スタジオ | v2.7</title>
   <!-- Early Dark Mode Init (Prevent Flash) -->
   <script>
     (function() {
@@ -577,7 +577,7 @@
         <div class="min-w-0">
           <div class="font-bold text-sm sm:text-base leading-tight truncate flex items-center gap-1.5">
             <span>世界史 記述スタジオ</span>
-            <span class="text-[10px] font-bold bg-amber-500/25 text-amber-200 border border-amber-400/30 px-1.5 py-0.5 rounded">v2.6</span>
+            <span class="text-[10px] font-bold bg-amber-500/25 text-amber-200 border border-amber-400/30 px-1.5 py-0.5 rounded">v2.7</span>
           </div>
           <div id="header-repo-label" class="text-[11px] text-slate-400 truncate">GitHub: 検出中...</div>
         </div>
@@ -870,7 +870,7 @@
           <div class="text-xs text-slate-500 font-medium">
             該当: <span id="filtered-count" class="font-bold text-slate-900 dark:text-white">0</span> 問
           </div>
-          <div class="flex items-center gap-2 w-full sm:w-auto">
+          <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
             <button onclick="startContinuousSession(false)"
               class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-bold shadow-sm flex items-center justify-center gap-1.5 transition active:scale-95">
               <i class="fa-solid fa-play"></i>
@@ -885,6 +885,11 @@
               class="px-3 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-600 hover:to-orange-700 text-white text-xs sm:text-sm font-extrabold shadow-sm flex items-center justify-center gap-1.5 transition active:scale-95">
               <i class="fa-solid fa-bolt"></i>
               <span>ミニ模試</span>
+            </button>
+            <button onclick="startAudioSessionFromList()" title="音声読み上げ・耳学ハンズフリーモード"
+              class="px-3 py-2.5 rounded-xl bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white text-xs sm:text-sm font-extrabold shadow-sm flex items-center justify-center gap-1.5 transition active:scale-95">
+              <i class="fa-solid fa-headphones"></i>
+              <span>耳学</span>
             </button>
           </div>
         </div>
@@ -935,7 +940,24 @@
         <h1 id="p-title" class="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white leading-snug"></h1>
         <div id="p-tags" class="flex flex-wrap gap-1.5"></div>
 
-        <div id="p-prompt" class="p-3.5 sm:p-4 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-sm sm:text-base text-slate-800 dark:text-slate-100 leading-relaxed whitespace-pre-wrap font-medium"></div>
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] font-bold text-slate-400">設問</span>
+            <div class="flex items-center gap-1.5">
+              <button type="button" onclick="speakSinglePractice('prompt')" id="btn-speak-prompt"
+                class="px-2.5 py-1 rounded-lg bg-teal-50 dark:bg-teal-950/50 hover:bg-teal-100 dark:hover:bg-teal-900/60 border border-teal-200 dark:border-teal-800 text-teal-700 dark:text-teal-300 text-[11px] font-bold flex items-center gap-1 transition active:scale-95">
+                <i class="fa-solid fa-volume-high text-[10px]"></i>
+                <span>問題を読む</span>
+              </button>
+              <button type="button" onclick="switchPracticeToAudio()"
+                class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 text-[11px] font-bold flex items-center gap-1 transition active:scale-95">
+                <i class="fa-solid fa-headphones text-[10px]"></i>
+                <span>耳学モード</span>
+              </button>
+            </div>
+          </div>
+          <div id="p-prompt" class="p-3.5 sm:p-4 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-sm sm:text-base text-slate-800 dark:text-slate-100 leading-relaxed whitespace-pre-wrap font-medium"></div>
+        </div>
 
         <!-- Mode Switch Tabs -->
         <div class="grid grid-cols-2 gap-1.5 p-1 bg-slate-100 dark:bg-slate-800 rounded-xl">
@@ -1156,12 +1178,19 @@
               <span id="model-char-count" class="text-xs font-semibold text-slate-400"></span>
             </h2>
 
-            <!-- One-tap Gemini Prompt Copy -->
-            <button onclick="copyGeminiGradingPrompt()"
-              class="px-3 py-1.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white text-xs font-bold shadow-sm flex items-center gap-1.5 transition active:scale-95">
-              <i class="fa-solid fa-wand-magic-sparkles"></i>
-              <span>Gemini添削用にコピー</span>
-            </button>
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <button type="button" onclick="speakSinglePractice('answer')" id="btn-speak-answer"
+                class="px-2.5 py-1.5 rounded-xl bg-teal-50 dark:bg-teal-950/50 hover:bg-teal-100 dark:hover:bg-teal-900/60 border border-teal-200 dark:border-teal-800 text-teal-700 dark:text-teal-300 text-xs font-bold flex items-center gap-1 transition active:scale-95">
+                <i class="fa-solid fa-volume-high"></i>
+                <span>解答を読む</span>
+              </button>
+              <!-- One-tap Gemini Prompt Copy -->
+              <button onclick="copyGeminiGradingPrompt()"
+                class="px-3 py-1.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white text-xs font-bold shadow-sm flex items-center gap-1.5 transition active:scale-95">
+                <i class="fa-solid fa-wand-magic-sparkles"></i>
+                <span>Gemini添削用にコピー</span>
+              </button>
+            </div>
           </div>
 
           <div id="p-model-answer" class="p-3.5 rounded-xl bg-amber-50/70 dark:bg-amber-950/35 border border-amber-200 dark:border-amber-800/70 text-sm sm:text-base text-slate-900 dark:text-amber-50 leading-relaxed font-medium"></div>
@@ -1418,6 +1447,174 @@
 
         <!-- Question-by-Question Breakdown -->
         <div id="mock-result-breakdown" class="space-y-3"></div>
+      </div>
+    </section>
+
+    <!-- ==================== HANDS-FREE AUDIO STUDY VIEW (NEW in v2.7 Feature #8) ==================== -->
+    <section id="view-audio" class="hidden space-y-3.5 animate-fade-in">
+      <!-- Top Bar -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl px-3.5 py-2.5 border border-slate-200 dark:border-slate-800 shadow-sm flex items-center justify-between gap-2">
+        <button onclick="exitAudioMode()" class="text-xs sm:text-sm font-bold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white flex items-center gap-1.5 py-1">
+          <i class="fa-solid fa-arrow-left"></i>
+          <span>一覧へ</span>
+        </button>
+
+        <div class="flex items-center gap-2">
+          <span class="text-xs font-extrabold text-teal-700 dark:text-teal-300 bg-teal-50 dark:bg-teal-950/60 border border-teal-200 dark:border-teal-800 px-2.5 py-1 rounded-full flex items-center gap-1.5">
+            <i class="fa-solid fa-headphones"></i>
+            <span id="audio-queue-badge">1 / 1</span>
+          </span>
+          <button onclick="openCurrentAudioInPractice()" title="通常の記述・口頭画面で開く"
+            class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold transition">
+            記述へ
+          </button>
+        </div>
+      </div>
+
+      <!-- Main Dark Hands-Free Player Card -->
+      <div class="bg-gradient-to-b from-slate-900 via-slate-900 to-teal-950 text-white rounded-3xl p-5 sm:p-6 border border-teal-500/30 shadow-xl space-y-5">
+        <!-- Phase Indicator & Speech Support Status -->
+        <div class="flex items-center justify-between gap-2">
+          <span id="audio-phase-badge" class="px-3 py-1 rounded-full text-xs font-extrabold bg-slate-800 text-slate-300 border border-slate-700 flex items-center gap-1.5">
+            <i id="audio-phase-icon" class="fa-solid fa-circle-pause"></i>
+            <span id="audio-phase-text">待機中（再生ボタンを押してスタート）</span>
+          </span>
+          <span id="audio-wakelock-badge" class="hidden text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
+            画面スリープ防止中
+          </span>
+        </div>
+
+        <!-- Question Meta & Title -->
+        <div class="space-y-1.5">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span id="audio-tier" class="px-2 py-0.5 rounded-md text-xs font-extrabold bg-rose-600 text-white">SS</span>
+            <span id="audio-limit" class="text-xs font-bold bg-white/10 text-slate-200 px-2 py-0.5 rounded-md">100字</span>
+            <span id="audio-status-pill" class="text-xs font-bold px-2 py-0.5 rounded-md bg-white/10 text-slate-300">未演習</span>
+          </div>
+          <h1 id="audio-title" class="text-base sm:text-lg font-extrabold text-white leading-snug"></h1>
+        </div>
+
+        <!-- Giant Visual Countdown / Progress Stage -->
+        <div class="bg-black/35 rounded-2xl p-4 border border-white/10 space-y-3">
+          <div class="flex items-center justify-between">
+            <span id="audio-stage-sub" class="text-xs font-bold text-teal-300">問題 → シンキング → 模範解答 を自動再生</span>
+            <span id="audio-countdown-big" class="font-mono text-2xl sm:text-3xl font-black text-emerald-400">--</span>
+          </div>
+          <div class="w-full h-2.5 rounded-full bg-slate-800 overflow-hidden">
+            <div id="audio-progress-bar" class="h-full bg-gradient-to-r from-teal-400 to-emerald-400 transition-all duration-300" style="width: 0%"></div>
+          </div>
+          <!-- Glanceable Script Preview -->
+          <div id="audio-caption-box" class="text-xs sm:text-sm text-slate-200 leading-relaxed max-h-40 overflow-y-auto whitespace-pre-wrap pt-1"></div>
+        </div>
+
+        <!-- Primary Transport Controls (Large thumb targets for commute) -->
+        <div class="flex items-center justify-center gap-3 sm:gap-5 pt-1">
+          <button onclick="audioNavigate(-1)" title="前の問題"
+            class="w-12 h-12 rounded-2xl bg-white/10 hover:bg-white/20 text-white flex items-center justify-center text-base transition active:scale-95">
+            <i class="fa-solid fa-backward-step"></i>
+          </button>
+
+          <button id="btn-audio-play" onclick="toggleAudioPlayback()"
+            class="w-20 h-20 rounded-full bg-gradient-to-br from-teal-400 to-emerald-500 hover:from-teal-300 hover:to-emerald-400 text-slate-950 shadow-[0_0_28px_rgba(45,212,191,0.45)] flex items-center justify-center text-2xl transition active:scale-95">
+            <i id="audio-play-icon" class="fa-solid fa-play pl-1"></i>
+          </button>
+
+          <button onclick="audioSkipPhase()" title="次のフェーズへスキップ（思考スキップ→即解答など）"
+            class="w-12 h-12 rounded-2xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-300 flex items-center justify-center text-base transition active:scale-95">
+            <i class="fa-solid fa-forward"></i>
+          </button>
+
+          <button onclick="audioNavigate(1)" title="次の問題"
+            class="w-12 h-12 rounded-2xl bg-white/10 hover:bg-white/20 text-white flex items-center justify-center text-base transition active:scale-95">
+            <i class="fa-solid fa-forward-step"></i>
+          </button>
+        </div>
+
+        <!-- Secondary Transport Controls (Shuffle / Repeat / Stop) -->
+        <div class="flex items-center justify-center gap-2 text-xs">
+          <button id="btn-audio-shuffle" onclick="shuffleAudioQueue()"
+            class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 text-slate-200 font-bold flex items-center gap-1.5 transition active:scale-95">
+            <i class="fa-solid fa-shuffle"></i>
+            <span>残りシャッフル</span>
+          </button>
+          <button id="btn-audio-repeat" onclick="toggleAudioRepeat()"
+            class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 text-slate-200 font-bold flex items-center gap-1.5 transition active:scale-95">
+            <i class="fa-solid fa-repeat"></i>
+            <span id="audio-repeat-label">1問リピート: OFF</span>
+          </button>
+          <button onclick="stopAudioPlayback(true)"
+            class="px-3 py-1.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border border-rose-500/30 font-bold flex items-center gap-1.5 transition active:scale-95">
+            <i class="fa-solid fa-stop"></i>
+            <span>停止</span>
+          </button>
+        </div>
+
+        <!-- Quick One-Tap Self-Grade (Optional while listening) -->
+        <div class="pt-3 border-t border-white/10 space-y-2">
+          <div class="text-[11px] font-bold text-slate-400 text-center">手元操作できるとき用：この問題の記録を残す</div>
+          <div class="grid grid-cols-3 gap-2">
+            <button onclick="recordAudioGrade('x')" class="py-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/35 border border-rose-400/40 text-rose-200 font-extrabold text-xs transition active:scale-95">× 要復習</button>
+            <button onclick="recordAudioGrade('o')" class="py-2 rounded-xl bg-blue-500/20 hover:bg-blue-500/35 border border-blue-400/40 text-blue-200 font-extrabold text-xs transition active:scale-95">○ 再現OK</button>
+            <button onclick="recordAudioGrade('oo')" class="py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-400/40 text-emerald-200 font-extrabold text-xs transition active:scale-95">◎ 完璧</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Audio Settings Card (Speed, Think Time, Reading Options) -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3.5">
+        <h2 class="text-sm font-extrabold text-slate-900 dark:text-white flex items-center gap-1.5">
+          <i class="fa-solid fa-sliders text-teal-600 dark:text-teal-400"></i>
+          <span>耳学・読み上げカスタマイズ</span>
+        </h2>
+
+        <!-- Speed Pills -->
+        <div class="space-y-1.5">
+          <div class="text-xs font-bold text-slate-600 dark:text-slate-300">読み上げスピード</div>
+          <div class="grid grid-cols-5 gap-1.5">
+            <button onclick="setAudioRate(0.85)" data-rate="0.85" class="audio-rate-btn py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">0.85x</button>
+            <button onclick="setAudioRate(1.0)"  data-rate="1.0"  class="audio-rate-btn py-1.5 rounded-xl text-xs font-bold bg-teal-600 text-white">1.0x</button>
+            <button onclick="setAudioRate(1.2)"  data-rate="1.2"  class="audio-rate-btn py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">1.2x</button>
+            <button onclick="setAudioRate(1.4)"  data-rate="1.4"  class="audio-rate-btn py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">1.4x</button>
+            <button onclick="setAudioRate(1.6)"  data-rate="1.6"  class="audio-rate-btn py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">1.6x</button>
+          </div>
+        </div>
+
+        <!-- Think Time Pills -->
+        <div class="space-y-1.5">
+          <div class="text-xs font-bold text-slate-600 dark:text-slate-300">問題→解答の間のシンキングタイム（口頭再現用）</div>
+          <div class="grid grid-cols-5 gap-1.5">
+            <button onclick="setAudioThinkSec(0)"  data-think="0"  class="audio-think-btn py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">0秒</button>
+            <button onclick="setAudioThinkSec(10)" data-think="10" class="audio-think-btn py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">10秒</button>
+            <button onclick="setAudioThinkSec(15)" data-think="15" class="audio-think-btn py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">15秒</button>
+            <button onclick="setAudioThinkSec(30)" data-think="30" class="audio-think-btn py-1.5 rounded-xl text-xs font-bold bg-teal-600 text-white">30秒</button>
+            <button onclick="setAudioThinkSec(45)" data-think="45" class="audio-think-btn py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">45秒</button>
+          </div>
+        </div>
+
+        <!-- Toggles -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1 text-xs">
+          <label class="flex items-center gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 cursor-pointer font-bold text-slate-700 dark:text-slate-200">
+            <input id="chk-audio-keywords" type="checkbox" checked onchange="saveAudioPrefs()" class="w-4 h-4 rounded accent-teal-600" />
+            <span>必須キーワードも読み上げ</span>
+          </label>
+          <label class="flex items-center gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 cursor-pointer font-bold text-slate-700 dark:text-slate-200">
+            <input id="chk-audio-points" type="checkbox" onchange="saveAudioPrefs()" class="w-4 h-4 rounded accent-teal-600" />
+            <span>3色ポイント（青/緑/赤）も読む</span>
+          </label>
+          <label class="flex items-center gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 cursor-pointer font-bold text-slate-700 dark:text-slate-200">
+            <input id="chk-audio-autonext" type="checkbox" checked onchange="saveAudioPrefs()" class="w-4 h-4 rounded accent-teal-600" />
+            <span>自動で次の問題へ進む</span>
+          </label>
+          <label class="flex items-center gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 cursor-pointer font-bold text-slate-700 dark:text-slate-200">
+            <input id="chk-audio-chime" type="checkbox" checked onchange="saveAudioPrefs()" class="w-4 h-4 rounded accent-teal-600" />
+            <span>開始・終了チャイム音</span>
+          </label>
+        </div>
+
+        <p class="text-[11px] text-slate-400 leading-relaxed">
+          <i class="fa-solid fa-circle-info mr-1 text-teal-500"></i>
+          iPhoneではサイレントスイッチがONでもイヤホン接続時は音声が流れます。初回再生は「再生ボタン」をタップして開始してください。
+        </p>
       </div>
     </section>
 
@@ -1959,7 +2156,26 @@
         reviewPace: 'normal', // 'normal' | 'pre_exam' | 'final'
         dailyGoal: 15,
         examDate: '2027-02-13',
-        examLabel: '慶應入試まで'
+        examLabel: '慶應入試まで',
+        audioRate: 1.0,
+        audioThinkSec: 30,
+        audioReadKeywords: true,
+        audioReadPoints: false,
+        audioAutoNext: true,
+        audioChime: true
+      },
+      audio: {
+        active: false,
+        paused: false,
+        phase: 'idle',        // 'idle' | 'prompt' | 'think' | 'answer' | 'done'
+        queue: [],
+        index: 0,
+        repeatOne: false,
+        thinkRemaining: 0,
+        thinkInterval: null,
+        stepTimeout: null,
+        runId: 0,
+        wakeLock: null
       },
 
       // Filters
@@ -2330,6 +2546,12 @@
           if (Number(prefs.dailyGoal) > 0) state.prefs.dailyGoal = Number(prefs.dailyGoal);
           if (typeof prefs.examDate === 'string' && prefs.examDate) state.prefs.examDate = prefs.examDate;
           if (typeof prefs.examLabel === 'string' && prefs.examLabel) state.prefs.examLabel = prefs.examLabel;
+          if (Number(prefs.audioRate) >= 0.5 && Number(prefs.audioRate) <= 2.0) state.prefs.audioRate = Number(prefs.audioRate);
+          if (typeof prefs.audioThinkSec === 'number' && prefs.audioThinkSec >= 0) state.prefs.audioThinkSec = prefs.audioThinkSec;
+          if (typeof prefs.audioReadKeywords === 'boolean') state.prefs.audioReadKeywords = prefs.audioReadKeywords;
+          if (typeof prefs.audioReadPoints === 'boolean') state.prefs.audioReadPoints = prefs.audioReadPoints;
+          if (typeof prefs.audioAutoNext === 'boolean') state.prefs.audioAutoNext = prefs.audioAutoNext;
+          if (typeof prefs.audioChime === 'boolean') state.prefs.audioChime = prefs.audioChime;
         }
       } catch (e) {}
 
@@ -2339,6 +2561,7 @@
       if (chkLoader) chkLoader.checked = state.prefs.showLoader;
       applyThemeUI();
       applyReviewPaceUI();
+      applyAudioPrefsUI();
 
       try {
         const cached = JSON.parse(localStorage.getItem(KEYS.CACHE) || 'null');
@@ -3198,6 +3421,7 @@
       state.oralInterval = null;
       clearInterval(state.writeInterval);
       state.writeInterval = null;
+      cancelRawSpeech();
     }
 
     function renderOralTimer() {
@@ -3668,11 +3892,14 @@
     function switchView(viewName) {
       stopAllTimers();
       if (viewName !== 'mock') stopMockTimer();
+      if (viewName !== 'audio') stopAudioPlayback(false);
+      cancelRawSpeech();
       document.getElementById('view-list').classList.toggle('hidden', viewName !== 'list');
       document.getElementById('view-practice').classList.toggle('hidden', viewName !== 'practice');
       document.getElementById('view-mock').classList.toggle('hidden', viewName !== 'mock');
+      document.getElementById('view-audio').classList.toggle('hidden', viewName !== 'audio');
       document.getElementById('view-creator').classList.toggle('hidden', viewName !== 'creator');
-      const hideTop = (viewName === 'practice' || viewName === 'mock');
+      const hideTop = (viewName === 'practice' || viewName === 'mock' || viewName === 'audio');
       document.getElementById('dashboard-stats').classList.toggle('hidden', hideTop);
       document.getElementById('mission-bar').classList.toggle('hidden', hideTop);
 
@@ -5088,6 +5315,633 @@
 
       const ok = await copyToClipboard(text);
       showToast(ok ? 'ミニ模試の一括添削プロンプトをコピーしました！' : 'コピーに失敗しました', ok ? 'success' : 'error');
+    }
+
+    // =========================================================================
+    // 10.10. HANDS-FREE AUDIO STUDY MODE (NEW in v2.7 Feature #8)
+    // =========================================================================
+    let sharedAudioCtx = null;
+
+    function playGentleChime(type = 'start') {
+      if (!state.prefs.audioChime) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        if (!sharedAudioCtx) sharedAudioCtx = new AudioCtx();
+        if (sharedAudioCtx.state === 'suspended') sharedAudioCtx.resume();
+
+        const now = sharedAudioCtx.currentTime;
+        const notes = type === 'start' ? [523.25, 659.25] : [659.25, 783.99, 1046.5];
+        notes.forEach((freq, i) => {
+          const osc = sharedAudioCtx.createOscillator();
+          const gain = sharedAudioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now + i * 0.11);
+          gain.gain.setValueAtTime(0.001, now + i * 0.11);
+          gain.gain.exponentialRampToValueAtTime(0.09, now + i * 0.11 + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.11 + 0.24);
+          osc.connect(gain);
+          gain.connect(sharedAudioCtx.destination);
+          osc.start(now + i * 0.11);
+          osc.stop(now + i * 0.11 + 0.26);
+        });
+      } catch (e) { /* Ignore audio context errors */ }
+    }
+
+    function isSpeechSupported() {
+      return typeof window !== 'undefined' && 'speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined';
+    }
+
+    function getJapaneseVoice() {
+      if (!isSpeechSupported()) return null;
+      const voices = window.speechSynthesis.getVoices() || [];
+      const jaVoices = voices.filter(v => (v.lang || '').toLowerCase().startsWith('ja'));
+      if (jaVoices.length === 0) return null;
+      // Prefer high-quality voices on iOS/macOS/Chrome
+      const preferred = jaVoices.find(v => /kyoko|otoya|hattori|siri|google 日本語|nanami|haruka/i.test(v.name));
+      return preferred || jaVoices[0];
+    }
+
+    function cleanTextForSpeech(raw) {
+      if (!raw) return '';
+      return String(raw)
+        .replace(/【[^】]*】/g, ' ')
+        .replace(/［([^］]+)］/g, '。指定語句は、$1。')
+        .replace(/[＝=]/g, ' ')
+        .replace(/⇔/g, '、対して、')
+        .replace(/→/g, '、その結果、')
+        .replace(/①/g, '1つ目、').replace(/②/g, '2つ目、').replace(/③/g, '3つ目、')
+        .replace(/④/g, '4つ目、').replace(/⑤/g, '5つ目、')
+        .replace(/〜/g, 'から')
+        .replace(/（([^）]{1,18})）/g, '、$1、')
+        .replace(/[「」『』\[\]]/g, '')
+        .replace(/\n+/g, '。')
+        .replace(/。{2,}/g, '。')
+        .trim();
+    }
+
+    function splitIntoSpeechChunks(text) {
+      const cleaned = cleanTextForSpeech(text);
+      if (!cleaned) return [];
+      const rawParts = cleaned.split(/(?<=。)/).map(s => s.trim()).filter(Boolean);
+      const chunks = [];
+      rawParts.forEach(part => {
+        if (part.length <= 120) {
+          chunks.push(part);
+        } else {
+          // Split long sentences on 、 to avoid Chrome/iOS TTS cutoff
+          const sub = part.split(/(?<=、)/);
+          let buf = '';
+          sub.forEach(piece => {
+            if ((buf + piece).length > 100 && buf) {
+              chunks.push(buf);
+              buf = piece;
+            } else {
+              buf += piece;
+            }
+          });
+          if (buf) chunks.push(buf);
+        }
+      });
+      return chunks;
+    }
+
+    function cancelRawSpeech() {
+      if (isSpeechSupported()) {
+        try { window.speechSynthesis.cancel(); } catch (e) {}
+      }
+    }
+
+    function speakChunksSequential(text, runId, onDone) {
+      if (!isSpeechSupported()) {
+        showToast('このブラウザは音声読み上げに対応していません', 'error');
+        if (onDone) onDone();
+        return;
+      }
+      const chunks = splitIntoSpeechChunks(text);
+      if (chunks.length === 0) {
+        if (onDone) onDone();
+        return;
+      }
+
+      cancelRawSpeech();
+      const voice = getJapaneseVoice();
+      const rate = state.prefs.audioRate || 1.0;
+      let idx = 0;
+
+      function speakNext() {
+        if (runId !== null && (!state.audio.active || state.audio.runId !== runId)) return;
+        if (idx >= chunks.length) {
+          if (onDone) onDone();
+          return;
+        }
+        const utt = new SpeechSynthesisUtterance(chunks[idx]);
+        utt.lang = 'ja-JP';
+        if (voice) utt.voice = voice;
+        utt.rate = rate;
+        utt.pitch = 1.0;
+
+        let finished = false;
+        const doneOnce = () => {
+          if (finished) return;
+          finished = true;
+          clearTimeout(watchdog);
+          idx++;
+          speakNext();
+        };
+
+        // Safety watchdog in case browser drops onend event
+        const estMs = Math.max(5000, Math.round((chunks[idx].length * 240) / rate) + 4500);
+        const watchdog = setTimeout(doneOnce, estMs);
+
+        utt.onend = doneOnce;
+        utt.onerror = doneOnce;
+
+        try {
+          window.speechSynthesis.speak(utt);
+        } catch (e) {
+          doneOnce();
+        }
+      }
+
+      speakNext();
+    }
+
+    // Quick single-question speech inside Practice View
+    function speakSinglePractice(kind) {
+      const q = state.currentQuestion;
+      if (!q) return;
+      if (!isSpeechSupported()) {
+        showToast('このブラウザは音声読み上げに対応していません', 'error');
+        return;
+      }
+      const text = kind === 'prompt'
+        ? `${q.title}。制限字数${q.limit}字。${q.prompt}`
+        : `模範解答。${q.modelAnswer}`;
+      showToast(kind === 'prompt' ? '問題文を読み上げています...' : '模範解答を読み上げています...', 'info');
+      speakChunksSequential(text, null, null);
+    }
+
+    // Screen Wake Lock helpers (gracefully ignored if unsupported)
+    async function acquireWakeLock() {
+      try {
+        if ('wakeLock' in navigator && !state.audio.wakeLock) {
+          state.audio.wakeLock = await navigator.wakeLock.request('screen');
+          const badge = document.getElementById('audio-wakelock-badge');
+          if (badge) badge.classList.remove('hidden');
+          state.audio.wakeLock.addEventListener('release', () => {
+            state.audio.wakeLock = null;
+            if (badge) badge.classList.add('hidden');
+          });
+        }
+      } catch (e) {}
+    }
+
+    function releaseWakeLock() {
+      try {
+        if (state.audio.wakeLock) {
+          state.audio.wakeLock.release();
+          state.audio.wakeLock = null;
+        }
+      } catch (e) {}
+      const badge = document.getElementById('audio-wakelock-badge');
+      if (badge) badge.classList.add('hidden');
+    }
+
+    // Preferences UI sync
+    function applyAudioPrefsUI() {
+      const rate = state.prefs.audioRate || 1.0;
+      document.querySelectorAll('.audio-rate-btn').forEach(btn => {
+        const active = Math.abs(Number(btn.dataset.rate) - rate) < 0.01;
+        btn.className = active
+          ? 'audio-rate-btn py-1.5 rounded-xl text-xs font-extrabold bg-teal-600 text-white shadow-sm transition'
+          : 'audio-rate-btn py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition';
+      });
+
+      const thinkSec = typeof state.prefs.audioThinkSec === 'number' ? state.prefs.audioThinkSec : 30;
+      document.querySelectorAll('.audio-think-btn').forEach(btn => {
+        const active = Number(btn.dataset.think) === thinkSec;
+        btn.className = active
+          ? 'audio-think-btn py-1.5 rounded-xl text-xs font-extrabold bg-teal-600 text-white shadow-sm transition'
+          : 'audio-think-btn py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition';
+      });
+
+      const ckKw = document.getElementById('chk-audio-keywords');
+      const ckPt = document.getElementById('chk-audio-points');
+      const ckAn = document.getElementById('chk-audio-autonext');
+      const ckCh = document.getElementById('chk-audio-chime');
+      if (ckKw) ckKw.checked = state.prefs.audioReadKeywords !== false;
+      if (ckPt) ckPt.checked = !!state.prefs.audioReadPoints;
+      if (ckAn) ckAn.checked = state.prefs.audioAutoNext !== false;
+      if (ckCh) ckCh.checked = state.prefs.audioChime !== false;
+    }
+
+    function setAudioRate(rate) {
+      state.prefs.audioRate = rate;
+      localStorage.setItem(KEYS.PREFS, JSON.stringify(state.prefs));
+      applyAudioPrefsUI();
+      showToast(`読み上げ速度を ${rate}x に設定しました`, 'info');
+    }
+
+    function setAudioThinkSec(sec) {
+      state.prefs.audioThinkSec = sec;
+      localStorage.setItem(KEYS.PREFS, JSON.stringify(state.prefs));
+      applyAudioPrefsUI();
+      showToast(sec === 0 ? 'シンキングタイムなし（流し聞きモード）' : `シンキングタイムを ${sec}秒 に設定しました`, 'info');
+    }
+
+    function saveAudioPrefs() {
+      state.prefs.audioReadKeywords = document.getElementById('chk-audio-keywords').checked;
+      state.prefs.audioReadPoints = document.getElementById('chk-audio-points').checked;
+      state.prefs.audioAutoNext = document.getElementById('chk-audio-autonext').checked;
+      state.prefs.audioChime = document.getElementById('chk-audio-chime').checked;
+      localStorage.setItem(KEYS.PREFS, JSON.stringify(state.prefs));
+    }
+
+    // Launch Hands-Free Audio Mode
+    function startAudioSessionFromList() {
+      const filtered = getFilteredQuestions();
+      if (filtered.length === 0) {
+        showToast('耳学対象の問題がありません', 'error');
+        return;
+      }
+      state.audio.queue = filtered.map(q => q.id);
+      state.audio.index = 0;
+      applyAudioPrefsUI();
+      renderAudioCard('idle');
+      switchView('audio');
+      startCurrentAudioCycle();
+    }
+
+    function switchPracticeToAudio() {
+      if (!state.queue || state.queue.length === 0) {
+        startAudioSessionFromList();
+        return;
+      }
+      state.audio.queue = [...state.queue];
+      state.audio.index = state.queueIndex || 0;
+      applyAudioPrefsUI();
+      renderAudioCard('idle');
+      switchView('audio');
+      startCurrentAudioCycle();
+    }
+
+    function openCurrentAudioInPractice() {
+      const qId = state.audio.queue[state.audio.index];
+      stopAudioPlayback(false);
+      if (qId) {
+        state.queue = [...state.audio.queue];
+        state.queueIndex = state.audio.index;
+        loadCurrentQuestion();
+        saveCurrentSession();
+        switchView('practice');
+      } else {
+        showListView();
+      }
+    }
+
+    function exitAudioMode() {
+      stopAudioPlayback(false);
+      showListView();
+    }
+
+    function getCurrentAudioQuestion() {
+      const id = state.audio.queue[state.audio.index];
+      return state.allQuestions.find(q => q.id === id) || null;
+    }
+
+    function renderAudioCard(phase = 'idle') {
+      const q = getCurrentAudioQuestion();
+      if (!q) return;
+
+      document.getElementById('audio-queue-badge').textContent =
+        `${state.audio.index + 1} / ${state.audio.queue.length}`;
+
+      const ts = getTierBadgeStyle(q.tier);
+      const tierEl = document.getElementById('audio-tier');
+      tierEl.textContent = q.tier;
+      tierEl.className = `px-2 py-0.5 rounded-md text-xs font-extrabold ${ts.badge}`;
+      document.getElementById('audio-limit').textContent = `${q.limit}字`;
+
+      const st = getStatusDisplay(q.id);
+      const stEl = document.getElementById('audio-status-pill');
+      stEl.textContent = st.label;
+      stEl.className = `text-xs font-bold px-2 py-0.5 rounded-md ${st.cls}`;
+      document.getElementById('audio-title').textContent = q.title;
+
+      const phaseBadge = document.getElementById('audio-phase-badge');
+      const phaseIcon = document.getElementById('audio-phase-icon');
+      const phaseText = document.getElementById('audio-phase-text');
+      const stageSub = document.getElementById('audio-stage-sub');
+      const cdEl = document.getElementById('audio-countdown-big');
+      const barEl = document.getElementById('audio-progress-bar');
+      const capEl = document.getElementById('audio-caption-box');
+      const playIcon = document.getElementById('audio-play-icon');
+
+      if (state.audio.active && !state.audio.paused) {
+        playIcon.className = 'fa-solid fa-pause';
+      } else {
+        playIcon.className = 'fa-solid fa-play pl-1';
+      }
+
+      if (phase === 'prompt') {
+        phaseBadge.className = 'px-3 py-1 rounded-full text-xs font-extrabold bg-blue-500/25 text-blue-200 border border-blue-400/40 flex items-center gap-1.5';
+        phaseIcon.className = 'fa-solid fa-volume-high animate-pulse';
+        phaseText.textContent = 'STEP 1: 問題読み上げ中';
+        stageSub.textContent = '耳で設問と条件をインプット中...';
+        cdEl.textContent = '読上中';
+        cdEl.className = 'font-mono text-xl sm:text-2xl font-black text-blue-300';
+        barEl.style.width = '25%';
+        capEl.textContent = q.prompt;
+      } else if (phase === 'think') {
+        phaseBadge.className = 'px-3 py-1 rounded-full text-xs font-extrabold bg-amber-500/25 text-amber-200 border border-amber-400/40 flex items-center gap-1.5';
+        phaseIcon.className = 'fa-solid fa-stopwatch';
+        phaseText.textContent = 'STEP 2: 口頭再現シンキングタイム';
+        stageSub.textContent = '青（因果）→ 緑（対比）→ 赤（意義）で声に出して再現！';
+        cdEl.textContent = `${state.audio.thinkRemaining}秒`;
+        cdEl.className = 'font-mono text-2xl sm:text-3xl font-black text-amber-300';
+        const totalT = Math.max(1, state.prefs.audioThinkSec || 30);
+        const pct = Math.max(0, Math.round((state.audio.thinkRemaining / totalT) * 100));
+        barEl.style.width = `${pct}%`;
+        capEl.textContent = q.prompt;
+      } else if (phase === 'answer') {
+        phaseBadge.className = 'px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-500/25 text-emerald-200 border border-emerald-400/40 flex items-center gap-1.5';
+        phaseIcon.className = 'fa-solid fa-volume-high animate-pulse';
+        phaseText.textContent = 'STEP 3: 模範解答・要素読み上げ中';
+        stageSub.textContent = '自分の口頭再現とズレた要素を確認！';
+        cdEl.textContent = '解答中';
+        cdEl.className = 'font-mono text-xl sm:text-2xl font-black text-emerald-300';
+        barEl.style.width = '100%';
+        const kwLine = q.keywords.length > 0 ? `\n\n【必須語句】${q.keywords.join(' / ')}` : '';
+        capEl.textContent = `${q.modelAnswer}${kwLine}`;
+      } else if (phase === 'paused') {
+        phaseBadge.className = 'px-3 py-1 rounded-full text-xs font-extrabold bg-slate-700 text-amber-200 border border-slate-600 flex items-center gap-1.5';
+        phaseIcon.className = 'fa-solid fa-pause';
+        phaseText.textContent = '一時停止中';
+        stageSub.textContent = '再生ボタンで再開します';
+      } else {
+        phaseBadge.className = 'px-3 py-1 rounded-full text-xs font-extrabold bg-slate-800 text-slate-300 border border-slate-700 flex items-center gap-1.5';
+        phaseIcon.className = 'fa-solid fa-headphones';
+        phaseText.textContent = '待機中（再生ボタンでスタート）';
+        stageSub.textContent = '問題 → シンキング → 模範解答 を自動再生';
+        cdEl.textContent = `${state.prefs.audioThinkSec || 0}秒`;
+        cdEl.className = 'font-mono text-2xl font-black text-teal-300';
+        barEl.style.width = '0%';
+        capEl.textContent = q.prompt;
+      }
+    }
+
+    function clearAudioTimersOnly() {
+      clearInterval(state.audio.thinkInterval);
+      state.audio.thinkInterval = null;
+      clearTimeout(state.audio.stepTimeout);
+      state.audio.stepTimeout = null;
+    }
+
+    function stopAudioPlayback(withToast = false) {
+      state.audio.runId++;
+      state.audio.active = false;
+      state.audio.paused = false;
+      state.audio.phase = 'idle';
+      clearAudioTimersOnly();
+      cancelRawSpeech();
+      releaseWakeLock();
+      if (!document.getElementById('view-audio').classList.contains('hidden')) {
+        renderAudioCard('idle');
+      }
+      if (withToast) showToast('耳学再生を停止しました', 'info');
+    }
+
+    function toggleAudioPlayback() {
+      if (!state.audio.active) {
+        startCurrentAudioCycle();
+      } else if (!state.audio.paused) {
+        // Pause cleanly
+        state.audio.paused = true;
+        clearAudioTimersOnly();
+        cancelRawSpeech();
+        renderAudioCard('paused');
+      } else {
+        // Resume from current phase
+        state.audio.paused = false;
+        const curPhase = state.audio.phase;
+        if (curPhase === 'think' && state.audio.thinkRemaining > 0) {
+          runAudioThinkPhase(state.audio.runId, state.audio.thinkRemaining);
+        } else if (curPhase === 'answer') {
+          runAudioAnswerPhase(state.audio.runId);
+        } else {
+          startCurrentAudioCycle();
+        }
+      }
+    }
+
+    function startCurrentAudioCycle() {
+      const q = getCurrentAudioQuestion();
+      if (!q) {
+        stopAudioPlayback(false);
+        return;
+      }
+      if (!isSpeechSupported()) {
+        showToast('このブラウザは音声読み上げに未対応です', 'error');
+        return;
+      }
+
+      clearAudioTimersOnly();
+      cancelRawSpeech();
+
+      state.audio.runId++;
+      const myRun = state.audio.runId;
+      state.audio.active = true;
+      state.audio.paused = false;
+      state.audio.phase = 'prompt';
+      acquireWakeLock();
+      renderAudioCard('prompt');
+
+      const numLabel = `第${state.audio.index + 1}問。`;
+      const promptSpeech = `${numLabel}${q.title}。制限字数${q.limit}字。${q.prompt}`;
+
+      speakChunksSequential(promptSpeech, myRun, () => {
+        if (!state.audio.active || state.audio.paused || state.audio.runId !== myRun) return;
+        const thinkSec = typeof state.prefs.audioThinkSec === 'number' ? state.prefs.audioThinkSec : 30;
+        if (thinkSec > 0) {
+          playGentleChime('start');
+          runAudioThinkPhase(myRun, thinkSec);
+        } else {
+          state.audio.stepTimeout = setTimeout(() => {
+            if (!state.audio.active || state.audio.paused || state.audio.runId !== myRun) return;
+            runAudioAnswerPhase(myRun);
+          }, 700);
+        }
+      });
+    }
+
+    function runAudioThinkPhase(myRun, startSec) {
+      if (!state.audio.active || state.audio.paused || state.audio.runId !== myRun) return;
+      clearAudioTimersOnly();
+      state.audio.phase = 'think';
+      state.audio.thinkRemaining = startSec;
+      renderAudioCard('think');
+
+      state.audio.thinkInterval = setInterval(() => {
+        if (!state.audio.active || state.audio.paused || state.audio.runId !== myRun) {
+          clearInterval(state.audio.thinkInterval);
+          state.audio.thinkInterval = null;
+          return;
+        }
+        state.audio.thinkRemaining--;
+        renderAudioCard('think');
+        if (state.audio.thinkRemaining <= 0) {
+          clearInterval(state.audio.thinkInterval);
+          state.audio.thinkInterval = null;
+          playGentleChime('end');
+          state.audio.stepTimeout = setTimeout(() => {
+            if (!state.audio.active || state.audio.paused || state.audio.runId !== myRun) return;
+            runAudioAnswerPhase(myRun);
+          }, 350);
+        }
+      }, 1000);
+    }
+
+    function runAudioAnswerPhase(myRun) {
+      if (!state.audio.active || state.audio.paused || state.audio.runId !== myRun) return;
+      const q = getCurrentAudioQuestion();
+      if (!q) return;
+
+      clearAudioTimersOnly();
+      state.audio.phase = 'answer';
+      renderAudioCard('answer');
+
+      let ansSpeech = `解答です。${q.modelAnswer}。`;
+      if (state.prefs.audioReadKeywords && q.keywords.length > 0) {
+        ansSpeech += `必須キーワードは、${q.keywords.join('、')}、以上${q.keywords.length}語です。`;
+      }
+      if (state.prefs.audioReadPoints) {
+        if (q.blue) ansSpeech += `因果の流れ。${q.blue}。`;
+        if (q.green) ansSpeech += `対比の軸。${q.green}。`;
+        if (q.red) ansSpeech += `歴史的意義。${q.red}。`;
+      }
+
+      speakChunksSequential(ansSpeech, myRun, () => {
+        if (!state.audio.active || state.audio.paused || state.audio.runId !== myRun) return;
+        state.audio.stepTimeout = setTimeout(() => {
+          if (!state.audio.active || state.audio.paused || state.audio.runId !== myRun) return;
+          if (state.audio.repeatOne) {
+            startCurrentAudioCycle();
+          } else if (state.prefs.audioAutoNext) {
+            if (state.audio.index < state.audio.queue.length - 1) {
+              state.audio.index++;
+              startCurrentAudioCycle();
+            } else {
+              stopAudioPlayback(false);
+              showToast(`耳学プレイリスト全${state.audio.queue.length}問を完走しました！`);
+            }
+          } else {
+            stopAudioPlayback(false);
+          }
+        }, 1200);
+      });
+    }
+
+    function audioSkipPhase() {
+      if (!state.audio.active) {
+        startCurrentAudioCycle();
+        return;
+      }
+      const myRun = state.audio.runId;
+      state.audio.paused = false;
+      clearAudioTimersOnly();
+      cancelRawSpeech();
+
+      if (state.audio.phase === 'prompt') {
+        const thinkSec = typeof state.prefs.audioThinkSec === 'number' ? state.prefs.audioThinkSec : 30;
+        if (thinkSec > 0) runAudioThinkPhase(myRun, thinkSec);
+        else runAudioAnswerPhase(myRun);
+      } else if (state.audio.phase === 'think') {
+        runAudioAnswerPhase(myRun);
+      } else {
+        audioNavigate(1);
+      }
+    }
+
+    function audioNavigate(delta) {
+      if (!state.audio.queue || state.audio.queue.length === 0) return;
+      const next = state.audio.index + delta;
+      if (next < 0 || next >= state.audio.queue.length) {
+        showToast(delta > 0 ? 'これが最後の問題です' : 'これが最初の問題です', 'info');
+        return;
+      }
+      state.audio.index = next;
+      if (state.audio.active && !state.audio.paused) {
+        startCurrentAudioCycle();
+      } else {
+        renderAudioCard('idle');
+      }
+    }
+
+    function shuffleAudioQueue() {
+      if (!state.audio.queue || state.audio.queue.length <= 1) return;
+      const curIdx = state.audio.index;
+      const head = state.audio.queue.slice(0, curIdx + 1);
+      const rest = state.audio.queue.slice(curIdx + 1);
+      for (let i = rest.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [rest[i], rest[j]] = [rest[j], rest[i]];
+      }
+      state.audio.queue = [...head, ...rest];
+      showToast(`残りの ${rest.length} 問をシャッフルしました`, 'info');
+    }
+
+    function toggleAudioRepeat() {
+      state.audio.repeatOne = !state.audio.repeatOne;
+      const lbl = document.getElementById('audio-repeat-label');
+      const btn = document.getElementById('btn-audio-repeat');
+      if (lbl) lbl.textContent = state.audio.repeatOne ? '1問リピート: ON' : '1問リピート: OFF';
+      if (btn) {
+        btn.className = state.audio.repeatOne
+          ? 'px-3 py-1.5 rounded-xl bg-teal-500/30 border border-teal-400/50 text-teal-200 font-bold flex items-center gap-1.5 transition active:scale-95'
+          : 'px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 text-slate-200 font-bold flex items-center gap-1.5 transition active:scale-95';
+      }
+    }
+
+    function recordAudioGrade(grade) {
+      const q = getCurrentAudioQuestion();
+      if (!q) return;
+      const pace = getActivePace();
+      const offset = grade === 'x' ? pace.x : (grade === 'o' ? pace.o : pace.oo);
+      const today = getTodayStr(0);
+      const prev = state.progress[q.id] || { count: 0, missCount: 0, streak: 0 };
+      const prevMiss = getMissCount(prev);
+      state.progress[q.id] = {
+        grade,
+        lastDate: today,
+        nextDate: getTodayStr(offset),
+        count: (prev.count || 0) + 1,
+        missCount: grade === 'x' ? prevMiss + 1 : prevMiss,
+        streak: grade === 'x' ? 0 : (prev.streak || 0) + 1
+      };
+      state.dailyLog[today] = (state.dailyLog[today] || 0) + 1;
+      localStorage.setItem(KEYS.PROGRESS, JSON.stringify(state.progress));
+      localStorage.setItem(KEYS.DAILY, JSON.stringify(state.dailyLog));
+      updateDashboardStats();
+      updateMissionBar();
+      updatePresetCounts();
+      renderLectureHeatmap();
+
+      const lblMap = { x: '× 要復習', o: '○ 再現OK', oo: '◎ 完璧' };
+      showToast(`${lblMap[grade]} を記録しました`);
+
+      if (state.audio.index < state.audio.queue.length - 1) {
+        state.audio.index++;
+        if (state.audio.active) startCurrentAudioCycle();
+        else renderAudioCard('idle');
+      } else {
+        renderAudioCard(state.audio.phase);
+      }
+    }
+
+    // Pre-warm voices list on browsers that populate asynchronously
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+      window.speechSynthesis.onvoiceschanged = () => { getJapaneseVoice(); };
     }
 
     // =========================================================================
