@@ -9,7 +9,7 @@
   <meta name="theme-color" content="#05080a" />
   <meta name="color-scheme" content="dark light" />
   <link rel="apple-touch-startup-image" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAAAFklEQVR42mNg5eAiCTGMahjVMHw1AAA4HRcBUoTOrgAAAABJRU5ErkJggg==" />
-  <title>世界史 記述・論述演習スタジオ | v2.7.3</title>
+  <title>世界史 記述・論述演習スタジオ | v2.8</title>
 
   <!-- Critical Zero-White-Flash CSS (Runs at 0ms BEFORE any external CDN!) -->
   <style>
@@ -649,7 +649,7 @@
         <div class="min-w-0">
           <div class="font-bold text-[13px] sm:text-base leading-tight flex items-center gap-1.5">
             <span class="truncate">世界史 記述スタジオ</span>
-            <span class="text-[9px] sm:text-[10px] font-bold bg-amber-500/25 text-amber-200 border border-amber-400/30 px-1.5 py-0.5 rounded shrink-0">v2.7.3</span>
+            <span class="text-[9px] sm:text-[10px] font-bold bg-amber-500/25 text-amber-200 border border-amber-400/30 px-1.5 py-0.5 rounded shrink-0">v2.8</span>
           </div>
           <div id="header-repo-label" class="text-[10px] sm:text-[11px] text-slate-400 truncate">GitHub: 検出中...</div>
         </div>
@@ -718,6 +718,7 @@
               <span id="mission-days-left" class="text-xl font-black text-white font-mono">--</span>
               <span class="text-xs font-bold text-slate-300">日</span>
               <span id="mission-pace-pill" class="ml-1.5 text-[10px] font-bold px-1.5 py-0.5 rounded bg-indigo-500/30 border border-indigo-400/30 text-indigo-200">通常 1/3/7日</span>
+              <span id="mission-avg-score-pill" class="hidden ml-1 text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-emerald-500/25 border border-emerald-400/35 text-emerald-200">平均 --/10</span>
             </div>
           </div>
         </div>
@@ -1345,6 +1346,40 @@
               <input id="chk-auto-next" type="checkbox" checked onchange="saveAutoNextPref()" class="w-4 h-4 rounded accent-blue-600" />
               <span class="text-xs font-semibold text-slate-600 dark:text-slate-300">記録後に自動で次へ</span>
             </label>
+          </div>
+
+          <!-- 10-Point Score Recorder (NEW in v2.8) -->
+          <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-extrabold text-slate-700 dark:text-slate-200 flex items-center gap-1">
+                  <i class="fa-solid fa-star text-amber-500"></i>
+                  <span>今回のスコア（10点満点）</span>
+                </span>
+                <span id="score-history-badge" class="hidden text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300"></span>
+              </div>
+              <div class="flex items-center gap-2">
+                <span id="current-score-display" class="font-mono text-lg font-black text-blue-600 dark:text-blue-400">0 / 10点</span>
+                <button type="button" onclick="resetScoreToAuto()" id="btn-score-auto"
+                  class="text-[10px] font-bold px-2 py-0.5 rounded-lg bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800 hover:bg-blue-100 transition">
+                  自動算出
+                </button>
+              </div>
+            </div>
+            <div id="score-pill-row" class="grid grid-cols-11 gap-1">
+              <button type="button" data-score="0"  onclick="setManualScore(0)"  class="score-pill py-1.5 rounded-lg text-[11px] font-extrabold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 transition active:scale-95">0</button>
+              <button type="button" data-score="1"  onclick="setManualScore(1)"  class="score-pill py-1.5 rounded-lg text-[11px] font-extrabold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 transition active:scale-95">1</button>
+              <button type="button" data-score="2"  onclick="setManualScore(2)"  class="score-pill py-1.5 rounded-lg text-[11px] font-extrabold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 transition active:scale-95">2</button>
+              <button type="button" data-score="3"  onclick="setManualScore(3)"  class="score-pill py-1.5 rounded-lg text-[11px] font-extrabold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 transition active:scale-95">3</button>
+              <button type="button" data-score="4"  onclick="setManualScore(4)"  class="score-pill py-1.5 rounded-lg text-[11px] font-extrabold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 transition active:scale-95">4</button>
+              <button type="button" data-score="5"  onclick="setManualScore(5)"  class="score-pill py-1.5 rounded-lg text-[11px] font-extrabold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 transition active:scale-95">5</button>
+              <button type="button" data-score="6"  onclick="setManualScore(6)"  class="score-pill py-1.5 rounded-lg text-[11px] font-extrabold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 transition active:scale-95">6</button>
+              <button type="button" data-score="7"  onclick="setManualScore(7)"  class="score-pill py-1.5 rounded-lg text-[11px] font-extrabold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 transition active:scale-95">7</button>
+              <button type="button" data-score="8"  onclick="setManualScore(8)"  class="score-pill py-1.5 rounded-lg text-[11px] font-extrabold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 transition active:scale-95">8</button>
+              <button type="button" data-score="9"  onclick="setManualScore(9)"  class="score-pill py-1.5 rounded-lg text-[11px] font-extrabold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 transition active:scale-95">9</button>
+              <button type="button" data-score="10" onclick="setManualScore(10)" class="score-pill py-1.5 rounded-lg text-[11px] font-extrabold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 transition active:scale-95">10</button>
+            </div>
+            <div id="score-breakdown-hint" class="text-[11px] text-slate-500 dark:text-slate-400">キーワード達成率から自動算出（Gemini添削の点数や減点に合わせて手動変更OK）</div>
           </div>
 
           <div class="grid grid-cols-3 gap-2">
@@ -2308,6 +2343,8 @@
       regularKeywords: [],          // NEW in v2.5: non-designated keywords
       fuzzyMatchedMap: new Map(),
       designatedFuzzyMap: new Map(),
+      currentScore10: 0,           // NEW in v2.8: 0..10 score for current attempt
+      manualScoreOverride: false,  // NEW in v2.8: true when user taps a manual score
 
       // Timers
       oralDuration: 30,
@@ -3112,6 +3149,16 @@
         const swampBadge = missCnt >= 2
           ? `<span class="px-1.5 py-0.5 rounded-md text-[10px] font-extrabold bg-purple-100 dark:bg-purple-950/70 text-purple-700 dark:text-purple-300"><i class="fa-solid fa-skull mr-0.5"></i>沼×${missCnt}</span>`
           : '';
+        const qRec = state.progress[q.id];
+        let scoreBadge = '';
+        if (qRec && typeof qRec.lastScore === 'number') {
+          const scCls = qRec.lastScore >= 8
+            ? 'bg-emerald-100 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300'
+            : (qRec.lastScore >= 6
+                ? 'bg-blue-100 dark:bg-blue-950/70 text-blue-700 dark:text-blue-300'
+                : 'bg-rose-100 dark:bg-rose-950/70 text-rose-700 dark:text-rose-300');
+          scoreBadge = `<span class="px-1.5 py-0.5 rounded-md text-[10px] font-mono font-extrabold ${scCls}">${qRec.lastScore}/10点</span>`;
+        }
         const desBadge = (q._designated && q._designated.length > 0)
           ? `<span class="px-1.5 py-0.5 rounded-md text-[10px] font-extrabold bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-300 border border-rose-200/80 dark:border-rose-800">指定${q._designated.length}</span>`
           : '';
@@ -3133,7 +3180,7 @@
                 ${swampBadge}
                 ${memoBadge}
               </div>
-              <span class="px-2 py-0.5 rounded-md text-[11px] font-bold ${st.cls}">${st.label}</span>
+              <div class="flex items-center gap-1.5 shrink-0">${scoreBadge}<span class="px-2 py-0.5 rounded-md text-[11px] font-bold ${st.cls}">${st.label}</span></div>
             </div>
             <div class="font-bold text-sm sm:text-base text-slate-900 dark:text-slate-100 leading-snug">${escapeHtml(q.title)}</div>
             <div class="mt-1.5 flex flex-wrap gap-1.5">${tagsHtml}</div>
@@ -3281,6 +3328,8 @@
       state.checkedDesignated = new Set();
       state.fuzzyMatchedMap = new Map();
       state.designatedFuzzyMap = new Map();
+      state.currentScore10 = 0;
+      state.manualScoreOverride = false;
 
       const desList = q._designated || [];
       const normDesSet = new Set(desList.map(normalizeText));
@@ -3815,6 +3864,86 @@
           bx.classList.add('ring-4', 'ring-offset-1', 'ring-rose-400');
         }
       }
+
+      if (!state.manualScoreOverride) {
+        state.currentScore10 = computeAutoScore10(hitAll, totalAll, desMissing, state.hintStage);
+      }
+      renderScorePickerUI(q.id, hitAll, totalAll, desMissing);
+    }
+
+    function computeAutoScore10(hitAll, totalAll, desMissing, hintStage) {
+      if (totalAll <= 0) return 0;
+      let sc = Math.round((hitAll / totalAll) * 10);
+      if (desMissing > 0) {
+        sc = Math.min(6, Math.max(0, sc - desMissing * 2));
+      }
+      if (hintStage === 1) sc = Math.max(0, sc - 1);
+      else if (hintStage >= 2) sc = Math.max(0, sc - 2);
+      return Math.max(0, Math.min(10, sc));
+    }
+
+    function setManualScore(val) {
+      state.currentScore10 = Math.max(0, Math.min(10, Number(val) || 0));
+      state.manualScoreOverride = true;
+      const q = state.currentQuestion;
+      if (q) {
+        const desWords = q._designated || [];
+        const regWords = state.regularKeywords || [];
+        renderScorePickerUI(q.id, state.checkedDesignated.size + state.checkedKeywords.size, desWords.length + regWords.length, desWords.length - state.checkedDesignated.size);
+      }
+    }
+
+    function resetScoreToAuto() {
+      state.manualScoreOverride = false;
+      renderKeywordChips();
+      showToast('キーワード判定からスコアを再計算しました', 'info');
+    }
+
+    function renderScorePickerUI(qId, hitAll, totalAll, desMissing) {
+      const sc = state.currentScore10;
+      const disp = document.getElementById('current-score-display');
+      if (disp) {
+        disp.textContent = `${sc} / 10点`;
+        disp.className = sc >= 8
+          ? 'font-mono text-lg font-black text-emerald-600 dark:text-emerald-400'
+          : (sc >= 6
+              ? 'font-mono text-lg font-black text-blue-600 dark:text-blue-400'
+              : 'font-mono text-lg font-black text-rose-600 dark:text-rose-400');
+      }
+
+      document.querySelectorAll('.score-pill').forEach(btn => {
+        const v = Number(btn.dataset.score);
+        if (v === sc) {
+          const activeBg = sc >= 8 ? 'bg-emerald-600 border-emerald-600 text-white' : (sc >= 6 ? 'bg-blue-600 border-blue-600 text-white' : 'bg-rose-600 border-rose-600 text-white');
+          btn.className = `score-pill py-1.5 rounded-lg text-[11px] font-black border shadow-sm transition active:scale-95 ${activeBg}`;
+        } else {
+          btn.className = 'score-pill py-1.5 rounded-lg text-[11px] font-extrabold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition active:scale-95';
+        }
+      });
+
+      const histEl = document.getElementById('score-history-badge');
+      const prevRec = state.progress[qId];
+      if (histEl) {
+        if (prevRec && typeof prevRec.lastScore === 'number') {
+          const best = typeof prevRec.bestScore === 'number' ? prevRec.bestScore : prevRec.lastScore;
+          histEl.textContent = `前回 ${prevRec.lastScore}点 / 最高 ${best}点`;
+          histEl.classList.remove('hidden');
+        } else {
+          histEl.classList.add('hidden');
+        }
+      }
+
+      const hintEl = document.getElementById('score-breakdown-hint');
+      if (hintEl) {
+        if (state.manualScoreOverride) {
+          hintEl.textContent = `手動設定中（${sc}/10点）— そのまま下の × / ○ / ◎ を押すとこの点数で保存されます`;
+        } else {
+          const notes = [`要素 ${hitAll}/${totalAll}`];
+          if (desMissing > 0) notes.push(`指定語句未達 -${desMissing * 2}点`);
+          if (state.hintStage > 0) notes.push(`ヒント${state.hintStage}使用 -${state.hintStage}点`);
+          hintEl.textContent = `自動算出内訳: ${notes.join(' / ')}（タップで手動修正OK）`;
+        }
+      }
     }
 
     async function copyGeminiGradingPrompt() {
@@ -3891,13 +4020,17 @@
       const newMiss = grade === 'x' ? prevMiss + 1 : prevMiss;
       const newStreak = grade === 'x' ? 0 : (prev.streak || 0) + 1;
 
+      const score10 = state.answerRevealed ? state.currentScore10 : (grade === 'oo' ? 10 : (grade === 'o' ? 7 : 3));
+      const prevBest = typeof prev.bestScore === 'number' ? prev.bestScore : (typeof prev.lastScore === 'number' ? prev.lastScore : 0);
       state.progress[q.id] = {
         grade,
         lastDate: today,
         nextDate: getTodayStr(offset),
         count: (prev.count || 0) + 1,
         missCount: newMiss,
-        streak: newStreak
+        streak: newStreak,
+        lastScore: score10,
+        bestScore: Math.max(prevBest, score10)
       };
 
       state.dailyLog[today] = (state.dailyLog[today] || 0) + 1;
@@ -3916,7 +4049,7 @@
       };
 
       if (state.prefs.autoNext && state.queueIndex < state.queue.length - 1) {
-        showToast(`${labelMap[grade]} を記録 → 次の問題へ`);
+        showToast(`${labelMap[grade]}（${score10}/10点）を記録 → 次の問題へ`);
         state.queueIndex++;
         loadCurrentQuestion();
         saveCurrentSession();
@@ -4591,6 +4724,23 @@
 
       const pace = getActivePace();
       document.getElementById('mission-pace-pill').textContent = pace.short;
+
+      const avgPill = document.getElementById('mission-avg-score-pill');
+      if (avgPill) {
+        let sumSc = 0, cntSc = 0;
+        Object.values(state.progress || {}).forEach(rec => {
+          if (rec && typeof rec.lastScore === 'number') {
+            sumSc += rec.lastScore;
+            cntSc++;
+          }
+        });
+        if (cntSc > 0) {
+          avgPill.textContent = `平均 ${(sumSc / cntSc).toFixed(1)}/10点`;
+          avgPill.classList.remove('hidden');
+        } else {
+          avgPill.classList.add('hidden');
+        }
+      }
 
       const goalText = document.getElementById('daily-goal-text');
       const goalBar = document.getElementById('daily-goal-bar');
@@ -5340,7 +5490,8 @@
           saveUserEssayForQuestion(q.id, essay, '', pct);
         }
 
-        return { q, essay, hitDes, missDes, hitReg, missReg, total, hit, pct, passed, autoGrade };
+        const score10 = computeAutoScore10(hit, total, missDes.length, 0);
+        return { q, essay, hitDes, missDes, hitReg, missReg, total, hit, pct, passed, autoGrade, score10 };
       });
 
       m.results = results;
@@ -5349,7 +5500,9 @@
       const timeUsed = Math.max(0, m.durationSec - Math.max(0, m.remainingSec));
 
       document.getElementById('mock-res-heading').textContent = `${m.title} 結果`;
-      document.getElementById('mock-res-score-big').textContent = `${overallPct}%`;
+      const mockSum10 = results.reduce((acc, r) => acc + (r.score10 || 0), 0);
+      const mockScore100 = results.length > 0 ? Math.round((mockSum10 / (results.length * 10)) * 100) : 0;
+      document.getElementById('mock-res-score-big').textContent = `${mockScore100} / 100点`;
       document.getElementById('mock-res-time-used').textContent = `所要時間: ${formatSec(timeUsed)} / ${formatSec(m.durationSec)}`;
       document.getElementById('mock-res-pass-cnt').textContent = `${passCnt} / ${m.questions.length}問`;
       document.getElementById('mock-res-kw-cnt').textContent = `${hitKwAll} / ${totalKwAll}語`;
@@ -5381,7 +5534,7 @@
             <div class="flex items-center justify-between gap-2">
               <div class="font-extrabold text-xs sm:text-sm text-slate-900 dark:text-white">第${i + 1}問: ${escapeHtml(r.q.title)}</div>
               <div class="flex items-center gap-1.5 shrink-0">
-                <span class="font-mono text-xs font-extrabold text-slate-600 dark:text-slate-300">${r.pct}%</span>
+                <span class="font-mono text-xs font-extrabold text-blue-600 dark:text-blue-400">${r.score10}/10点 (${r.pct}%)</span>
                 ${statusPill}
               </div>
             </div>
@@ -5411,13 +5564,17 @@
         const offset = grade === 'x' ? pace.x : (grade === 'o' ? pace.o : pace.oo);
         const prev = state.progress[r.q.id] || { count: 0, missCount: 0, streak: 0 };
         const prevMiss = getMissCount(prev);
+        const prevBest = typeof prev.bestScore === 'number' ? prev.bestScore : (typeof prev.lastScore === 'number' ? prev.lastScore : 0);
+        const sc10 = typeof r.score10 === 'number' ? r.score10 : 0;
         state.progress[r.q.id] = {
           grade,
           lastDate: today,
           nextDate: getTodayStr(offset),
           count: (prev.count || 0) + 1,
           missCount: grade === 'x' ? prevMiss + 1 : prevMiss,
-          streak: grade === 'x' ? 0 : (prev.streak || 0) + 1
+          streak: grade === 'x' ? 0 : (prev.streak || 0) + 1,
+          lastScore: sc10,
+          bestScore: Math.max(prevBest, sc10)
         };
       });
 
