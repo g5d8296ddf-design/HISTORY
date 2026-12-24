@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="世界史論述" />
   <meta name="theme-color" content="#0f172a" />
-  <title>世界史 記述・論述演習スタジオ | v2.4</title>
+  <title>世界史 記述・論述演習スタジオ | v2.4.2</title>
   <!-- Early Dark Mode Init (Prevent Flash) -->
   <script>
     (function() {
@@ -25,7 +25,7 @@
   <!-- Google Fonts: Inter, Noto Sans JP & Cinzel (Medieval Serif) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Inter:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Cinzel:wght@600;700;900&family=Inter:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;700;800&display=swap" rel="stylesheet" />
   <!-- Font Awesome -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
   <script>
@@ -67,61 +67,97 @@
     }
     .animate-fade-in { animation: fadeIn 0.2s ease-out forwards; }
 
-    /* ===== Medieval / Game of Thrones Style Splash Loader ===== */
+    /* ===== Iron Throne & Ravens Splash Loader (Zero-Text, v2.4.1) ===== */
     #medieval-loader {
       background:
-        radial-gradient(circle at 50% 42%, rgba(180, 134, 48, 0.16) 0%, rgba(18, 16, 14, 0.94) 55%, #07080c 100%),
-        repeating-linear-gradient(45deg, rgba(212, 175, 55, 0.025) 0px, rgba(212, 175, 55, 0.025) 1px, transparent 1px, transparent 14px);
-      transition: opacity 0.55s ease, visibility 0.55s ease;
+        radial-gradient(ellipse at 50% 96%, rgba(185, 28, 28, 0.52) 0%, rgba(127, 29, 29, 0.24) 26%, transparent 56%),
+        radial-gradient(ellipse at 56% 36%, rgba(45, 92, 96, 0.48) 0%, rgba(17, 38, 42, 0.72) 48%, #05080a 100%),
+        #05080a;
+      transition: opacity 0.65s ease, visibility 0.65s ease;
     }
     #medieval-loader.loader-hidden {
       opacity: 0;
       visibility: hidden;
       pointer-events: none;
     }
-    .got-gold-text {
-      font-family: 'Cinzel', Georgia, serif;
-      background: linear-gradient(180deg, #fff3c4 0%, #e4be64 48%, #a67c2e 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      filter: drop-shadow(0 2px 10px rgba(212, 175, 55, 0.35));
+    @keyframes mistDrift {
+      0% { transform: translate3d(-4%, 0, 0) scale(1.04); opacity: 0.45; }
+      50% { transform: translate3d(4%, -2%, 0) scale(1.1); opacity: 0.68; }
+      100% { transform: translate3d(-4%, 0, 0) scale(1.04); opacity: 0.45; }
     }
-    @keyframes spinSlowCW {
-      from { transform: rotate(0deg); }
-      to { transform: rotate(360deg); }
+    @keyframes throneRise {
+      0% { opacity: 0; transform: scale(0.95) translateY(10px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
     }
-    @keyframes spinSlowCCW {
-      from { transform: rotate(360deg); }
-      to { transform: rotate(0deg); }
+    @keyframes throneFirePulse {
+      0%, 100% { opacity: 0.55; }
+      50% { opacity: 0.92; }
     }
-    @keyframes emberPulse {
-      0%, 100% { opacity: 0.72; transform: scale(0.97); }
-      50% { opacity: 1; transform: scale(1.04); }
+    @keyframes ravenTakeFlight {
+      0% {
+        transform: translate(0, 0) scale(0.92);
+        opacity: 0.72;
+      }
+      55% {
+        transform: translate(calc(var(--dx) * 0.6), calc(var(--dy) * 0.6)) scale(1.02);
+        opacity: 1;
+      }
+      100% {
+        transform: translate(var(--dx), var(--dy)) scale(1.06);
+        opacity: 0.92;
+      }
     }
-    @keyframes shimmerBar {
+    @keyframes emberLineShimmer {
       0% { background-position: 200% 0; }
       100% { background-position: -200% 0; }
     }
-    .astrolabe-cw {
-      transform-origin: 120px 120px;
-      animation: spinSlowCW 18s linear infinite;
+    .throne-mist-layer {
+      background:
+        radial-gradient(circle at 25% 30%, rgba(74, 128, 128, 0.25) 0%, transparent 50%),
+        radial-gradient(circle at 78% 44%, rgba(62, 108, 106, 0.28) 0%, transparent 52%),
+        radial-gradient(circle at 50% 88%, rgba(220, 38, 38, 0.26) 0%, transparent 45%);
+      animation: mistDrift 6.5s ease-in-out infinite;
     }
-    .astrolabe-ccw {
-      transform-origin: 120px 120px;
-      animation: spinSlowCCW 11s linear infinite;
+    .throne-stage {
+      animation: throneRise 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
-    .astrolabe-inner {
-      transform-origin: 120px 120px;
-      animation: spinSlowCW 7s linear infinite;
+    .throne-fire-pulse {
+      animation: throneFirePulse 2.1s ease-in-out infinite;
     }
-    .ember-glow {
-      animation: emberPulse 2.2s ease-in-out infinite;
+    .raven-flight {
+      animation: ravenTakeFlight 2.6s ease-out infinite alternate;
     }
-    .got-progress-fill {
-      background: linear-gradient(90deg, #8b5e1a 0%, #e6c169 45%, #fff0b8 50%, #e6c169 55%, #8b5e1a 100%);
+    .ember-progress-fill {
+      background: linear-gradient(90deg, #7f1d1d 0%, #dc2626 35%, #f59e0b 52%, #fef08a 60%, #dc2626 80%, #7f1d1d 100%);
       background-size: 200% 100%;
-      animation: shimmerBar 1.8s linear infinite;
-      transition: width 0.25s ease-out;
+      animation: emberLineShimmer 1.6s linear infinite;
+      transition: width 0.3s ease-out;
+    }
+
+    @keyframes historyTitleReveal {
+      0% {
+        opacity: 0;
+        letter-spacing: 0.30em;
+        transform: translateY(6px) scale(0.97);
+      }
+      100% {
+        opacity: 1;
+        letter-spacing: 0.16em;
+        transform: translateY(0) scale(1);
+      }
+    }
+    .got-history-title {
+      font-family: 'Cinzel Decorative', 'Cinzel', Georgia, serif;
+      font-weight: 900;
+      font-variant-caps: small-caps;
+      background: linear-gradient(180deg, #ffffff 0%, #f5f2ea 46%, #cdd6d9 76%, #9b8868 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter:
+        drop-shadow(0 2px 3px rgba(0, 0, 0, 0.98))
+        drop-shadow(0 0 18px rgba(0, 0, 0, 0.92))
+        drop-shadow(0 0 24px rgba(220, 38, 38, 0.32));
+      animation: historyTitleReveal 0.95s cubic-bezier(0.22, 1, 0.36, 1) 0.18s both;
     }
 
     /* Safe Area for Bottom Tab Bar on iOS */
@@ -132,106 +168,395 @@
 </head>
 <body class="text-slate-800 dark:text-slate-100 antialiased pb-28">
 
-  <!-- ==================== MEDIEVAL / GOT STYLE LOADER (NEW in v2.4) ==================== -->
+  <!-- ==================== IRON THRONE & RAVENS LOADER ("History" ONLY, v2.4.2) ==================== -->
   <div id="medieval-loader" onclick="dismissMedievalLoader()"
-    class="fixed inset-0 z-[100] flex flex-col items-center justify-center p-6 select-none cursor-pointer">
-    <!-- Ornate Parchment/Iron Outer Frame -->
-    <div class="relative w-full max-w-sm border border-amber-500/35 rounded-2xl p-6 sm:p-8 bg-black/40 backdrop-blur-sm shadow-[0_0_60px_rgba(212,175,55,0.12)] flex flex-col items-center text-center">
-      <!-- Corner Ornaments -->
-      <span class="absolute top-2.5 left-2.5 w-4 h-4 border-t-2 border-l-2 border-amber-400/70"></span>
-      <span class="absolute top-2.5 right-2.5 w-4 h-4 border-t-2 border-r-2 border-amber-400/70"></span>
-      <span class="absolute bottom-2.5 left-2.5 w-4 h-4 border-b-2 border-l-2 border-amber-400/70"></span>
-      <span class="absolute bottom-2.5 right-2.5 w-4 h-4 border-b-2 border-r-2 border-amber-400/70"></span>
+    class="fixed inset-0 z-[100] flex flex-col items-center justify-center overflow-hidden select-none cursor-pointer">
+    <!-- Drifting Smoky Teal Mist Layer -->
+    <div class="throne-mist-layer absolute inset-0 pointer-events-none"></div>
 
-      <!-- Clockwork Astrolabe SVG (GoT Opening Inspired) -->
-      <div class="relative w-44 h-44 sm:w-48 sm:h-48 mb-4">
-        <svg viewBox="0 0 240 240" class="w-full h-full overflow-visible">
-          <defs>
-            <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stop-color="#fff2be" />
-              <stop offset="45%" stop-color="#d4af37" />
-              <stop offset="100%" stop-color="#7c5718" />
-            </linearGradient>
-            <radialGradient id="sunCore" cx="50%" cy="50%" r="50%">
-              <stop offset="0%" stop-color="#ffe799" stop-opacity="0.95" />
-              <stop offset="55%" stop-color="#c9962b" stop-opacity="0.35" />
-              <stop offset="100%" stop-color="#c9962b" stop-opacity="0" />
-            </radialGradient>
-          </defs>
+    <!-- Real-time Rising Embers & Fire Sparks Canvas -->
+    <canvas id="loader-embers-canvas" class="absolute inset-0 w-full h-full pointer-events-none"></canvas>
 
-          <!-- Ambient Golden Halo -->
-          <circle cx="120" cy="120" r="96" fill="url(#sunCore)" opacity="0.22" />
-
-          <!-- Outer Astrolabe Ring (Clockwise) -->
-          <g class="astrolabe-cw">
-            <circle cx="120" cy="120" r="106" fill="none" stroke="url(#goldGrad)" stroke-width="2" stroke-opacity="0.85" />
-            <circle cx="120" cy="120" r="96" fill="none" stroke="#d4af37" stroke-width="1" stroke-dasharray="3 5" stroke-opacity="0.7" />
-            <g stroke="url(#goldGrad)" stroke-width="2.5" stroke-linecap="round">
-              <line x1="120" y1="6" x2="120" y2="18" />
-              <line x1="120" y1="222" x2="120" y2="234" />
-              <line x1="6" y1="120" x2="18" y2="120" />
-              <line x1="222" y1="120" x2="234" y2="120" />
-              <line x1="39" y1="39" x2="48" y2="48" />
-              <line x1="192" y1="192" x2="201" y2="201" />
-              <line x1="201" y1="39" x2="192" y2="48" />
-              <line x1="48" y1="192" x2="39" y2="201" />
-            </g>
-            <polygon points="120,17 124,23 120,29 116,23" fill="#f3d479" />
-            <polygon points="120,211 124,217 120,223 116,217" fill="#f3d479" />
-            <polygon points="17,120 23,116 29,120 23,124" fill="#f3d479" />
-            <polygon points="211,120 217,116 223,120 217,124" fill="#f3d479" />
-          </g>
-
-          <!-- Middle Clockwork Band (Counter-Clockwise) -->
-          <g class="astrolabe-ccw">
-            <circle cx="120" cy="120" r="78" fill="none" stroke="url(#goldGrad)" stroke-width="3.5" stroke-dasharray="14 6 4 6" />
-            <circle cx="120" cy="120" r="68" fill="none" stroke="#a67c2e" stroke-width="1.2" stroke-opacity="0.75" />
-            <circle cx="120" cy="42" r="5" fill="#fff0b8" stroke="#8b5e1a" stroke-width="1.5" />
-            <circle cx="120" cy="198" r="4" fill="#d4af37" />
-            <circle cx="42" cy="120" r="4" fill="#d4af37" />
-            <circle cx="198" cy="120" r="4" fill="#d4af37" />
-          </g>
-
-          <!-- Inner Mechanical Ring (Clockwise) -->
-          <g class="astrolabe-inner">
-            <circle cx="120" cy="120" r="50" fill="none" stroke="url(#goldGrad)" stroke-width="2" stroke-dasharray="6 4" />
-            <polygon points="120,74 132,108 166,120 132,132 120,166 108,132 74,120 108,108"
-              fill="none" stroke="#e4be64" stroke-width="1.4" stroke-opacity="0.8" />
-          </g>
-
-          <!-- Center Heraldic Crest (Crown + Sword + Shield) -->
-          <g class="ember-glow" style="transform-origin: 120px 120px;">
-            <circle cx="120" cy="120" r="30" fill="#13110e" stroke="url(#goldGrad)" stroke-width="2.2" />
-            <path d="M107,106 L133,106 L133,121 C133,131 120,138 120,138 C120,138 107,131 107,121 Z"
-              fill="rgba(212,175,55,0.16)" stroke="url(#goldGrad)" stroke-width="1.8" />
-            <line x1="120" y1="101" x2="120" y2="133" stroke="#fff0b8" stroke-width="2" stroke-linecap="round" />
-            <line x1="112" y1="112" x2="128" y2="112" stroke="#e4be64" stroke-width="2" stroke-linecap="round" />
-            <path d="M111,103 L114,96 L120,100 L126,96 L129,103 Z" fill="#f3d479" />
-          </g>
-        </svg>
-      </div>
-
-      <!-- Title & Subtitle -->
-      <div class="text-[10px] tracking-[0.35em] text-amber-400/80 font-medieval uppercase mb-1">
-        ANNO DOMINI MMXXVI
-      </div>
-      <h1 class="got-gold-text text-xl sm:text-2xl font-black tracking-[0.14em] leading-tight">
-        CHRONICLES OF<br />WORLD HISTORY
-      </h1>
-      <div class="w-32 h-px bg-gradient-to-r from-transparent via-amber-400/70 to-transparent my-3"></div>
-      <p id="loader-quote" class="text-xs text-amber-100/85 font-medium tracking-wider min-h-[1.25rem]">
-        因果の鎖を繋ぎ、論述の王座を射止めよ
-      </p>
-
-      <!-- Medieval Gold Progress Bar -->
-      <div class="w-full mt-5 space-y-1.5">
-        <div class="w-full h-2 rounded-full bg-stone-900 border border-amber-500/40 overflow-hidden p-[1px]">
-          <div id="loader-progress-bar" class="got-progress-fill h-full rounded-full" style="width: 15%"></div>
+    <!-- Iron Throne & Flying Ravens Vector Artwork + "History" Title Only -->
+    <div class="throne-stage relative z-10 w-full flex flex-col items-center justify-center px-4">
+      <div class="relative w-full max-w-[400px] flex items-center justify-center">
+        <svg viewBox="0 0 420 540" class="w-full h-auto max-h-[76vh] overflow-visible drop-shadow-[0_18px_38px_rgba(0,0,0,0.9)]" aria-hidden="true">
+      <defs>
+        <radialGradient id="throneBackMist" cx="52%" cy="46%" r="54%">
+          <stop offset="0%" stop-color="#3c6b6d" stop-opacity="0.34" />
+          <stop offset="55%" stop-color="#173034" stop-opacity="0.16" />
+          <stop offset="100%" stop-color="#05080a" stop-opacity="0" />
+        </radialGradient>
+        <radialGradient id="bottomFireGlow" cx="50%" cy="94%" r="48%">
+          <stop offset="0%" stop-color="#ef4444" stop-opacity="0.62" />
+          <stop offset="40%" stop-color="#b91c1c" stop-opacity="0.36" />
+          <stop offset="75%" stop-color="#7f1d1d" stop-opacity="0.12" />
+          <stop offset="100%" stop-color="#000000" stop-opacity="0" />
+        </radialGradient>
+        <linearGradient id="bladeLight" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#e5c894" />
+          <stop offset="45%" stop-color="#9b784a" />
+          <stop offset="100%" stop-color="#2c2219" />
+        </linearGradient>
+        <linearGradient id="bladeDark" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#4e463e" />
+          <stop offset="55%" stop-color="#201d1b" />
+          <stop offset="100%" stop-color="#0a0909" />
+        </linearGradient>
+        <linearGradient id="bladeEmber" x1="0%" y1="100%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#991b1b" />
+          <stop offset="35%" stop-color="#7c4a26" />
+          <stop offset="75%" stop-color="#c9a56b" />
+          <stop offset="100%" stop-color="#2a2118" />
+        </linearGradient>
+        <linearGradient id="pedestalTop" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#1a2426" />
+          <stop offset="35%" stop-color="#4b6466" />
+          <stop offset="65%" stop-color="#738c8a" />
+          <stop offset="100%" stop-color="#1a2426" />
+        </linearGradient>
+        <linearGradient id="pedestalBody" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#1c2224" />
+          <stop offset="55%" stop-color="#1a1111" />
+          <stop offset="100%" stop-color="#080506" />
+        </linearGradient>
+        <filter id="softGlow" x="-30%" y="-30%" width="160%" height="160%">
+          <feGaussianBlur stdDeviation="4" result="blur" />
+          <feMerge>
+            <feMergeNode in="blur" />
+            <feMergeNode in="SourceGraphic" />
+          </feMerge>
+        </filter>
+      </defs>
+<ellipse cx="218" cy="245" rx="195" ry="205" fill="url(#throneBackMist)" />
+<ellipse cx="210" cy="482" rx="185" ry="72" fill="url(#bottomFireGlow)" class="throne-fire-pulse" />
+<g id="throne-back-fan">
+<polygon points="105.9,189.2 114.3,210.1 189.4,321.7 194.0,318.5" fill="url(#bladeDark)" stroke="#090808" stroke-width="0.6" />
+<polygon points="105.9,189.2 122.3,204.7 198.6,315.4 194.0,318.5" fill="#5c4d3b" stroke="#090808" stroke-width="0.5" opacity="0.92" />
+<polygon points="94.0,160.1 101.1,181.7 189.3,321.5 194.8,318.0" fill="url(#bladeDark)" stroke="#090808" stroke-width="0.6" />
+<polygon points="94.0,160.1 110.7,175.5 200.3,314.5 194.8,318.0" fill="#5c4d3b" stroke="#090808" stroke-width="0.5" opacity="0.92" />
+<polygon points="111.9,163.3 118.0,185.1 191.4,319.8 196.6,317.0" fill="url(#bladeDark)" stroke="#090808" stroke-width="0.6" />
+<polygon points="111.9,163.3 127.0,180.1 201.7,314.1 196.6,317.0" fill="#5c4d3b" stroke="#090808" stroke-width="0.5" opacity="0.92" />
+<polygon points="109.3,151.5 114.9,173.4 191.6,319.6 197.0,316.7" fill="url(#bladeDark)" stroke="#090808" stroke-width="0.6" />
+<polygon points="109.3,151.5 124.3,168.4 202.4,313.9 197.0,316.7" fill="#5c4d3b" stroke="#090808" stroke-width="0.5" opacity="0.92" />
+<polygon points="115.0,141.6 119.4,163.9 192.4,318.9 198.2,316.1" fill="url(#bladeDark)" stroke="#090808" stroke-width="0.6" />
+<polygon points="115.0,141.6 129.6,159.0 204.1,313.3 198.2,316.1" fill="#5c4d3b" stroke="#090808" stroke-width="0.5" opacity="0.92" />
+<polygon points="124.6,129.8 127.8,152.3 194.1,317.7 200.0,315.4" fill="url(#bladeDark)" stroke="#090808" stroke-width="0.6" />
+<polygon points="124.6,129.8 138.0,148.1 205.8,313.0 200.0,315.4" fill="#5c4d3b" stroke="#090808" stroke-width="0.5" opacity="0.92" />
+<polygon points="136.1,126.6 137.7,149.3 195.0,317.0 201.5,314.8" fill="url(#bladeDark)" stroke="#090808" stroke-width="0.6" />
+<polygon points="136.1,126.6 149.0,145.4 208.0,312.5 201.5,314.8" fill="#5c4d3b" stroke="#090808" stroke-width="0.5" opacity="0.92" />
+<polygon points="140.4,109.2 142.4,131.5 197.7,315.9 202.7,314.4" fill="url(#bladeDark)" stroke="#090808" stroke-width="0.6" />
+<polygon points="140.4,109.2 151.1,128.9 207.7,312.9 202.7,314.4" fill="#5c4d3b" stroke="#090808" stroke-width="0.5" opacity="0.92" />
+<polygon points="151.5,101.8 152.6,124.2 199.4,315.2 204.3,313.9" fill="url(#bladeDark)" stroke="#090808" stroke-width="0.6" />
+<polygon points="151.5,101.8 161.1,122.1 209.2,312.7 204.3,313.9" fill="#5c4d3b" stroke="#090808" stroke-width="0.5" opacity="0.92" />
+<polygon points="151.0,81.9 150.6,104.6 198.6,315.3 204.8,313.8" fill="url(#bladeDark)" stroke="#090808" stroke-width="0.6" />
+<polygon points="151.0,81.9 161.4,102.1 211.0,312.4 204.8,313.8" fill="#5c4d3b" stroke="#090808" stroke-width="0.5" opacity="0.92" />
+<polygon points="168.4,79.2 166.7,101.8 200.7,314.4 206.8,313.4" fill="url(#bladeDark)" stroke="#090808" stroke-width="0.6" />
+<polygon points="168.4,79.2 177.3,100.0 212.9,312.4 206.8,313.4" fill="url(#bladeLight)" stroke="#090808" stroke-width="0.5" opacity="0.92" />
+<polygon points="182.3,85.9 179.4,108.4 202.2,313.9 208.4,313.2" fill="url(#bladeDark)" stroke="#090808" stroke-width="0.6" />
+<polygon points="182.3,85.9 190.2,107.2 214.5,312.5 208.4,313.2" fill="url(#bladeLight)" stroke="#090808" stroke-width="0.5" opacity="0.92" />
+<polygon points="191.6,75.9 187.2,98.3 202.6,313.6 209.6,313.1" fill="url(#bladeDark)" stroke="#090808" stroke-width="0.6" />
+<polygon points="191.6,75.9 199.3,97.4 216.6,312.6 209.6,313.1" fill="url(#bladeLight)" stroke="#090808" stroke-width="0.5" opacity="0.92" />
+<line x1="191.6" y1="75.9" x2="203.4" y2="232.0" stroke="#f0d9a8" stroke-opacity="0.22" stroke-width="0.8" />
+<polygon points="200.9,71.7 197.5,93.9 205.8,313.2 210.7,313.0" fill="url(#bladeDark)" stroke="#090808" stroke-width="0.6" />
+<polygon points="200.9,71.7 206.1,93.5 215.6,312.8 210.7,313.0" fill="url(#bladeLight)" stroke="#090808" stroke-width="0.5" opacity="0.92" />
+<polygon points="209.8,84.0 205.6,106.1 206.7,313.0 211.7,313.0" fill="url(#bladeDark)" stroke="#090808" stroke-width="0.6" />
+<polygon points="209.8,84.0 214.3,106.0 216.8,313.0 211.7,313.0" fill="url(#bladeLight)" stroke="#090808" stroke-width="0.5" opacity="0.92" />
+<line x1="209.8" y1="84.0" x2="211.1" y2="235.4" stroke="#f0d9a8" stroke-opacity="0.22" stroke-width="0.8" />
+<polygon points="220.8,90.3 215.2,112.2 207.6,312.8 213.1,313.0" fill="url(#bladeDark)" stroke="#090808" stroke-width="0.6" />
+<polygon points="220.8,90.3 224.9,112.5 218.6,313.2 213.1,313.0" fill="url(#bladeLight)" stroke="#090808" stroke-width="0.5" opacity="0.92" />
+<polygon points="235.6,84.1 228.6,105.5 209.1,312.6 214.9,313.1" fill="url(#bladeDark)" stroke="#090808" stroke-width="0.6" />
+<polygon points="235.6,84.1 238.6,106.4 220.6,313.7 214.9,313.1" fill="url(#bladeLight)" stroke="#090808" stroke-width="0.5" opacity="0.92" />
+<line x1="235.6" y1="84.1" x2="221.9" y2="235.4" stroke="#f0d9a8" stroke-opacity="0.27" stroke-width="0.8" />
+<polygon points="242.8,89.5 233.9,110.6 208.7,312.4 215.8,313.2" fill="url(#bladeDark)" stroke="#090808" stroke-width="0.6" />
+<polygon points="242.8,89.5 246.4,112.1 223.0,314.1 215.8,313.2" fill="url(#bladeLight)" stroke="#090808" stroke-width="0.5" opacity="0.92" />
+<polygon points="258.7,83.5 250.3,104.4 212.4,312.6 217.6,313.5" fill="url(#bladeDark)" stroke="#090808" stroke-width="0.6" />
+<polygon points="258.7,83.5 259.3,106.0 222.8,314.4 217.6,313.5" fill="url(#bladeLight)" stroke="#090808" stroke-width="0.5" opacity="0.92" />
+<line x1="258.7" y1="83.5" x2="231.6" y2="235.2" stroke="#f0d9a8" stroke-opacity="0.32" stroke-width="0.8" />
+<polygon points="266.9,102.3 257.1,122.6 213.4,312.5 219.1,313.8" fill="url(#bladeDark)" stroke="#090808" stroke-width="0.6" />
+<polygon points="266.9,102.3 266.9,124.8 224.7,315.1 219.1,313.8" fill="url(#bladeLight)" stroke="#090808" stroke-width="0.5" opacity="0.92" />
+<polygon points="282.2,94.6 271.1,114.4 214.6,312.5 220.6,314.2" fill="url(#bladeDark)" stroke="#090808" stroke-width="0.6" />
+<polygon points="282.2,94.6 281.5,117.3 226.6,315.9 220.6,314.2" fill="url(#bladeLight)" stroke="#090808" stroke-width="0.5" opacity="0.92" />
+<line x1="282.2" y1="94.6" x2="241.5" y2="239.8" stroke="#f0d9a8" stroke-opacity="0.37" stroke-width="0.8" />
+<polygon points="291.2,95.2 278.9,114.4 215.2,312.4 221.7,314.5" fill="#362b21" stroke="#090808" stroke-width="0.6" />
+<polygon points="291.2,95.2 290.1,118.0 228.1,316.5 221.7,314.5" fill="url(#bladeLight)" stroke="#090808" stroke-width="0.5" opacity="0.92" />
+<polygon points="288.4,125.9 276.5,145.1 217.2,312.9 222.5,314.8" fill="#362b21" stroke="#090808" stroke-width="0.6" />
+<polygon points="288.4,125.9 285.8,148.3 227.9,316.6 222.5,314.8" fill="url(#bladeLight)" stroke="#090808" stroke-width="0.5" opacity="0.92" />
+<line x1="288.4" y1="125.9" x2="244.1" y2="253.0" stroke="#f0d9a8" stroke-opacity="0.42" stroke-width="0.8" />
+<polygon points="298.0,129.6 284.0,147.7 217.2,312.6 223.9,315.3" fill="#362b21" stroke="#090808" stroke-width="0.6" />
+<polygon points="298.0,129.6 295.7,152.3 230.6,318.0 223.9,315.3" fill="url(#bladeLight)" stroke="#090808" stroke-width="0.5" opacity="0.92" />
+<polygon points="309.9,138.1 295.4,155.5 219.8,313.3 225.7,316.1" fill="#362b21" stroke="#090808" stroke-width="0.6" />
+<polygon points="309.9,138.1 305.6,160.4 231.6,318.8 225.7,316.1" fill="url(#bladeLight)" stroke="#090808" stroke-width="0.5" opacity="0.92" />
+<line x1="309.9" y1="138.1" x2="253.1" y2="258.1" stroke="#f0d9a8" stroke-opacity="0.47" stroke-width="0.8" />
+<polygon points="320.9,130.4 306.3,147.7 221.1,313.8 226.5,316.5" fill="#362b21" stroke="#090808" stroke-width="0.6" />
+<polygon points="320.9,130.4 315.6,152.4 231.8,319.2 226.5,316.5" fill="url(#bladeLight)" stroke="#090808" stroke-width="0.5" opacity="0.92" />
+<polygon points="315.4,159.5 300.0,176.1 222.1,314.0 227.6,317.1" fill="#362b21" stroke="#090808" stroke-width="0.6" />
+<polygon points="315.4,159.5 309.5,181.4 233.0,320.1 227.6,317.1" fill="url(#bladeLight)" stroke="#090808" stroke-width="0.5" opacity="0.92" />
+<line x1="315.4" y1="159.5" x2="255.4" y2="267.1" stroke="#f0d9a8" stroke-opacity="0.52" stroke-width="0.8" />
+<polygon points="324.5,162.2 307.7,177.7 222.7,314.0 228.8,317.7" fill="#362b21" stroke="#090808" stroke-width="0.6" />
+<polygon points="324.5,162.2 318.2,184.2 234.8,321.5 228.8,317.7" fill="url(#bladeLight)" stroke="#090808" stroke-width="0.5" opacity="0.92" />
+<polygon points="321.6,184.4 304.0,198.9 224.0,314.4 230.0,318.6" fill="#362b21" stroke="#090808" stroke-width="0.6" />
+<polygon points="321.6,184.4 314.5,206.2 236.1,322.7 230.0,318.6" fill="url(#bladeLight)" stroke="#090808" stroke-width="0.5" opacity="0.92" />
+<line x1="321.6" y1="184.4" x2="258.1" y2="277.5" stroke="#f0d9a8" stroke-opacity="0.57" stroke-width="0.8" />
+</g>
+<path d="M126,188 L112,248 L128,318 L112,374 L96,434 L82,474 L338,474 L322,432 L308,372 L292,316 L308,244 L294,186
+        Q254,158 210,156 Q166,158 126,188 Z" fill="#0d0b0a" stroke="#1f1812" stroke-width="1.2" />
+<g id="throne-forged-body">
+<polygon points="136.5,158.1 147.5,157.4 258.6,199.3 257.0,203.6" fill="url(#bladeDark)" stroke="#070606" stroke-width="0.6" />
+<polygon points="136.5,158.1 144.3,165.8 255.4,207.8 257.0,203.6" fill="url(#bladeLight)" stroke="#070606" stroke-width="0.5" opacity="0.92" />
+<line x1="262.0" y1="190.4" x2="252.1" y2="216.7" stroke="#b89158" stroke-width="3.2" stroke-linecap="round" />
+<line x1="257.0" y1="203.6" x2="272.0" y2="209.2" stroke="#231c17" stroke-width="3.4" stroke-linecap="round" />
+<circle cx="272.0" cy="209.2" r="3.1" fill="#b89158" stroke="#090707" stroke-width="0.8" />
+<polygon points="275.0,168.8 267.7,177.4 144.8,227.9 142.8,223.0" fill="url(#bladeDark)" stroke="#070606" stroke-width="0.6" />
+<polygon points="275.0,168.8 263.8,167.8 140.9,218.2 142.8,223.0" fill="url(#bladeLight)" stroke="#070606" stroke-width="0.5" opacity="0.92" />
+<line x1="149.0" y1="237.9" x2="136.7" y2="208.2" stroke="#b89158" stroke-width="3.2" stroke-linecap="round" />
+<line x1="142.8" y1="223.0" x2="128.0" y2="229.1" stroke="#231c17" stroke-width="3.4" stroke-linecap="round" />
+<circle cx="128.0" cy="229.1" r="3.1" fill="#b89158" stroke="#090707" stroke-width="0.8" />
+<polygon points="158.8,175.2 169.8,174.1 281.7,213.2 280.2,217.6" fill="url(#bladeDark)" stroke="#070606" stroke-width="0.6" />
+<polygon points="158.8,175.2 166.7,183.0 278.6,222.0 280.2,217.6" fill="url(#bladeLight)" stroke="#070606" stroke-width="0.5" opacity="0.92" />
+<polygon points="280.6,185.0 273.0,192.4 147.6,250.7 146.1,247.5" fill="url(#bladeDark)" stroke="#070606" stroke-width="0.6" />
+<polygon points="280.6,185.0 270.0,185.9 144.6,244.2 146.1,247.5" fill="url(#bladeLight)" stroke="#070606" stroke-width="0.5" opacity="0.92" />
+<polygon points="142.0,191.5 152.7,192.4 286.3,258.0 284.6,261.5" fill="url(#bladeDark)" stroke="#070606" stroke-width="0.6" />
+<polygon points="142.0,191.5 149.2,199.4 282.9,265.0 284.6,261.5" fill="url(#bladeLight)" stroke="#070606" stroke-width="0.5" opacity="0.92" />
+<polygon points="272.9,200.5 266.5,209.1 163.0,273.7 160.9,270.4" fill="url(#bladeDark)" stroke="#070606" stroke-width="0.6" />
+<polygon points="272.9,200.5 262.3,202.5 158.8,267.0 160.9,270.4" fill="url(#bladeLight)" stroke="#070606" stroke-width="0.5" opacity="0.92" />
+<polygon points="144.0,210.1 154.8,211.1 267.9,272.7 265.8,276.5" fill="url(#bladeDark)" stroke="#070606" stroke-width="0.6" />
+<polygon points="144.0,210.1 150.6,218.7 263.7,280.3 265.8,276.5" fill="url(#bladeLight)" stroke="#070606" stroke-width="0.5" opacity="0.92" />
+<line x1="272.3" y1="264.6" x2="259.3" y2="288.4" stroke="#b89158" stroke-width="3.2" stroke-linecap="round" />
+<line x1="265.8" y1="276.5" x2="279.9" y2="284.2" stroke="#231c17" stroke-width="3.4" stroke-linecap="round" />
+<circle cx="279.9" cy="284.2" r="3.1" fill="#b89158" stroke="#090707" stroke-width="0.8" />
+<polygon points="285.1,219.7 276.8,226.3 136.3,275.3 135.2,272.1" fill="url(#bladeDark)" stroke="#070606" stroke-width="0.6" />
+<polygon points="285.1,219.7 274.5,219.8 134.1,268.9 135.2,272.1" fill="url(#bladeLight)" stroke="#070606" stroke-width="0.5" opacity="0.92" />
+<line x1="138.7" y1="282.2" x2="131.7" y2="262.0" stroke="#b89158" stroke-width="3.2" stroke-linecap="round" />
+<line x1="135.2" y1="272.1" x2="120.1" y2="277.4" stroke="#231c17" stroke-width="3.4" stroke-linecap="round" />
+<circle cx="120.1" cy="277.4" r="3.1" fill="#b89158" stroke="#090707" stroke-width="0.8" />
+<polygon points="149.1,229.4 159.7,229.7 286.7,278.0 285.5,281.3" fill="url(#bladeDark)" stroke="#070606" stroke-width="0.6" />
+<polygon points="149.1,229.4 157.3,236.3 284.2,284.5 285.5,281.3" fill="url(#bladeLight)" stroke="#070606" stroke-width="0.5" opacity="0.92" />
+<polygon points="299.2,237.5 290.9,244.2 136.6,298.4 135.4,295.1" fill="url(#bladeDark)" stroke="#070606" stroke-width="0.6" />
+<polygon points="299.2,237.5 288.5,237.5 134.2,291.8 135.4,295.1" fill="url(#bladeLight)" stroke="#070606" stroke-width="0.5" opacity="0.92" />
+<polygon points="143.6,245.1 154.5,245.2 271.0,298.3 269.2,302.3" fill="url(#bladeDark)" stroke="#070606" stroke-width="0.6" />
+<polygon points="143.6,245.1 150.9,253.2 267.4,306.3 269.2,302.3" fill="url(#bladeLight)" stroke="#070606" stroke-width="0.5" opacity="0.92" />
+<polygon points="299.4,249.6 291.2,256.8 143.4,302.6 142.2,298.4" fill="url(#bladeDark)" stroke="#070606" stroke-width="0.6" />
+<polygon points="299.4,249.6 288.6,248.4 140.9,294.2 142.2,298.4" fill="url(#bladeLight)" stroke="#070606" stroke-width="0.5" opacity="0.92" />
+<polygon points="125.5,261.8 136.4,262.1 278.0,331.6 276.0,335.7" fill="url(#bladeDark)" stroke="#070606" stroke-width="0.6" />
+<polygon points="125.5,261.8 132.4,270.3 273.9,339.8 276.0,335.7" fill="url(#bladeLight)" stroke="#070606" stroke-width="0.5" opacity="0.92" />
+<line x1="282.2" y1="323.0" x2="269.7" y2="348.4" stroke="#b89158" stroke-width="3.2" stroke-linecap="round" />
+<line x1="276.0" y1="335.7" x2="290.3" y2="342.7" stroke="#231c17" stroke-width="3.4" stroke-linecap="round" />
+<circle cx="290.3" cy="342.7" r="3.1" fill="#b89158" stroke="#090707" stroke-width="0.8" />
+<polygon points="291.9,268.0 283.5,274.8 133.5,321.0 132.3,317.2" fill="url(#bladeDark)" stroke="#070606" stroke-width="0.6" />
+<polygon points="291.9,268.0 281.1,267.1 131.1,313.4 132.3,317.2" fill="url(#bladeLight)" stroke="#070606" stroke-width="0.5" opacity="0.92" />
+<line x1="135.9" y1="329.1" x2="128.6" y2="305.3" stroke="#b89158" stroke-width="3.2" stroke-linecap="round" />
+<line x1="132.3" y1="317.2" x2="117.0" y2="321.9" stroke="#231c17" stroke-width="3.4" stroke-linecap="round" />
+<circle cx="117.0" cy="321.9" r="3.1" fill="#b89158" stroke="#090707" stroke-width="0.8" />
+<polygon points="123.9,277.7 134.8,276.2 276.9,317.6 275.6,322.0" fill="url(#bladeDark)" stroke="#070606" stroke-width="0.6" />
+<polygon points="123.9,277.7 132.2,284.9 274.3,326.3 275.6,322.0" fill="url(#bladeLight)" stroke="#070606" stroke-width="0.5" opacity="0.92" />
+<polygon points="305.1,283.3 296.5,289.8 150.5,331.3 149.5,327.6" fill="url(#bladeDark)" stroke="#070606" stroke-width="0.6" />
+<polygon points="305.1,283.3 294.4,282.4 148.4,323.9 149.5,327.6" fill="url(#bladeLight)" stroke="#070606" stroke-width="0.5" opacity="0.92" />
+<polygon points="121.1,295.4 132.0,295.6 277.2,363.3 275.3,367.3" fill="url(#bladeDark)" stroke="#070606" stroke-width="0.6" />
+<polygon points="121.1,295.4 128.3,303.6 273.4,371.3 275.3,367.3" fill="url(#bladeLight)" stroke="#070606" stroke-width="0.5" opacity="0.92" />
+<polygon points="304.1,302.3 295.5,308.6 147.2,353.8 146.1,350.4" fill="url(#bladeDark)" stroke="#070606" stroke-width="0.6" />
+<polygon points="304.1,302.3 293.5,301.8 145.1,347.0 146.1,350.4" fill="url(#bladeLight)" stroke="#070606" stroke-width="0.5" opacity="0.92" />
+<polygon points="124.6,310.4 135.6,309.9 287.8,371.5 286.0,375.8" fill="url(#bladeDark)" stroke="#070606" stroke-width="0.6" />
+<polygon points="124.6,310.4 132.1,318.5 284.3,380.1 286.0,375.8" fill="url(#bladeLight)" stroke="#070606" stroke-width="0.5" opacity="0.92" />
+<line x1="291.4" y1="362.5" x2="280.7" y2="389.0" stroke="#b89158" stroke-width="3.2" stroke-linecap="round" />
+<line x1="286.0" y1="375.8" x2="300.9" y2="381.8" stroke="#231c17" stroke-width="3.4" stroke-linecap="round" />
+<circle cx="300.9" cy="381.8" r="3.1" fill="#b89158" stroke="#090707" stroke-width="0.8" />
+<polygon points="287.2,323.4 279.4,331.3 135.2,380.9 133.6,376.2" fill="url(#bladeDark)" stroke="#070606" stroke-width="0.6" />
+<polygon points="287.2,323.4 276.1,321.9 132.0,371.5 133.6,376.2" fill="url(#bladeLight)" stroke="#070606" stroke-width="0.5" opacity="0.92" />
+<line x1="138.6" y1="390.7" x2="128.6" y2="361.7" stroke="#b89158" stroke-width="3.2" stroke-linecap="round" />
+<line x1="133.6" y1="376.2" x2="118.5" y2="381.4" stroke="#231c17" stroke-width="3.4" stroke-linecap="round" />
+<circle cx="118.5" cy="381.4" r="3.1" fill="#b89158" stroke="#090707" stroke-width="0.8" />
+<polygon points="115.7,326.0 126.4,325.3 288.8,377.8 287.6,381.5" fill="url(#bladeDark)" stroke="#070606" stroke-width="0.6" />
+<polygon points="115.7,326.0 124.0,332.8 286.4,385.2 287.6,381.5" fill="url(#bladeLight)" stroke="#070606" stroke-width="0.5" opacity="0.92" />
+<polygon points="312.7,334.5 304.9,342.2 134.2,408.2 132.6,404.1" fill="url(#bladeDark)" stroke="#070606" stroke-width="0.6" />
+<polygon points="312.7,334.5 301.8,334.0 131.0,400.0 132.6,404.1" fill="url(#bladeLight)" stroke="#070606" stroke-width="0.5" opacity="0.92" />
+<polygon points="137.3,184.0 143.8,193.2 166.6,371.4 161.4,372.1" fill="url(#bladeDark)" stroke="#070606" stroke-width="0.6" />
+<polygon points="137.3,184.0 133.3,194.6 156.1,372.7 161.4,372.1" fill="#4a3e32" stroke="#070606" stroke-width="0.5" opacity="0.92" />
+<line x1="177.6" y1="370.0" x2="145.1" y2="374.1" stroke="#3b322a" stroke-width="3.2" stroke-linecap="round" />
+<line x1="161.4" y1="372.1" x2="163.4" y2="387.9" stroke="#231c17" stroke-width="3.4" stroke-linecap="round" />
+<circle cx="163.4" cy="387.9" r="3.1" fill="#3b322a" stroke="#090707" stroke-width="0.8" />
+<polygon points="154.1,169.3 159.2,179.0 171.3,349.1 166.9,349.4" fill="url(#bladeDark)" stroke="#070606" stroke-width="0.6" />
+<polygon points="154.1,169.3 150.4,179.6 162.4,349.7 166.9,349.4" fill="#4a3e32" stroke="#070606" stroke-width="0.5" opacity="0.92" />
+<polygon points="161.4,167.2 167.4,176.6 185.9,350.4 180.9,351.0" fill="url(#bladeDark)" stroke="#070606" stroke-width="0.6" />
+<polygon points="161.4,167.2 157.4,177.7 175.8,351.5 180.9,351.0" fill="#4a3e32" stroke="#070606" stroke-width="0.5" opacity="0.92" />
+<line x1="196.4" y1="349.3" x2="165.3" y2="352.6" stroke="#3b322a" stroke-width="3.2" stroke-linecap="round" />
+<line x1="180.9" y1="351.0" x2="182.5" y2="366.9" stroke="#231c17" stroke-width="3.4" stroke-linecap="round" />
+<circle cx="182.5" cy="366.9" r="3.1" fill="#3b322a" stroke="#090707" stroke-width="0.8" />
+<polygon points="175.7,163.1 181.1,172.7 194.3,372.6 189.6,372.9" fill="url(#bladeDark)" stroke="#070606" stroke-width="0.6" />
+<polygon points="175.7,163.1 171.7,173.4 184.9,373.2 189.6,372.9" fill="#4a3e32" stroke="#070606" stroke-width="0.5" opacity="0.92" />
+<polygon points="189.3,155.2 194.2,165.1 196.7,372.0 192.0,372.1" fill="url(#bladeDark)" stroke="#070606" stroke-width="0.6" />
+<polygon points="189.3,155.2 184.7,165.2 187.2,372.1 192.0,372.1" fill="#4a3e32" stroke="#070606" stroke-width="0.5" opacity="0.92" />
+<line x1="206.6" y1="371.9" x2="177.3" y2="372.2" stroke="#3b322a" stroke-width="3.2" stroke-linecap="round" />
+<line x1="192.0" y1="372.1" x2="192.2" y2="388.1" stroke="#231c17" stroke-width="3.4" stroke-linecap="round" />
+<circle cx="192.2" cy="388.1" r="3.1" fill="#3b322a" stroke="#090707" stroke-width="0.8" />
+<polygon points="200.3,157.6 204.8,167.7 203.2,360.6 198.6,360.5" fill="url(#bladeDark)" stroke="#070606" stroke-width="0.6" />
+<polygon points="200.3,157.6 195.6,167.6 194.0,360.5 198.6,360.5" fill="url(#bladeLight)" stroke="#070606" stroke-width="0.5" opacity="0.92" />
+<polygon points="214.1,145.9 218.3,155.8 220.7,345.4 216.6,345.4" fill="url(#bladeDark)" stroke="#070606" stroke-width="0.6" />
+<polygon points="214.1,145.9 210.1,155.9 212.5,345.5 216.6,345.4" fill="url(#bladeLight)" stroke="#070606" stroke-width="0.5" opacity="0.92" />
+<line x1="229.3" y1="345.2" x2="203.9" y2="345.6" stroke="#b89158" stroke-width="3.2" stroke-linecap="round" />
+<line x1="216.6" y1="345.4" x2="216.8" y2="361.4" stroke="#231c17" stroke-width="3.4" stroke-linecap="round" />
+<circle cx="216.8" cy="361.4" r="3.1" fill="#b89158" stroke="#090707" stroke-width="0.8" />
+<polygon points="224.6,156.8 229.5,166.9 223.6,346.8 218.4,346.6" fill="url(#bladeDark)" stroke="#070606" stroke-width="0.6" />
+<polygon points="224.6,156.8 219.0,166.6 213.1,346.4 218.4,346.6" fill="url(#bladeLight)" stroke="#070606" stroke-width="0.5" opacity="0.92" />
+<polygon points="234.5,160.5 239.0,170.5 235.9,355.7 231.2,355.6" fill="url(#bladeDark)" stroke="#070606" stroke-width="0.6" />
+<polygon points="234.5,160.5 229.6,170.4 226.5,355.5 231.2,355.6" fill="url(#bladeLight)" stroke="#070606" stroke-width="0.5" opacity="0.92" />
+<line x1="245.9" y1="355.8" x2="216.5" y2="355.3" stroke="#b89158" stroke-width="3.2" stroke-linecap="round" />
+<line x1="231.2" y1="355.6" x2="230.9" y2="371.6" stroke="#231c17" stroke-width="3.4" stroke-linecap="round" />
+<circle cx="230.9" cy="371.6" r="3.1" fill="#b89158" stroke="#090707" stroke-width="0.8" />
+<polygon points="248.1,169.2 251.7,179.5 240.2,364.7 236.0,364.5" fill="url(#bladeDark)" stroke="#070606" stroke-width="0.6" />
+<polygon points="248.1,169.2 243.3,178.9 231.9,364.2 236.0,364.5" fill="url(#bladeLight)" stroke="#070606" stroke-width="0.5" opacity="0.92" />
+<polygon points="259.4,170.7 263.6,181.1 251.0,352.9 246.0,352.5" fill="url(#bladeDark)" stroke="#070606" stroke-width="0.6" />
+<polygon points="259.4,170.7 253.7,180.3 241.0,352.1 246.0,352.5" fill="url(#bladeLight)" stroke="#070606" stroke-width="0.5" opacity="0.92" />
+<line x1="261.5" y1="353.6" x2="230.5" y2="351.3" stroke="#b89158" stroke-width="3.2" stroke-linecap="round" />
+<line x1="246.0" y1="352.5" x2="244.8" y2="368.4" stroke="#231c17" stroke-width="3.4" stroke-linecap="round" />
+<circle cx="244.8" cy="368.4" r="3.1" fill="#b89158" stroke="#090707" stroke-width="0.8" />
+<polygon points="269.4,172.8 273.0,183.0 265.9,373.0 262.0,372.9" fill="url(#bladeDark)" stroke="#070606" stroke-width="0.6" />
+<polygon points="269.4,172.8 265.1,182.7 258.1,372.7 262.0,372.9" fill="url(#bladeLight)" stroke="#070606" stroke-width="0.5" opacity="0.92" />
+<polygon points="282.3,175.2 286.9,185.5 275.5,369.7 270.3,369.4" fill="url(#bladeDark)" stroke="#070606" stroke-width="0.6" />
+<polygon points="282.3,175.2 276.5,184.8 265.1,369.1 270.3,369.4" fill="url(#bladeLight)" stroke="#070606" stroke-width="0.5" opacity="0.92" />
+<line x1="286.4" y1="370.4" x2="254.2" y2="368.4" stroke="#b89158" stroke-width="3.2" stroke-linecap="round" />
+<line x1="270.3" y1="369.4" x2="269.4" y2="385.4" stroke="#231c17" stroke-width="3.4" stroke-linecap="round" />
+<circle cx="269.4" cy="385.4" r="3.1" fill="#b89158" stroke="#090707" stroke-width="0.8" />
+<polygon points="122,350 300,350 314,378 108,378" fill="#181310" stroke="#7d5f39" stroke-width="1" />
+<line x1="120" y1="354" x2="302" y2="354" stroke="#a8834d" stroke-opacity="0.55" stroke-width="1.6" />
+<line x1="117" y1="360" x2="305" y2="360" stroke="#a8834d" stroke-opacity="0.45" stroke-width="1.6" />
+<line x1="114" y1="366" x2="308" y2="366" stroke="#a8834d" stroke-opacity="0.35" stroke-width="1.6" />
+<line x1="111" y1="372" x2="311" y2="372" stroke="#a8834d" stroke-opacity="0.25" stroke-width="1.6" />
+<polygon points="138.0,286.0 140.3,297.0 119.0,373.4 114.0,372.0" fill="url(#bladeDark)" stroke="#070606" stroke-width="0.6" />
+<polygon points="138.0,286.0 130.3,294.2 109.0,370.6 114.0,372.0" fill="#4a3e32" stroke="#070606" stroke-width="0.5" opacity="0.92" />
+<line x1="129.5" y1="376.3" x2="98.5" y2="367.7" stroke="#3b322a" stroke-width="3.2" stroke-linecap="round" />
+<line x1="114.0" y1="372.0" x2="109.7" y2="387.4" stroke="#231c17" stroke-width="3.4" stroke-linecap="round" />
+<circle cx="109.7" cy="387.4" r="3.1" fill="#3b322a" stroke="#090707" stroke-width="0.8" />
+<polygon points="148.0,304.0 147.8,315.1 106.3,398.1 102.0,396.0" fill="url(#bladeDark)" stroke="#070606" stroke-width="0.6" />
+<polygon points="148.0,304.0 139.2,310.8 97.7,393.9 102.0,396.0" fill="url(#bladeEmber)" stroke="#070606" stroke-width="0.5" opacity="0.92" />
+<line x1="115.3" y1="402.7" x2="88.7" y2="389.3" stroke="#3b322a" stroke-width="3.2" stroke-linecap="round" />
+<line x1="102.0" y1="396.0" x2="94.8" y2="410.3" stroke="#231c17" stroke-width="3.4" stroke-linecap="round" />
+<circle cx="94.8" cy="410.3" r="3.1" fill="#3b322a" stroke="#090707" stroke-width="0.8" />
+<polygon points="286.0,282.0 293.8,290.3 315.2,370.6 310.0,372.0" fill="url(#bladeDark)" stroke="#070606" stroke-width="0.6" />
+<polygon points="286.0,282.0 283.4,293.1 304.8,373.4 310.0,372.0" fill="url(#bladeLight)" stroke="#070606" stroke-width="0.5" opacity="0.92" />
+<line x1="326.2" y1="367.7" x2="293.8" y2="376.3" stroke="#b89158" stroke-width="3.2" stroke-linecap="round" />
+<line x1="310.0" y1="372.0" x2="314.1" y2="387.5" stroke="#231c17" stroke-width="3.4" stroke-linecap="round" />
+<circle cx="314.1" cy="387.5" r="3.1" fill="#b89158" stroke="#090707" stroke-width="0.8" />
+<polygon points="276.0,302.0 284.8,308.9 326.5,395.8 322.0,398.0" fill="url(#bladeDark)" stroke="#070606" stroke-width="0.6" />
+<polygon points="276.0,302.0 275.8,313.2 317.5,400.2 322.0,398.0" fill="url(#bladeEmber)" stroke="#070606" stroke-width="0.5" opacity="0.92" />
+<line x1="336.0" y1="391.3" x2="308.0" y2="404.7" stroke="#b89158" stroke-width="3.2" stroke-linecap="round" />
+<line x1="322.0" y1="398.0" x2="328.9" y2="412.4" stroke="#231c17" stroke-width="3.4" stroke-linecap="round" />
+<circle cx="328.9" cy="412.4" r="3.1" fill="#b89158" stroke="#090707" stroke-width="0.8" />
+<polygon points="124.4,363.2 127.6,374.1 106.0,473.6 100.7,472.4" fill="url(#bladeDark)" stroke="#070606" stroke-width="0.6" />
+<polygon points="124.4,363.2 117.0,371.8 95.4,471.3 100.7,472.4" fill="url(#bladeEmber)" stroke="#070606" stroke-width="0.5" opacity="0.92" />
+<line x1="117.1" y1="476.0" x2="84.2" y2="468.9" stroke="#3b322a" stroke-width="3.2" stroke-linecap="round" />
+<line x1="100.7" y1="472.4" x2="97.3" y2="488.1" stroke="#231c17" stroke-width="3.4" stroke-linecap="round" />
+<circle cx="97.3" cy="488.1" r="3.1" fill="#3b322a" stroke="#090707" stroke-width="0.8" />
+<polygon points="141.7,373.1 142.1,384.2 102.2,475.7 97.8,473.8" fill="url(#bladeDark)" stroke="#070606" stroke-width="0.6" />
+<polygon points="141.7,373.1 133.3,380.3 93.4,471.9 97.8,473.8" fill="url(#bladeEmber)" stroke="#070606" stroke-width="0.5" opacity="0.92" />
+<polygon points="147.7,378.8 148.2,389.7 118.1,467.0 114.0,465.4" fill="url(#bladeDark)" stroke="#070606" stroke-width="0.6" />
+<polygon points="147.7,378.8 140.0,386.5 109.9,463.8 114.0,465.4" fill="url(#bladeEmber)" stroke="#070606" stroke-width="0.5" opacity="0.92" />
+<polygon points="156.3,365.4 159.1,376.1 141.6,473.4 137.0,472.6" fill="url(#bladeDark)" stroke="#070606" stroke-width="0.6" />
+<polygon points="156.3,365.4 150.0,374.5 132.5,471.8 137.0,472.6" fill="url(#bladeEmber)" stroke="#070606" stroke-width="0.5" opacity="0.92" />
+<line x1="151.1" y1="475.1" x2="123.0" y2="470.1" stroke="#3b322a" stroke-width="3.2" stroke-linecap="round" />
+<line x1="137.0" y1="472.6" x2="134.2" y2="488.4" stroke="#231c17" stroke-width="3.4" stroke-linecap="round" />
+<circle cx="134.2" cy="488.4" r="3.1" fill="#3b322a" stroke="#090707" stroke-width="0.8" />
+<polygon points="167.1,365.3 171.3,376.1 154.2,475.9 148.4,474.9" fill="url(#bladeDark)" stroke="#070606" stroke-width="0.6" />
+<polygon points="167.1,365.3 159.6,374.1 142.6,473.9 148.4,474.9" fill="url(#bladeEmber)" stroke="#070606" stroke-width="0.5" opacity="0.92" />
+<polygon points="170.5,368.5 174.9,379.1 163.5,464.8 157.8,464.0" fill="url(#bladeDark)" stroke="#070606" stroke-width="0.6" />
+<polygon points="170.5,368.5 163.5,377.6 152.1,463.3 157.8,464.0" fill="url(#bladeEmber)" stroke="#070606" stroke-width="0.5" opacity="0.92" />
+<polygon points="186.9,365.2 191.4,375.5 185.8,470.9 180.7,470.6" fill="url(#bladeDark)" stroke="#070606" stroke-width="0.6" />
+<polygon points="186.9,365.2 181.3,374.9 175.7,470.3 180.7,470.6" fill="url(#bladeEmber)" stroke="#070606" stroke-width="0.5" opacity="0.92" />
+<line x1="196.4" y1="471.5" x2="165.1" y2="469.7" stroke="#3b322a" stroke-width="3.2" stroke-linecap="round" />
+<line x1="180.7" y1="470.6" x2="179.8" y2="486.6" stroke="#231c17" stroke-width="3.4" stroke-linecap="round" />
+<circle cx="179.8" cy="486.6" r="3.1" fill="#3b322a" stroke="#090707" stroke-width="0.8" />
+<polygon points="189.3,361.5 195.3,371.1 202.5,474.5 197.2,474.8" fill="url(#bladeDark)" stroke="#070606" stroke-width="0.6" />
+<polygon points="189.3,361.5 184.7,371.8 191.9,475.2 197.2,474.8" fill="url(#bladeEmber)" stroke="#070606" stroke-width="0.5" opacity="0.92" />
+<polygon points="209.1,371.7 212.5,382.2 200.9,466.2 196.1,465.5" fill="url(#bladeDark)" stroke="#070606" stroke-width="0.6" />
+<polygon points="209.1,371.7 202.9,380.9 191.4,464.9 196.1,465.5" fill="url(#bladeEmber)" stroke="#070606" stroke-width="0.5" opacity="0.92" />
+<polygon points="219.7,375.9 224.8,385.7 228.7,474.6 224.0,474.8" fill="url(#bladeDark)" stroke="#070606" stroke-width="0.6" />
+<polygon points="219.7,375.9 215.5,386.1 219.4,475.0 224.0,474.8" fill="url(#bladeEmber)" stroke="#070606" stroke-width="0.5" opacity="0.92" />
+<line x1="238.3" y1="474.2" x2="209.7" y2="475.4" stroke="#b89158" stroke-width="3.2" stroke-linecap="round" />
+<line x1="224.0" y1="474.8" x2="224.7" y2="490.8" stroke="#231c17" stroke-width="3.4" stroke-linecap="round" />
+<circle cx="224.7" cy="490.8" r="3.1" fill="#b89158" stroke="#090707" stroke-width="0.8" />
+<polygon points="221.8,362.1 228.0,371.3 241.0,474.0 236.1,474.6" fill="url(#bladeDark)" stroke="#070606" stroke-width="0.6" />
+<polygon points="221.8,362.1 218.1,372.6 231.1,475.2 236.1,474.6" fill="url(#bladeEmber)" stroke="#070606" stroke-width="0.5" opacity="0.92" />
+<polygon points="236.2,363.1 243.7,372.1 258.8,473.5 252.7,474.4" fill="url(#bladeDark)" stroke="#070606" stroke-width="0.6" />
+<polygon points="236.2,363.1 231.5,373.9 246.6,475.3 252.7,474.4" fill="url(#bladeEmber)" stroke="#070606" stroke-width="0.5" opacity="0.92" />
+<polygon points="248.3,377.6 253.2,387.6 253.1,472.8 248.3,472.8" fill="url(#bladeDark)" stroke="#070606" stroke-width="0.6" />
+<polygon points="248.3,377.6 243.4,387.6 243.4,472.8 248.3,472.8" fill="url(#bladeEmber)" stroke="#070606" stroke-width="0.5" opacity="0.92" />
+<line x1="263.3" y1="472.8" x2="233.2" y2="472.8" stroke="#b89158" stroke-width="3.2" stroke-linecap="round" />
+<line x1="248.3" y1="472.8" x2="248.3" y2="488.8" stroke="#231c17" stroke-width="3.4" stroke-linecap="round" />
+<circle cx="248.3" cy="488.8" r="3.1" fill="#b89158" stroke="#090707" stroke-width="0.8" />
+<polygon points="259.6,376.0 266.2,385.0 283.3,472.8 278.7,473.7" fill="url(#bladeDark)" stroke="#070606" stroke-width="0.6" />
+<polygon points="259.6,376.0 256.9,386.8 274.0,474.6 278.7,473.7" fill="url(#bladeEmber)" stroke="#070606" stroke-width="0.5" opacity="0.92" />
+<polygon points="267.8,362.2 274.5,370.9 297.0,473.3 292.5,474.3" fill="url(#bladeDark)" stroke="#070606" stroke-width="0.6" />
+<polygon points="267.8,362.2 265.4,372.9 288.0,475.3 292.5,474.3" fill="url(#bladeEmber)" stroke="#070606" stroke-width="0.5" opacity="0.92" />
+<polygon points="278.0,369.2 284.2,378.3 299.4,472.8 294.8,473.5" fill="url(#bladeDark)" stroke="#070606" stroke-width="0.6" />
+<polygon points="278.0,369.2 275.0,379.8 290.2,474.3 294.8,473.5" fill="url(#bladeEmber)" stroke="#070606" stroke-width="0.5" opacity="0.92" />
+<line x1="309.1" y1="471.3" x2="280.6" y2="475.8" stroke="#b89158" stroke-width="3.2" stroke-linecap="round" />
+<line x1="294.8" y1="473.5" x2="297.3" y2="489.3" stroke="#231c17" stroke-width="3.4" stroke-linecap="round" />
+<circle cx="297.3" cy="489.3" r="3.1" fill="#b89158" stroke="#090707" stroke-width="0.8" />
+<polygon points="278.4,363.9 287.0,371.9 314.8,472.7 308.9,474.4" fill="url(#bladeDark)" stroke="#070606" stroke-width="0.6" />
+<polygon points="278.4,363.9 275.2,375.1 303.0,476.0 308.9,474.4" fill="url(#bladeEmber)" stroke="#070606" stroke-width="0.5" opacity="0.92" />
+<polygon points="291.3,372.8 299.4,380.8 329.0,474.2 324.0,475.8" fill="url(#bladeDark)" stroke="#070606" stroke-width="0.6" />
+<polygon points="291.3,372.8 289.3,384.0 319.0,477.4 324.0,475.8" fill="url(#bladeEmber)" stroke="#070606" stroke-width="0.5" opacity="0.92" />
+<polygon points="252.0,392.0 262.8,391.4 337.4,418.0 336.0,422.0" fill="url(#bladeDark)" stroke="#070606" stroke-width="0.6" />
+<polygon points="252.0,392.0 260.0,399.3 334.6,426.0 336.0,422.0" fill="url(#bladeEmber)" stroke="#070606" stroke-width="0.5" opacity="0.92" />
+<line x1="340.4" y1="409.7" x2="331.6" y2="434.3" stroke="#b89158" stroke-width="3.2" stroke-linecap="round" />
+<line x1="336.0" y1="422.0" x2="351.1" y2="427.4" stroke="#231c17" stroke-width="3.4" stroke-linecap="round" />
+<circle cx="351.1" cy="427.4" r="3.1" fill="#b89158" stroke="#090707" stroke-width="0.8" />
+<polygon points="244.0,412.0 254.8,411.8 329.4,440.3 328.0,444.0" fill="url(#bladeDark)" stroke="#070606" stroke-width="0.6" />
+<polygon points="244.0,412.0 251.9,419.3 326.6,447.7 328.0,444.0" fill="url(#bladeEmber)" stroke="#070606" stroke-width="0.5" opacity="0.92" />
+<line x1="332.4" y1="432.4" x2="323.6" y2="455.6" stroke="#b89158" stroke-width="3.2" stroke-linecap="round" />
+<line x1="328.0" y1="444.0" x2="343.0" y2="449.7" stroke="#231c17" stroke-width="3.4" stroke-linecap="round" />
+<circle cx="343.0" cy="449.7" r="3.1" fill="#b89158" stroke="#090707" stroke-width="0.8" />
+<polygon points="168.0,394.0 160.1,401.4 89.5,427.9 88.0,424.0" fill="url(#bladeDark)" stroke="#070606" stroke-width="0.6" />
+<polygon points="168.0,394.0 157.2,393.6 86.5,420.1 88.0,424.0" fill="url(#bladeEmber)" stroke="#070606" stroke-width="0.5" opacity="0.92" />
+<line x1="92.6" y1="436.2" x2="83.4" y2="411.8" stroke="#3b322a" stroke-width="3.2" stroke-linecap="round" />
+<line x1="88.0" y1="424.0" x2="73.0" y2="429.6" stroke="#231c17" stroke-width="3.4" stroke-linecap="round" />
+<circle cx="73.0" cy="429.6" r="3.1" fill="#3b322a" stroke="#090707" stroke-width="0.8" />
+<polygon points="178.0,414.0 170.1,421.4 97.5,449.7 96.0,446.0" fill="url(#bladeDark)" stroke="#070606" stroke-width="0.6" />
+<polygon points="178.0,414.0 167.2,413.9 94.5,442.3 96.0,446.0" fill="url(#bladeEmber)" stroke="#070606" stroke-width="0.5" opacity="0.92" />
+<line x1="100.5" y1="457.6" x2="91.5" y2="434.4" stroke="#3b322a" stroke-width="3.2" stroke-linecap="round" />
+<line x1="96.0" y1="446.0" x2="81.1" y2="451.8" stroke="#231c17" stroke-width="3.4" stroke-linecap="round" />
+<circle cx="81.1" cy="451.8" r="3.1" fill="#3b322a" stroke="#090707" stroke-width="0.8" />
+<g opacity="0.45" filter="url(#softGlow)">
+      <path d="M222,195 L268,265 L242,350 L282,425" fill="none" stroke="#f0cf8e" stroke-width="2.2" stroke-linecap="round" />
+      <path d="M196,215 L236,295 L208,360" fill="none" stroke="#d8ad64" stroke-width="1.6" stroke-linecap="round" />
+    </g>
+</g>
+<g id="throne-pedestal">
+      <polygon points="62,474 358,474 378,488 42,488" fill="url(#pedestalTop)" stroke="#0b0f10" stroke-width="1" />
+      <polygon points="42,488 378,488 394,536 26,536" fill="url(#pedestalBody)" />
+      <!-- Subtle cold stone edge glint -->
+      <line x1="78" y1="475.5" x2="342" y2="475.5" stroke="#a7c4c2" stroke-opacity="0.55" stroke-width="1.3" />
+      <!-- Red fire glow licking base of throne -->
+      <path d="M84,474 Q115,456 146,472 Q178,450 212,472 Q248,452 282,471 Q312,456 338,474 Z"
+        fill="#dc2626" opacity="0.34" filter="url(#softGlow)" class="throne-fire-pulse" />
+    </g>
+<g id="throne-ravens">
+<g class="raven-flight" style="--dx:-22px; --dy:-18px; animation-delay:0.00s;"><g transform="translate(148,92) rotate(-18) scale(1.25)"><path d="M0,0 C-5,-4 -14,-11 -22,-15 C-18,-7 -13,-1 -8,2 C-13,3 -18,5 -21,8 C-14,9 -7,8 -2,6 C2,10 6,13 11,16 C10,10 9,5 6,1 C12,-4 18,-10 23,-17 C14,-13 7,-7 1,-2 Z" fill="#070809" stroke="#4a5d5e" stroke-width="0.6" /></g></g>
+<g class="raven-flight" style="--dx:-26px; --dy:-14px; animation-delay:0.15s;"><g transform="translate(114,118) rotate(-24) scale(1.05)"><path d="M0,0 C-6,-6 -16,-9 -24,-8 C-18,-2 -11,1 -5,3 C-10,6 -13,10 -15,14 C-8,12 -3,9 1,5 C6,8 12,10 18,9 C13,4 9,1 5,-1 C10,-6 15,-12 18,-18 C10,-12 5,-6 0,0 Z" fill="#070809" stroke="#4a5d5e" stroke-width="0.6" /></g></g>
+<g class="raven-flight" style="--dx:-18px; --dy:-16px; animation-delay:0.08s;"><g transform="translate(132,152) rotate(-12) scale(1.15)"><path d="M0,0 C-5,-4 -14,-11 -22,-15 C-18,-7 -13,-1 -8,2 C-13,3 -18,5 -21,8 C-14,9 -7,8 -2,6 C2,10 6,13 11,16 C10,10 9,5 6,1 C12,-4 18,-10 23,-17 C14,-13 7,-7 1,-2 Z" fill="#070809" stroke="#4a5d5e" stroke-width="0.6" /></g></g>
+<g class="raven-flight" style="--dx:-16px; --dy:-12px; animation-delay:0.22s;"><g transform="translate(165,168) rotate(-8) scale(0.95)"><path d="M-18,-6 C-10,-8 -3,-5 2,-1 C7,-7 14,-12 22,-13 C16,-6 11,0 6,3 C10,6 13,10 14,13 C8,11 3,8 -1,5 C-7,7 -14,7 -20,5 C-14,2 -10,-1 -18,-6 Z" fill="#070809"  /></g></g>
+<g class="raven-flight" style="--dx:-28px; --dy:-18px; animation-delay:0.30s;"><g transform="translate(96,166) rotate(-28) scale(0.92)"><path d="M0,0 C-6,-6 -16,-9 -24,-8 C-18,-2 -11,1 -5,3 C-10,6 -13,10 -15,14 C-8,12 -3,9 1,5 C6,8 12,10 18,9 C13,4 9,1 5,-1 C10,-6 15,-12 18,-18 C10,-12 5,-6 0,0 Z" fill="#070809"  /></g></g>
+<g class="raven-flight" style="--dx:-22px; --dy:-15px; animation-delay:0.12s;"><g transform="translate(116,206) rotate(-16) scale(1.12)"><path d="M0,0 C-5,-4 -14,-11 -22,-15 C-18,-7 -13,-1 -8,2 C-13,3 -18,5 -21,8 C-14,9 -7,8 -2,6 C2,10 6,13 11,16 C10,10 9,5 6,1 C12,-4 18,-10 23,-17 C14,-13 7,-7 1,-2 Z" fill="#070809" stroke="#4a5d5e" stroke-width="0.6" /></g></g>
+<g class="raven-flight" style="--dx:-15px; --dy:-12px; animation-delay:0.25s;"><g transform="translate(146,224) rotate(-6) scale(1.02)"><path d="M-18,-6 C-10,-8 -3,-5 2,-1 C7,-7 14,-12 22,-13 C16,-6 11,0 6,3 C10,6 13,10 14,13 C8,11 3,8 -1,5 C-7,7 -14,7 -20,5 C-14,2 -10,-1 -18,-6 Z" fill="#070809" stroke="#4a5d5e" stroke-width="0.6" /></g></g>
+<g class="raven-flight" style="--dx:-24px; --dy:-14px; animation-delay:0.35s;"><g transform="translate(86,228) rotate(-22) scale(0.84)"><path d="M0,0 C-6,-6 -16,-9 -24,-8 C-18,-2 -11,1 -5,3 C-10,6 -13,10 -15,14 C-8,12 -3,9 1,5 C6,8 12,10 18,9 C13,4 9,1 5,-1 C10,-6 15,-12 18,-18 C10,-12 5,-6 0,0 Z" fill="#070809"  /></g></g>
+<g class="raven-flight" style="--dx:-18px; --dy:-14px; animation-delay:0.18s;"><g transform="translate(124,258) rotate(-14) scale(0.98)"><path d="M0,0 C-5,-4 -14,-11 -22,-15 C-18,-7 -13,-1 -8,2 C-13,3 -18,5 -21,8 C-14,9 -7,8 -2,6 C2,10 6,13 11,16 C10,10 9,5 6,1 C12,-4 18,-10 23,-17 C14,-13 7,-7 1,-2 Z" fill="#070809"  /></g></g>
+<g class="raven-flight" style="--dx:-14px; --dy:-10px; animation-delay:0.28s;"><g transform="translate(142,294) rotate(-10) scale(0.88)"><path d="M-18,-6 C-10,-8 -3,-5 2,-1 C7,-7 14,-12 22,-13 C16,-6 11,0 6,3 C10,6 13,10 14,13 C8,11 3,8 -1,5 C-7,7 -14,7 -20,5 C-14,2 -10,-1 -18,-6 Z" fill="#070809"  /></g></g>
+<g class="raven-flight" style="--dx:-30px; --dy:-20px; animation-delay:0.05s;"><g transform="translate(78,104) rotate(-32) scale(0.82)"><path d="M0,0 C-6,-6 -16,-9 -24,-8 C-18,-2 -11,1 -5,3 C-10,6 -13,10 -15,14 C-8,12 -3,9 1,5 C6,8 12,10 18,9 C13,4 9,1 5,-1 C10,-6 15,-12 18,-18 C10,-12 5,-6 0,0 Z" fill="#070809"  /></g></g>
+<g class="raven-flight" style="--dx:-26px; --dy:-16px; animation-delay:0.20s;"><g transform="translate(60,144) rotate(-24) scale(0.76)"><path d="M0,0 C-5,-4 -14,-11 -22,-15 C-18,-7 -13,-1 -8,2 C-13,3 -18,5 -21,8 C-14,9 -7,8 -2,6 C2,10 6,13 11,16 C10,10 9,5 6,1 C12,-4 18,-10 23,-17 C14,-13 7,-7 1,-2 Z" fill="#070809"  /></g></g>
+<g class="raven-flight" style="--dx:-24px; --dy:-16px; animation-delay:0.32s;"><g transform="translate(46,188) rotate(-20) scale(0.74)"><path d="M-18,-6 C-10,-8 -3,-5 2,-1 C7,-7 14,-12 22,-13 C16,-6 11,0 6,3 C10,6 13,10 14,13 C8,11 3,8 -1,5 C-7,7 -14,7 -20,5 C-14,2 -10,-1 -18,-6 Z" fill="#070809"  /></g></g>
+<g class="raven-flight" style="--dx:-28px; --dy:-20px; animation-delay:0.10s;"><g transform="translate(36,72) rotate(-30) scale(0.72)"><path d="M0,0 C-5,-4 -14,-11 -22,-15 C-18,-7 -13,-1 -8,2 C-13,3 -18,5 -21,8 C-14,9 -7,8 -2,6 C2,10 6,13 11,16 C10,10 9,5 6,1 C12,-4 18,-10 23,-17 C14,-13 7,-7 1,-2 Z" fill="#070809"  /></g></g>
+<g class="raven-flight" style="--dx:-26px; --dy:-18px; animation-delay:0.02s;"><g transform="translate(74,52) rotate(-26) scale(0.66)"><path d="M-18,-6 C-10,-8 -3,-5 2,-1 C7,-7 14,-12 22,-13 C16,-6 11,0 6,3 C10,6 13,10 14,13 C8,11 3,8 -1,5 C-7,7 -14,7 -20,5 C-14,2 -10,-1 -18,-6 Z" fill="#070809"  /></g></g>
+<g class="raven-flight" style="--dx:-22px; --dy:-14px; animation-delay:0.26s;"><g transform="translate(24,122) rotate(-22) scale(0.62)"><path d="M0,0 C-6,-6 -16,-9 -24,-8 C-18,-2 -11,1 -5,3 C-10,6 -13,10 -15,14 C-8,12 -3,9 1,5 C6,8 12,10 18,9 C13,4 9,1 5,-1 C10,-6 15,-12 18,-18 C10,-12 5,-6 0,0 Z" fill="#070809"  /></g></g>
+</g>
+</svg>
+        <!-- Monumental Medieval "History" Title (Positioned across lower throne just above pedestal) -->
+        <div class="pointer-events-none absolute inset-x-0 bottom-[10.5%] flex items-center justify-center">
+          <span class="got-history-title text-4xl sm:text-5xl leading-none tracking-[0.16em] pl-[0.16em]">History</span>
         </div>
-        <div class="flex items-center justify-between text-[10px] font-medieval tracking-widest text-amber-300/70">
-          <span id="loader-status-text">UNROLLING SCROLLS...</span>
-          <span>TAP TO SKIP ▶</span>
-        </div>
+      </div>
+      <!-- Minimalist Textless Ember Progress Line -->
+      <div class="w-40 sm:w-48 h-[3px] rounded-full bg-black/60 border border-amber-900/50 overflow-hidden mt-3 shadow-[0_0_12px_rgba(220,38,38,0.45)]">
+        <div id="loader-progress-bar" class="ember-progress-fill h-full rounded-full" style="width: 12%"></div>
       </div>
     </div>
   </div>
@@ -252,7 +577,7 @@
         <div class="min-w-0">
           <div class="font-bold text-sm sm:text-base leading-tight truncate flex items-center gap-1.5">
             <span>世界史 記述スタジオ</span>
-            <span class="text-[10px] font-bold bg-amber-500/25 text-amber-200 border border-amber-400/30 px-1.5 py-0.5 rounded">v2.4</span>
+            <span class="text-[10px] font-bold bg-amber-500/25 text-amber-200 border border-amber-400/30 px-1.5 py-0.5 rounded">v2.4.2</span>
           </div>
           <div id="header-repo-label" class="text-[11px] text-slate-400 truncate">GitHub: 検出中...</div>
         </div>
@@ -2786,54 +3111,120 @@
     // =========================================================================
     // 10.7. MEDIEVAL LOADER, DARK MODE & BOTTOM NAVIGATION (NEW in v2.4)
     // =========================================================================
-    const MEDIEVAL_QUOTES = [
-      '因果の鎖を繋ぎ、論述の王座を射止めよ',
-      '鉄と血ではなく、因果（青）と対比（緑）で語れ',
-      '過去を制する者が、現在と未来の扉を開く',
-      '30秒の口頭再現が、本番240字の剣を研ぐ',
-      '歴史は繰り返さないが、韻を踏む'
-    ];
     let loaderTimers = [];
+    let emberAnimFrame = null;
+
+    function stopEmberCanvas() {
+      if (emberAnimFrame !== null) {
+        cancelAnimationFrame(emberAnimFrame);
+        emberAnimFrame = null;
+      }
+    }
+
+    function startEmberCanvas() {
+      stopEmberCanvas();
+      const canvas = document.getElementById('loader-embers-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      canvas.width = Math.floor(w * dpr);
+      canvas.height = Math.floor(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const particles = [];
+      const count = Math.min(75, Math.max(36, Math.floor(w / 10)));
+      for (let i = 0; i < count; i++) {
+        particles.push({
+          x: Math.random() * w,
+          y: h * (0.45 + Math.random() * 0.6),
+          r: 0.8 + Math.random() * 2.4,
+          vx: (Math.random() - 0.55) * 0.65,
+          vy: -(0.6 + Math.random() * 1.9),
+          alpha: 0.25 + Math.random() * 0.75,
+          hue: Math.random() < 0.55 ? '239,68,68' : (Math.random() < 0.6 ? '249,115,22' : '253,224,71'),
+          wobble: Math.random() * Math.PI * 2
+        });
+      }
+
+      function tick() {
+        const loader = document.getElementById('medieval-loader');
+        if (!loader || loader.classList.contains('loader-hidden')) {
+          stopEmberCanvas();
+          return;
+        }
+        ctx.clearRect(0, 0, w, h);
+
+        // Soft pulsing bottom flame haze
+        const hazeGrad = ctx.createRadialGradient(w * 0.5, h * 0.98, 10, w * 0.5, h * 0.96, h * 0.36);
+        hazeGrad.addColorStop(0, 'rgba(220, 38, 38, 0.34)');
+        hazeGrad.addColorStop(0.5, 'rgba(153, 27, 27, 0.14)');
+        hazeGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        ctx.fillStyle = hazeGrad;
+        ctx.fillRect(0, h * 0.55, w, h * 0.45);
+
+        for (let i = 0; i < particles.length; i++) {
+          const p = particles[i];
+          p.wobble += 0.04;
+          p.x += p.vx + Math.sin(p.wobble) * 0.35;
+          p.y += p.vy;
+          p.alpha -= 0.0045;
+          if (p.y < h * 0.05 || p.alpha <= 0.02) {
+            p.x = w * (0.12 + Math.random() * 0.76);
+            p.y = h * (0.86 + Math.random() * 0.16);
+            p.alpha = 0.45 + Math.random() * 0.55;
+            p.r = 0.8 + Math.random() * 2.4;
+          }
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(${p.hue}, ${Math.max(0, p.alpha).toFixed(2)})`;
+          ctx.shadowBlur = 8;
+          ctx.shadowColor = `rgba(${p.hue}, 0.85)`;
+          ctx.fill();
+        }
+        ctx.shadowBlur = 0;
+        emberAnimFrame = requestAnimationFrame(tick);
+      }
+      emberAnimFrame = requestAnimationFrame(tick);
+    }
 
     function startMedievalLoader(forcePlay = false) {
       const el = document.getElementById('medieval-loader');
       if (!el) return;
       if (!forcePlay && state.prefs.showLoader === false) {
         el.classList.add('loader-hidden');
+        stopEmberCanvas();
         return;
       }
       loaderTimers.forEach(t => clearTimeout(t));
       loaderTimers = [];
 
-      const quoteEl = document.getElementById('loader-quote');
       const barEl = document.getElementById('loader-progress-bar');
-      const statusEl = document.getElementById('loader-status-text');
-      if (quoteEl) {
-        quoteEl.textContent = MEDIEVAL_QUOTES[Math.floor(Math.random() * MEDIEVAL_QUOTES.length)];
-      }
-      if (barEl) barEl.style.width = '18%';
-      if (statusEl) statusEl.textContent = 'UNROLLING SCROLLS...';
+      if (barEl) barEl.style.width = '14%';
 
       el.classList.remove('loader-hidden');
+      startEmberCanvas();
 
       loaderTimers.push(setTimeout(() => {
-        if (barEl) barEl.style.width = '62%';
-        if (statusEl) statusEl.textContent = 'FORGING CHRONICLES...';
-      }, 420));
+        if (barEl) barEl.style.width = '64%';
+      }, 450));
 
       loaderTimers.push(setTimeout(() => {
         if (barEl) barEl.style.width = '100%';
-        if (statusEl) statusEl.textContent = 'REALM READY';
-      }, 1150));
+      }, 1250));
 
       loaderTimers.push(setTimeout(() => {
         dismissMedievalLoader();
-      }, 1750));
+      }, 1900));
     }
 
     function dismissMedievalLoader() {
       loaderTimers.forEach(t => clearTimeout(t));
       loaderTimers = [];
+      stopEmberCanvas();
       const el = document.getElementById('medieval-loader');
       if (el) el.classList.add('loader-hidden');
     }
