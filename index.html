@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="世界史論述" />
   <meta name="theme-color" content="#0f172a" />
-  <title>世界史 記述・論述演習スタジオ | v2.4.2</title>
+  <title>世界史 記述・論述演習スタジオ | v2.5</title>
   <!-- Early Dark Mode Init (Prevent Flash) -->
   <script>
     (function() {
@@ -577,7 +577,7 @@
         <div class="min-w-0">
           <div class="font-bold text-sm sm:text-base leading-tight truncate flex items-center gap-1.5">
             <span>世界史 記述スタジオ</span>
-            <span class="text-[10px] font-bold bg-amber-500/25 text-amber-200 border border-amber-400/30 px-1.5 py-0.5 rounded">v2.4.2</span>
+            <span class="text-[10px] font-bold bg-amber-500/25 text-amber-200 border border-amber-400/30 px-1.5 py-0.5 rounded">v2.5</span>
           </div>
           <div id="header-repo-label" class="text-[11px] text-slate-400 truncate">GitHub: 検出中...</div>
         </div>
@@ -633,6 +633,41 @@
       </button>
     </div>
 
+    <!-- Exam Countdown & Daily Quota Mission Strip (NEW in v2.5) -->
+    <section id="mission-bar" class="bg-gradient-to-r from-navy-900 via-slate-900 to-indigo-950 text-white rounded-2xl p-3.5 sm:p-4 border border-slate-700/80 shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div class="flex items-center justify-between sm:justify-start gap-3">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-amber-500/20 border border-amber-400/40 text-amber-300 flex items-center justify-center shrink-0">
+            <i class="fa-solid fa-hourglass-half text-sm"></i>
+          </div>
+          <div>
+            <div id="mission-exam-label" class="text-[10px] font-bold text-amber-300/90 tracking-wider uppercase">慶應入試まで</div>
+            <div class="flex items-baseline gap-1">
+              <span id="mission-days-left" class="text-xl font-black text-white font-mono">--</span>
+              <span class="text-xs font-bold text-slate-300">日</span>
+              <span id="mission-pace-pill" class="ml-1.5 text-[10px] font-bold px-1.5 py-0.5 rounded bg-indigo-500/30 border border-indigo-400/30 text-indigo-200">通常 1/3/7日</span>
+            </div>
+          </div>
+        </div>
+        <button onclick="openSettingsModal('github')" class="sm:hidden text-[11px] font-bold text-slate-300 hover:text-white px-2 py-1 rounded-lg bg-white/10">
+          目標変更
+        </button>
+      </div>
+
+      <div class="flex-1 sm:max-w-xs space-y-1.5">
+        <div class="flex items-center justify-between text-xs">
+          <span class="font-bold text-slate-200 flex items-center gap-1.5">
+            <i id="daily-goal-icon" class="fa-solid fa-fire text-amber-400"></i>
+            <span>今日のノルマ</span>
+          </span>
+          <span id="daily-goal-text" class="font-mono font-extrabold text-amber-300">0 / 15問</span>
+        </div>
+        <div class="w-full h-2 rounded-full bg-slate-800 border border-slate-700 overflow-hidden">
+          <div id="daily-goal-bar" class="h-full rounded-full bg-gradient-to-r from-amber-500 to-emerald-400 transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+    </section>
+
     <!-- Dashboard Stats (4 Cards) -->
     <section id="dashboard-stats" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3">
       <button onclick="quickFilter('all')" class="bg-white dark:bg-slate-900 rounded-2xl p-3.5 border border-slate-200 dark:border-slate-800 shadow-sm text-left hover:border-blue-300 dark:hover:border-blue-500 transition active:scale-[0.99]">
@@ -682,6 +717,58 @@
 
     <!-- ==================== LIST VIEW ==================== -->
     <section id="view-list" class="space-y-3.5 animate-fade-in">
+
+      <!-- Resume Saved Session Banner (NEW in v2.5) -->
+      <div id="resume-session-banner" class="hidden bg-gradient-to-r from-blue-600 to-indigo-600 text-white rounded-2xl p-3.5 shadow-md flex items-center justify-between gap-3 animate-fade-in">
+        <div class="min-w-0 flex-1">
+          <div class="flex items-center gap-1.5 text-[11px] font-bold text-blue-100">
+            <i class="fa-solid fa-rotate-right"></i>
+            <span>前回の連続演習を途中から再開</span>
+            <span id="resume-session-progress" class="px-1.5 py-0.5 rounded bg-white/20 text-white font-mono">1 / 1</span>
+          </div>
+          <div id="resume-session-title" class="text-xs sm:text-sm font-extrabold truncate mt-0.5">読み込み中...</div>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button onclick="resumeSavedSession()" class="px-3.5 py-2 rounded-xl bg-white text-blue-700 hover:bg-blue-50 text-xs font-extrabold shadow-sm flex items-center gap-1 transition active:scale-95">
+            <i class="fa-solid fa-play text-[10px]"></i>
+            <span>再開</span>
+          </button>
+          <button onclick="clearSavedSession(true)" title="途中再開を破棄" class="w-8 h-8 rounded-xl bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition">
+            <i class="fa-solid fa-xmark text-xs"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Lecture Progress Heatmap Accordion (NEW in v2.5) -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+        <button onclick="toggleHeatmapPanel()" class="w-full px-4 py-3 flex items-center justify-between gap-2 text-left hover:bg-slate-50 dark:hover:bg-slate-800/60 transition">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="w-7 h-7 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+              <i class="fa-solid fa-table-cells text-xs"></i>
+            </span>
+            <div class="min-w-0">
+              <div class="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-white flex items-center gap-1.5">
+                <span>講別 進捗ヒートマップ（第1〜28講）</span>
+                <span id="heatmap-overall-pct" class="text-[11px] font-extrabold px-1.5 py-0.5 rounded-md bg-emerald-100 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300">0%</span>
+              </div>
+              <div class="text-[11px] text-slate-400 truncate">タップで苦手な講だけをワンタップ絞り込み</div>
+            </div>
+          </div>
+          <i id="heatmap-chevron" class="fa-solid fa-chevron-down text-slate-400 text-xs transition-transform"></i>
+        </button>
+        <div id="heatmap-body" class="hidden px-3.5 pb-4 pt-1 border-t border-slate-100 dark:border-slate-800 space-y-3 animate-fade-in">
+          <div class="flex items-center justify-between text-[11px] text-slate-500">
+            <div class="flex items-center gap-2.5">
+              <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-500 inline-block"></span>習得</span>
+              <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-rose-500 inline-block"></span>×要復習</span>
+              <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-slate-200 dark:bg-slate-700 inline-block"></span>未演習</span>
+            </div>
+            <button id="btn-clear-lecture-in-map" onclick="setLectureFilter('ALL')" class="hidden text-blue-600 dark:text-blue-400 font-bold hover:underline">講選択を解除</button>
+          </div>
+          <div id="heatmap-grid-container" class="space-y-3"></div>
+        </div>
+      </div>
+
       <!-- Search & Filter Box -->
       <div class="bg-white dark:bg-slate-900 rounded-2xl p-3.5 sm:p-4 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
 
@@ -714,6 +801,11 @@
               <span>指定語句特訓</span>
               <span class="preset-count text-[10px] px-1.5 py-0.5 rounded-full bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300" data-preset-cnt="designated">0</span>
             </button>
+            <button data-preset="swamp" onclick="setPresetFilter('swamp')" class="preset-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 shrink-0 flex items-center gap-1.5 transition">
+              <i class="fa-solid fa-skull text-[11px] text-rose-500"></i>
+              <span>沼問題（×2回〜）</span>
+              <span class="preset-count text-[10px] px-1.5 py-0.5 rounded-full bg-rose-100 dark:bg-rose-950/70 text-rose-700 dark:text-rose-300" data-preset-cnt="swamp">0</span>
+            </button>
             <button data-preset="modern" onclick="setPresetFilter('modern')" class="preset-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 shrink-0 flex items-center gap-1.5 transition">
               <span>完成（15〜28講）</span>
               <span class="preset-count text-[10px] px-1.5 py-0.5 rounded-full bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300" data-preset-cnt="modern">0</span>
@@ -723,6 +815,15 @@
               <span class="preset-count text-[10px] px-1.5 py-0.5 rounded-full bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300" data-preset-cnt="premodern">0</span>
             </button>
           </div>
+        </div>
+
+        <!-- Active Lecture Filter Chip (shown when selected from Heatmap) -->
+        <div id="active-lecture-chip" class="hidden flex items-center justify-between gap-2 px-3 py-1.5 rounded-xl bg-blue-50 dark:bg-blue-950/50 border border-blue-200 dark:border-blue-800 text-xs">
+          <span class="font-bold text-blue-800 dark:text-blue-300 flex items-center gap-1.5">
+            <i class="fa-solid fa-book-open"></i>
+            <span id="active-lecture-chip-text">講フィルタ</span>
+          </span>
+          <button onclick="setLectureFilter('ALL')" class="text-blue-600 dark:text-blue-400 hover:underline font-extrabold">解除 ×</button>
         </div>
 
         <div class="relative">
@@ -759,6 +860,7 @@
             <option value="unattempted">未演習のみ</option>
             <option value="x">× 要復習のみ</option>
             <option value="mastered">習得済み (○ / ◎)</option>
+            <option value="swamp">沼問題（×2回以上）</option>
             <option value="has_memo">マイメモありのみ</option>
           </select>
         </div>
@@ -818,6 +920,8 @@
             <span id="p-tier" class="px-2 py-0.5 rounded-md text-xs font-extrabold">SS</span>
             <span id="p-limit" class="text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 px-2 py-0.5 rounded-md">100字</span>
             <span id="p-status-badge" class="text-xs font-bold px-2 py-0.5 rounded-md bg-slate-100 text-slate-500">未演習</span>
+            <span id="p-designated-badge" class="hidden text-xs font-extrabold px-2 py-0.5 rounded-md bg-rose-100 dark:bg-rose-950/70 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800"><i class="fa-solid fa-asterisk mr-1 text-[10px]"></i><span id="p-designated-badge-text">指定語句</span></span>
+            <span id="p-swamp-badge" class="hidden text-xs font-extrabold px-2 py-0.5 rounded-md bg-purple-100 dark:bg-purple-950/70 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-800"><i class="fa-solid fa-skull mr-1 text-[10px]"></i><span id="p-swamp-badge-text">沼 ×2</span></span>
             <span id="p-memo-badge" class="hidden text-xs font-bold px-2 py-0.5 rounded-md bg-amber-100 text-amber-800"><i class="fa-solid fa-note-sticky mr-1"></i>メモあり</span>
           </div>
           <div id="p-next-review" class="text-[11px] font-medium text-slate-400"></div>
@@ -949,8 +1053,34 @@
       <!-- ==================== ANSWER & SCORING PANEL ==================== -->
       <div id="answer-section" class="hidden space-y-3.5 animate-fade-in">
 
+        <!-- Dedicated Required Designated Words Check Card (NEW in v2.5) -->
+        <div id="designated-check-card" class="hidden bg-rose-50/70 dark:bg-rose-950/30 rounded-2xl p-4 sm:p-5 border-2 border-rose-300 dark:border-rose-800 shadow-sm space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-extrabold text-rose-800 dark:text-rose-200 flex items-center gap-1.5">
+                <i class="fa-solid fa-circle-exclamation text-rose-600 dark:text-rose-400"></i>
+                <span>指定語句チェック（絶対必須）</span>
+              </h2>
+              <p id="designated-underline-note" class="hidden text-[11px] font-bold text-rose-700 dark:text-rose-300 mt-0.5">
+                <i class="fa-solid fa-underline mr-1"></i>本番答案では使用した指定語句に下線を引き忘れずに！
+              </p>
+            </div>
+            <div class="flex items-center gap-2">
+              <span id="designated-score-badge" class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-rose-100 dark:bg-rose-900/70 text-rose-700 dark:text-rose-200">0 / 0語</span>
+              <button onclick="selectAllDesignated()" class="text-[11px] font-bold text-rose-700 dark:text-rose-300 hover:underline">全達成</button>
+            </div>
+          </div>
+
+          <div id="designated-chips" class="flex flex-wrap gap-2"></div>
+
+          <div id="designated-missing-alert" class="hidden text-xs font-extrabold px-3 py-2 rounded-xl bg-rose-600 text-white flex items-center gap-2 shadow-sm">
+            <i class="fa-solid fa-triangle-exclamation"></i>
+            <span id="designated-missing-alert-text">指定語句に未達があります！</span>
+          </div>
+        </div>
+
         <!-- Interactive Keyword Checklist (Tap for Oral / Smart Fuzzy Auto+Tap for Write) -->
-        <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
+        <div id="regular-kw-card" class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h2 class="text-sm font-extrabold text-slate-900 dark:text-white flex items-center gap-1.5">
@@ -1051,7 +1181,10 @@
         <!-- Spaced Repetition Grade Recording -->
         <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
           <div class="flex items-center justify-between gap-2">
-            <h2 class="text-sm font-extrabold text-slate-900 dark:text-white">復習ログを記録（分散復習）</h2>
+            <div class="flex items-center gap-2 flex-wrap">
+              <h2 class="text-sm font-extrabold text-slate-900 dark:text-white">復習ログを記録</h2>
+              <span id="grade-pace-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800">通常 1/3/7日</span>
+            </div>
             <label class="flex items-center gap-1.5 cursor-pointer select-none">
               <input id="chk-auto-next" type="checkbox" checked onchange="saveAutoNextPref()" class="w-4 h-4 rounded accent-blue-600" />
               <span class="text-xs font-semibold text-slate-600 dark:text-slate-300">記録後に自動で次へ</span>
@@ -1063,21 +1196,21 @@
               class="py-3 px-2 rounded-xl border-2 border-rose-200 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/50 hover:bg-rose-100 dark:hover:bg-rose-900/60 text-rose-700 dark:text-rose-300 font-extrabold text-xs sm:text-sm flex flex-col items-center gap-0.5 transition active:scale-95">
               <span class="text-lg">×</span>
               <span>要復習</span>
-              <span class="text-[10px] font-semibold opacity-75">翌日復習</span>
+              <span id="grade-label-x" class="text-[10px] font-semibold opacity-75">翌日復習</span>
             </button>
 
             <button id="grade-btn-o" onclick="recordGrade('o')"
               class="py-3 px-2 rounded-xl border-2 border-blue-200 dark:border-blue-800 bg-blue-50 dark:bg-blue-950/50 hover:bg-blue-100 dark:hover:bg-blue-900/60 text-blue-700 dark:text-blue-300 font-extrabold text-xs sm:text-sm flex flex-col items-center gap-0.5 transition active:scale-95">
               <span class="text-lg">○</span>
               <span>再現OK</span>
-              <span class="text-[10px] font-semibold opacity-75">3日後復習</span>
+              <span id="grade-label-o" class="text-[10px] font-semibold opacity-75">3日後復習</span>
             </button>
 
             <button id="grade-btn-oo" onclick="recordGrade('oo')"
               class="py-3 px-2 rounded-xl border-2 border-emerald-200 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/50 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 text-emerald-700 dark:text-emerald-300 font-extrabold text-xs sm:text-sm flex flex-col items-center gap-0.5 transition active:scale-95">
               <span class="text-lg">◎</span>
               <span>完璧</span>
-              <span class="text-[10px] font-semibold opacity-75">7日後復習</span>
+              <span id="grade-label-oo" class="text-[10px] font-semibold opacity-75">7日後復習</span>
             </button>
           </div>
         </div>
@@ -1281,6 +1414,43 @@
           <button onclick="clearQuestionCache()" class="w-full py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold text-xs">
             キャッシュをクリアして再取得
           </button>
+        </div>
+
+        <!-- Pre-Exam Study Pace, Daily Goal & Countdown Settings (NEW in v2.5) -->
+        <div class="pt-3 border-t border-slate-200 dark:border-slate-700 space-y-2.5">
+          <div class="font-extrabold text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
+            <i class="fa-solid fa-gauge-high text-indigo-500"></i>
+            <span>直前期・復習ペース設定</span>
+          </div>
+
+          <div class="space-y-1">
+            <label class="font-bold text-slate-700 dark:text-slate-300 block">分散復習の間隔モード</label>
+            <select id="cfg-review-pace" onchange="saveStudySettings()"
+              class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 text-xs font-bold">
+              <option value="normal">通常モード（× 翌日 / ○ 3日後 / ◎ 7日後）</option>
+              <option value="pre_exam">直前期モード（× 翌日 / ○ 2日後 / ◎ 4日後）</option>
+              <option value="final">超直前モード（× 当日 / ○ 翌日 / ◎ 2日後）</option>
+            </select>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="font-bold text-slate-700 dark:text-slate-300 block mb-1">1日の目標（問）</label>
+              <input id="cfg-daily-goal" type="number" min="1" max="100" value="15" onchange="saveStudySettings()"
+                class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 text-sm" />
+            </div>
+            <div>
+              <label class="font-bold text-slate-700 dark:text-slate-300 block mb-1">目標入試日</label>
+              <input id="cfg-exam-date" type="date" value="2027-02-13" onchange="saveStudySettings()"
+                class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 text-xs" />
+            </div>
+          </div>
+
+          <div>
+            <label class="font-bold text-slate-700 dark:text-slate-300 block mb-1">カウントダウン表記</label>
+            <input id="cfg-exam-label" type="text" value="慶應入試まで" onchange="saveStudySettings()"
+              class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 text-xs" />
+          </div>
         </div>
 
         <!-- Display & Medieval Loader Settings (NEW in v2.4) -->
@@ -1502,7 +1672,9 @@
       CUSTOM: 'wh_studio_custom_questions_v21',
       CONFIG: 'wh_studio_repo_config_v21',
       PREFS: 'wh_studio_prefs_v21',
-      MEMOS: 'wh_studio_memos_v23'
+      MEMOS: 'wh_studio_memos_v23',
+      SESSION: 'wh_studio_session_v25',
+      DAILY: 'wh_studio_daily_v25'
     };
 
     const state = {
@@ -1510,24 +1682,40 @@
       customQuestions: [],
       allQuestions: [],
       progress: {},
-      memos: {},             // NEW in v2.3: { [id]: "user memo text" }
+      memos: {},             // { [id]: "user memo text" }
+      dailyLog: {},          // NEW in v2.5: { "YYYY-MM-DD": count }
+      savedSession: null,    // NEW in v2.5: { queue, queueIndex, label, updatedAt }
       config: { owner: '', repo: '', branch: 'main' },
       cacheMeta: null,
-      prefs: { autoNext: true, theme: null, showLoader: true },
+      prefs: {
+        autoNext: true,
+        theme: null,
+        showLoader: true,
+        reviewPace: 'normal', // 'normal' | 'pre_exam' | 'final'
+        dailyGoal: 15,
+        examDate: '2027-02-13',
+        examLabel: '慶應入試まで'
+      },
 
       // Filters
-      presetFilter: 'ALL',   // NEW in v2.2: 'ALL'|'keio_econ'|'keio_law'|'designated'|'modern'|'premodern'
+      presetFilter: 'ALL',   // 'ALL'|'keio_econ'|'keio_law'|'designated'|'swamp'|'modern'|'premodern'
+      lectureFilter: 'ALL',  // NEW in v2.5: 'ALL' or lecture group key
       tierFilter: 'ALL',
+      heatmapOpen: false,
 
       // Practice Queue & Current Item
       queue: [],
       queueIndex: 0,
+      sessionLabel: '',
       currentQuestion: null,
       practiceMode: 'oral',
       answerRevealed: false,
-      hintStage: 0,          // NEW in v2.2: 0=none, 1=blue, 2=blue+green
+      hintStage: 0,
       checkedKeywords: new Set(),
-      fuzzyMatchedMap: new Map(), // NEW in v2.2: idx -> matched alias/label
+      checkedDesignated: new Set(), // NEW in v2.5
+      regularKeywords: [],          // NEW in v2.5: non-designated keywords
+      fuzzyMatchedMap: new Map(),
+      designatedFuzzyMap: new Map()
 
       // Timers
       oralDuration: 30,
@@ -1684,6 +1872,91 @@
       return { matched: false, via: null };
     }
 
+    // =========================================================================
+    // 3.5. DESIGNATED WORDS PARSER, REVIEW PACES & LECTURE CATALOG (NEW in v2.5)
+    // =========================================================================
+    const REVIEW_PACES = {
+      normal:   { name: '通常',   short: '通常 1/3/7日',   x: 1, o: 3, oo: 7, xLbl: '翌日復習', oLbl: '3日後復習', ooLbl: '7日後復習' },
+      pre_exam: { name: '直前期', short: '直前期 1/2/4日', x: 1, o: 2, oo: 4, xLbl: '翌日復習', oLbl: '2日後復習', ooLbl: '4日後復習' },
+      final:    { name: '超直前', short: '超直前 0/1/2日', x: 0, o: 1, oo: 2, xLbl: '当日復習', oLbl: '翌日復習',  ooLbl: '2日後復習' }
+    };
+
+    const LECTURE_GROUPS = [
+      { key: 'kiso-01-02',  series: '基礎', title: '第1・2講',   sub: 'オリエント・ギリシア' },
+      { key: 'kiso-03-04',  series: '基礎', title: '第3・4講',   sub: '地中海・南/東南アジア' },
+      { key: 'kiso-05-06',  series: '基礎', title: '第5・6講',   sub: '東アジアの形成・発展' },
+      { key: 'kiso-07-08',  series: '基礎', title: '第7・8講',   sub: '東アジアの展開・成熟' },
+      { key: 'kiso-09-10',  series: '基礎', title: '第9・10講',  sub: 'イスラーム・中世欧州' },
+      { key: 'kiso-11-12',  series: '基礎', title: '第11・12講', sub: '中世発展・近世欧州' },
+      { key: 'kiso-13-14',  series: '基礎', title: '第13・14講', sub: '16〜18c欧州・米独立' },
+      { key: 'kawai-15-16', series: '完成', title: '第15・16講', sub: '近代欧州・19c欧米①' },
+      { key: 'kawai-17-18', series: '完成', title: '第17・18講', sub: '19c欧米②③' },
+      { key: 'kawai-19-20', series: '完成', title: '第19・20講', sub: '欧米進出とAA①②' },
+      { key: 'kawai-21-22', series: '完成', title: '第21・22講', sub: '帝国主義・WWI' },
+      { key: 'kawai-23-24', series: '完成', title: '第23・24講', sub: '露革命・戦間期AA' },
+      { key: 'kawai-25-26', series: '完成', title: '第25・26講', sub: '世界恐慌・WWII・現代①' },
+      { key: 'kawai-27-28', series: '完成', title: '第27・28講', sub: '現代の世界②③' },
+      { key: 'other',       series: '厳選', title: '慶應・自作', sub: '内蔵8問・自作問題' }
+    ];
+
+    function getLectureKey(q) {
+      const id = (q && q.id) ? String(q.id) : '';
+      for (const g of LECTURE_GROUPS) {
+        if (g.key !== 'other' && id.startsWith(g.key + '-')) return g.key;
+      }
+      const tags = Array.isArray(q.tags) ? q.tags : [];
+      for (const g of LECTURE_GROUPS) {
+        if (g.key !== 'other' && tags.includes(g.title)) return g.key;
+      }
+      return 'other';
+    }
+
+    function getActivePace() {
+      return REVIEW_PACES[state.prefs.reviewPace] || REVIEW_PACES.normal;
+    }
+
+    function getMissCount(rec) {
+      if (!rec) return 0;
+      if (typeof rec.missCount === 'number') return rec.missCount;
+      return rec.grade === 'x' ? 1 : 0;
+    }
+
+    function isSwampQuestion(qId) {
+      return getMissCount(state.progress[qId]) >= 2;
+    }
+
+    function extractDesignatedWords(prompt) {
+      if (!prompt) return [];
+      const words = [];
+      const bracketMatch = prompt.match(/［([^］]+)］/);
+      if (bracketMatch) {
+        const raw = bracketMatch[1].trim();
+        raw.split(/[\s　、,]+/).forEach(p => {
+          const t = p.trim();
+          if (t) words.push(t);
+        });
+      } else {
+        const quoteMatch = prompt.match(/「([^」]+)」の語を用/);
+        if (quoteMatch && quoteMatch[1].trim()) {
+          words.push(quoteMatch[1].trim());
+        }
+        const inlineMatch = prompt.match(/[、。]([^。]+?)(?:という言葉を使|の\d+語を使|という\d+語を用)/);
+        if (inlineMatch) {
+          const chunks = inlineMatch[1].split('、').map(c => c.trim()).filter(Boolean);
+          let cleaned = [];
+          chunks.forEach(c => {
+            if (/(について|を|は|において|に関して)$/.test(c)) {
+              cleaned = [];
+            } else {
+              cleaned.push(c);
+            }
+          });
+          words.push(...cleaned);
+        }
+      }
+      return words;
+    }
+
     let toastTimer = null;
     function showToast(msg, type = 'success') {
       const el = document.getElementById('toast');
@@ -1771,11 +2044,23 @@
       } catch (e) { state.customQuestions = []; }
 
       try {
+        state.dailyLog = JSON.parse(localStorage.getItem(KEYS.DAILY) || '{}');
+      } catch (e) { state.dailyLog = {}; }
+
+      try {
+        state.savedSession = JSON.parse(localStorage.getItem(KEYS.SESSION) || 'null');
+      } catch (e) { state.savedSession = null; }
+
+      try {
         const prefs = JSON.parse(localStorage.getItem(KEYS.PREFS) || 'null');
         if (prefs) {
           if (typeof prefs.autoNext === 'boolean') state.prefs.autoNext = prefs.autoNext;
           if (prefs.theme === 'dark' || prefs.theme === 'light') state.prefs.theme = prefs.theme;
           if (typeof prefs.showLoader === 'boolean') state.prefs.showLoader = prefs.showLoader;
+          if (prefs.reviewPace && REVIEW_PACES[prefs.reviewPace]) state.prefs.reviewPace = prefs.reviewPace;
+          if (Number(prefs.dailyGoal) > 0) state.prefs.dailyGoal = Number(prefs.dailyGoal);
+          if (typeof prefs.examDate === 'string' && prefs.examDate) state.prefs.examDate = prefs.examDate;
+          if (typeof prefs.examLabel === 'string' && prefs.examLabel) state.prefs.examLabel = prefs.examLabel;
         }
       } catch (e) {}
 
@@ -1784,6 +2069,7 @@
       const chkLoader = document.getElementById('chk-medieval-loader');
       if (chkLoader) chkLoader.checked = state.prefs.showLoader;
       applyThemeUI();
+      applyReviewPaceUI();
 
       try {
         const cached = JSON.parse(localStorage.getItem(KEYS.CACHE) || 'null');
@@ -1812,7 +2098,10 @@
       state.allQuestions = Array.from(map.values());
       populateTagDropdown();
       updateDashboardStats();
+      updateMissionBar();
       updatePresetCounts();
+      renderLectureHeatmap();
+      renderResumeBanner();
       renderQuestionList();
       renderCustomPreview();
     }
@@ -1832,7 +2121,10 @@
         green: String(q.green || ''),
         red: String(q.red || ''),
         modelAnswer: String(q.modelAnswer || ''),
-        _source: source
+        _source: source,
+        _designated: extractDesignatedWords(String(q.prompt || '')),
+        _requiresUnderline: /下線を引/.test(String(q.prompt || '')),
+        _lectureKey: getLectureKey(q)
       };
     }
 
@@ -1974,6 +2266,7 @@
       keio_econ:  { desc: '16世紀以降の近世〜現代・経済/貿易/税制史（慶應経済出題範囲）' },
       keio_law:   { desc: 'SSランク＋法・国際機構・主権国家・海域交易・中東・中国史' },
       designated: { desc: '指定語句ありの論述問題のみ抽出' },
+      swamp:      { desc: '累計×が2回以上の「沼問題」を重点撃破' },
       modern:     { desc: '完成シリーズ（第15〜28講：近代〜現代）中心' },
       premodern:  { desc: '基礎シリーズ（第1〜14講：古代〜近世）中心' }
     };
@@ -1985,8 +2278,13 @@
       const fullStr = `${q.title} ${tagStr}`;
 
       if (preset === 'designated') {
+        if (q._designated && q._designated.length > 0) return true;
         if (q.tags.includes('指定語句')) return true;
         return /(下線を引|語句を(すべ|全|使|用)|用語を(すべ|全|使|用)|言葉を使|語群の語|2語を用|3語を用|次の\d+語)/.test(q.prompt);
+      }
+
+      if (preset === 'swamp') {
+        return isSwampQuestion(q.id);
       }
 
       if (preset === 'modern') {
@@ -2028,7 +2326,7 @@
     }
 
     function updatePresetCounts() {
-      const presets = ['ALL', 'keio_econ', 'keio_law', 'designated', 'modern', 'premodern'];
+      const presets = ['ALL', 'keio_econ', 'keio_law', 'designated', 'swamp', 'modern', 'premodern'];
       presets.forEach(p => {
         const cnt = state.allQuestions.filter(q => matchesPreset(q, p)).length;
         const el = document.querySelector(`[data-preset-cnt="${p}"]`);
@@ -2121,6 +2419,8 @@
       showListView();
       const statusSel = document.getElementById('filter-status');
       if (type === 'all') {
+        state.lectureFilter = 'ALL';
+        updateLectureFilterUI();
         setPresetFilter('ALL');
         setTierFilter('ALL');
         document.getElementById('filter-tag').value = 'ALL';
@@ -2145,6 +2445,7 @@
       const statusVal = document.getElementById('filter-status').value;
 
       return state.allQuestions.filter(q => {
+        if (state.lectureFilter !== 'ALL' && q._lectureKey !== state.lectureFilter) return false;
         if (!matchesPreset(q, state.presetFilter)) return false;
         if (state.tierFilter !== 'ALL' && q.tier !== state.tierFilter) return false;
         if (tagVal !== 'ALL' && !q.tags.includes(tagVal)) return false;
@@ -2154,6 +2455,7 @@
         if (statusVal === 'todo' && rec && rec.grade !== 'x') return false;
         if (statusVal === 'unattempted' && rec) return false;
         if (statusVal === 'x' && (!rec || rec.grade !== 'x')) return false;
+        if (statusVal === 'swamp' && !isSwampQuestion(q.id)) return false;
         if (statusVal === 'mastered' && (!rec || (rec.grade !== 'o' && rec.grade !== 'oo'))) return false;
         const memoText = (state.memos[q.id] || '').trim();
         if (statusVal === 'has_memo' && !memoText) return false;
@@ -2203,6 +2505,13 @@
         const ts = getTierBadgeStyle(q.tier);
         const st = getStatusDisplay(q.id);
         const memoText = (state.memos[q.id] || '').trim();
+        const missCnt = getMissCount(state.progress[q.id]);
+        const swampBadge = missCnt >= 2
+          ? `<span class="px-1.5 py-0.5 rounded-md text-[10px] font-extrabold bg-purple-100 dark:bg-purple-950/70 text-purple-700 dark:text-purple-300"><i class="fa-solid fa-skull mr-0.5"></i>沼×${missCnt}</span>`
+          : '';
+        const desBadge = (q._designated && q._designated.length > 0)
+          ? `<span class="px-1.5 py-0.5 rounded-md text-[10px] font-extrabold bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-300 border border-rose-200/80 dark:border-rose-800">指定${q._designated.length}</span>`
+          : '';
         const memoBadge = memoText
           ? '<span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-amber-100 text-amber-800"><i class="fa-solid fa-note-sticky mr-0.5"></i>メモ</span>'
           : '';
@@ -2217,6 +2526,8 @@
               <div class="flex items-center gap-1.5">
                 <span class="px-2 py-0.5 rounded-md text-[11px] font-extrabold ${ts.badge}">${escapeHtml(q.tier)}</span>
                 <span class="text-xs font-bold text-slate-500">${q.limit}字</span>
+                ${desBadge}
+                ${swampBadge}
                 ${memoBadge}
               </div>
               <span class="px-2 py-0.5 rounded-md text-[11px] font-bold ${st.cls}">${st.label}</span>
@@ -2231,12 +2542,93 @@
     // =========================================================================
     // 6. CONTINUOUS QUEUE, PRACTICE VIEW & PROGRESSIVE HINTS (Step 2 Feature #4)
     // =========================================================================
+    function buildCurrentSessionLabel(shuffle = false) {
+      const parts = [];
+      if (state.lectureFilter !== 'ALL') {
+        const g = LECTURE_GROUPS.find(x => x.key === state.lectureFilter);
+        if (g) parts.push(g.title);
+      }
+      if (state.presetFilter !== 'ALL') {
+        const pBtn = document.querySelector(`[data-preset="${state.presetFilter}"]`);
+        if (pBtn) parts.push(pBtn.textContent.replace(/\d+$/, '').trim());
+      }
+      if (state.tierFilter !== 'ALL') parts.push(`Tier ${state.tierFilter}`);
+      if (shuffle) parts.push('シャッフル');
+      return parts.length > 0 ? parts.join(' / ') : '全範囲';
+    }
+
+    function saveCurrentSession() {
+      if (!state.queue || state.queue.length === 0) return;
+      state.savedSession = {
+        queue: state.queue,
+        queueIndex: state.queueIndex,
+        label: state.sessionLabel || '連続演習',
+        updatedAt: new Date().toISOString()
+      };
+      try {
+        localStorage.setItem(KEYS.SESSION, JSON.stringify(state.savedSession));
+      } catch (e) {}
+      renderResumeBanner();
+    }
+
+    function clearSavedSession(withToast = false) {
+      state.savedSession = null;
+      localStorage.removeItem(KEYS.SESSION);
+      renderResumeBanner();
+      if (withToast) showToast('途中再開データを破棄しました', 'info');
+    }
+
+    function renderResumeBanner() {
+      const banner = document.getElementById('resume-session-banner');
+      if (!banner) return;
+      const sess = state.savedSession;
+      if (!sess || !Array.isArray(sess.queue) || sess.queue.length === 0) {
+        banner.classList.add('hidden');
+        return;
+      }
+      const validIds = new Set(state.allQuestions.map(q => q.id));
+      const validQueue = sess.queue.filter(id => validIds.has(id));
+      if (validQueue.length === 0) {
+        banner.classList.add('hidden');
+        return;
+      }
+      const safeIdx = Math.min(Math.max(0, sess.queueIndex || 0), validQueue.length - 1);
+      const curQ = state.allQuestions.find(q => q.id === validQueue[safeIdx]);
+      document.getElementById('resume-session-progress').textContent = `${safeIdx + 1} / ${validQueue.length}問目`;
+      document.getElementById('resume-session-title').textContent =
+        `${sess.label ? `[${sess.label}] ` : ''}${curQ ? curQ.title : ''}`;
+      banner.classList.remove('hidden');
+    }
+
+    function resumeSavedSession() {
+      const sess = state.savedSession;
+      if (!sess || !Array.isArray(sess.queue) || sess.queue.length === 0) {
+        startContinuousSession(false);
+        return;
+      }
+      const validIds = new Set(state.allQuestions.map(q => q.id));
+      const validQueue = sess.queue.filter(id => validIds.has(id));
+      if (validQueue.length === 0) {
+        clearSavedSession(false);
+        startContinuousSession(false);
+        return;
+      }
+      state.queue = validQueue;
+      state.queueIndex = Math.min(Math.max(0, sess.queueIndex || 0), validQueue.length - 1);
+      state.sessionLabel = sess.label || '連続演習';
+      loadCurrentQuestion();
+      switchView('practice');
+      showToast(`${state.queueIndex + 1} / ${state.queue.length}問目から再開しました`, 'info');
+    }
+
     function openQuestionFromList(qId) {
       const filtered = getFilteredQuestions();
       state.queue = filtered.map(q => q.id);
       const idx = state.queue.indexOf(qId);
       state.queueIndex = idx >= 0 ? idx : 0;
+      state.sessionLabel = buildCurrentSessionLabel(false);
       loadCurrentQuestion();
+      saveCurrentSession();
       switchView('practice');
     }
 
@@ -2255,7 +2647,9 @@
       }
       state.queue = ids;
       state.queueIndex = 0;
+      state.sessionLabel = buildCurrentSessionLabel(shuffle);
       loadCurrentQuestion();
+      saveCurrentSession();
       switchView('practice');
       showToast(shuffle ? `シャッフル連続演習を開始（全${ids.length}問）` : `連続演習を開始（全${ids.length}問）`, 'info');
     }
@@ -2265,6 +2659,7 @@
       if (nextIdx < 0 || nextIdx >= state.queue.length) return;
       state.queueIndex = nextIdx;
       loadCurrentQuestion();
+      saveCurrentSession();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
@@ -2280,7 +2675,13 @@
       state.answerRevealed = false;
       state.hintStage = 0;
       state.checkedKeywords = new Set();
+      state.checkedDesignated = new Set();
       state.fuzzyMatchedMap = new Map();
+      state.designatedFuzzyMap = new Map();
+
+      const desList = q._designated || [];
+      const normDesSet = new Set(desList.map(normalizeText));
+      state.regularKeywords = q.keywords.filter(kw => !normDesSet.has(normalizeText(kw)));
 
       // Queue Progress
       document.getElementById('queue-progress-badge').textContent = `${state.queueIndex + 1} / ${state.queue.length}`;
@@ -2315,6 +2716,24 @@
       document.getElementById('hint-stage-green').classList.add('hidden');
       document.getElementById('hint-area').classList.remove('hidden');
       updateHintButtonUI();
+
+      // Designated & Swamp Badges in Practice Header
+      const pDesBadge = document.getElementById('p-designated-badge');
+      if (q._designated && q._designated.length > 0) {
+        document.getElementById('p-designated-badge-text').textContent =
+          q._requiresUnderline ? `指定語句 ${q._designated.length}語・下線` : `指定語句 ${q._designated.length}語`;
+        pDesBadge.classList.remove('hidden');
+      } else {
+        pDesBadge.classList.add('hidden');
+      }
+      const pSwampBadge = document.getElementById('p-swamp-badge');
+      const curMiss = getMissCount(state.progress[q.id]);
+      if (curMiss >= 2) {
+        document.getElementById('p-swamp-badge-text').textContent = `沼 ×${curMiss}`;
+        pSwampBadge.classList.remove('hidden');
+      } else {
+        pSwampBadge.classList.add('hidden');
+      }
 
       // Load Per-Question My Memo
       const savedMemo = state.memos[q.id] || '';
@@ -2541,18 +2960,38 @@
       if (!q) return;
       state.answerRevealed = true;
       state.checkedKeywords = new Set();
+      state.checkedDesignated = new Set();
       state.fuzzyMatchedMap = new Map();
+      state.designatedFuzzyMap = new Map();
 
-      // Hide pre-reveal hint boxes to avoid visual duplication with the full 3-color cards below
       document.getElementById('hint-area').classList.add('hidden');
       document.getElementById('pre-reveal-actions').classList.add('hidden');
 
-      // Smart Fuzzy Matching for write mode
       const userEssay = document.getElementById('write-answer').value || '';
+      const isWriteEval = state.practiceMode === 'write' && userEssay.trim().length > 0;
       const fuzzyNotes = [];
-      if (state.practiceMode === 'write' && userEssay.trim().length > 0) {
-        document.getElementById('kw-panel-title').textContent = '必須キーワード自動判定（表記揺れ自動吸収ON）';
-        q.keywords.forEach((kw, idx) => {
+      const desWords = q._designated || [];
+      const regWords = state.regularKeywords || [];
+
+      if (isWriteEval) {
+        document.getElementById('kw-panel-title').textContent =
+          desWords.length > 0 ? 'その他の必須キーワード自動判定' : '必須キーワード自動判定（表記揺れ自動吸収ON）';
+
+        desWords.forEach((dw, idx) => {
+          const res = checkKeywordMatch(userEssay, dw);
+          if (res.matched) {
+            state.checkedDesignated.add(idx);
+            if (res.via === 'normalized') {
+              state.designatedFuzzyMap.set(idx, '表記揺れ一致');
+              fuzzyNotes.push(`指定「${dw}」`);
+            } else if (res.via === 'alias') {
+              state.designatedFuzzyMap.set(idx, `別名「${res.aliasText}」で一致`);
+              fuzzyNotes.push(`指定「${dw}」←${res.aliasText}`);
+            }
+          }
+        });
+
+        regWords.forEach((kw, idx) => {
           const res = checkKeywordMatch(userEssay, kw);
           if (res.matched) {
             state.checkedKeywords.add(idx);
@@ -2566,7 +3005,8 @@
           }
         });
       } else {
-        document.getElementById('kw-panel-title').textContent = '口頭再現チェック（言えた語句をタップ）';
+        document.getElementById('kw-panel-title').textContent =
+          desWords.length > 0 ? 'その他の重要語句チェック（言えた語句をタップ）' : '口頭再現チェック（言えた語句をタップ）';
       }
 
       const fuzzyBox = document.getElementById('fuzzy-match-note');
@@ -2578,7 +3018,6 @@
         fuzzyBox.classList.add('hidden');
       }
 
-      // Render Model Answer & 3-Color Cards
       document.getElementById('p-model-answer').textContent = q.modelAnswer;
       document.getElementById('model-char-count').textContent = `（${q.modelAnswer.length}字）`;
 
@@ -2597,6 +3036,26 @@
       document.getElementById('answer-section').classList.remove('hidden');
     }
 
+    function toggleDesignatedCheck(idx) {
+      if (state.checkedDesignated.has(idx)) {
+        state.checkedDesignated.delete(idx);
+      } else {
+        state.checkedDesignated.add(idx);
+      }
+      renderKeywordChips();
+    }
+
+    function selectAllDesignated() {
+      const q = state.currentQuestion;
+      if (!q || !q._designated) return;
+      if (state.checkedDesignated.size === q._designated.length) {
+        state.checkedDesignated.clear();
+      } else {
+        q._designated.forEach((_, idx) => state.checkedDesignated.add(idx));
+      }
+      renderKeywordChips();
+    }
+
     function toggleKeywordCheck(idx) {
       if (state.checkedKeywords.has(idx)) {
         state.checkedKeywords.delete(idx);
@@ -2607,12 +3066,11 @@
     }
 
     function selectAllKeywords() {
-      const q = state.currentQuestion;
-      if (!q) return;
-      if (state.checkedKeywords.size === q.keywords.length) {
+      const regWords = state.regularKeywords || [];
+      if (state.checkedKeywords.size === regWords.length) {
         state.checkedKeywords.clear();
       } else {
-        q.keywords.forEach((_, idx) => state.checkedKeywords.add(idx));
+        regWords.forEach((_, idx) => state.checkedKeywords.add(idx));
       }
       renderKeywordChips();
     }
@@ -2620,33 +3078,93 @@
     function renderKeywordChips() {
       const q = state.currentQuestion;
       if (!q) return;
-      const container = document.getElementById('keyword-chips');
-      const total = q.keywords.length;
-      const hit = state.checkedKeywords.size;
-      const pct = total > 0 ? Math.round((hit / total) * 100) : 0;
 
-      container.innerHTML = q.keywords.map((kw, idx) => {
-        const checked = state.checkedKeywords.has(idx);
-        const fuzzyInfo = state.fuzzyMatchedMap.get(idx);
-        const cls = checked
-          ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm'
-          : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700';
-        const icon = checked ? 'fa-solid fa-check' : 'fa-regular fa-circle text-slate-300';
-        const fuzzyTag = (checked && fuzzyInfo)
-          ? `<span class="text-[9px] bg-white/25 px-1 rounded" title="${escapeHtml(fuzzyInfo)}">揺れOK</span>`
-          : '';
-        return `
-          <button onclick="toggleKeywordCheck(${idx})"
-            class="px-3 py-1.5 rounded-xl border text-xs sm:text-sm font-bold flex items-center gap-1.5 transition active:scale-95 ${cls}">
-            <i class="${icon} text-xs"></i>
-            <span>${escapeHtml(kw)}</span>
-            ${fuzzyTag}
-          </button>`;
-      }).join('');
+      const desWords = q._designated || [];
+      const regWords = state.regularKeywords || [];
+
+      const desCard = document.getElementById('designated-check-card');
+      const desTotal = desWords.length;
+      const desHit = state.checkedDesignated.size;
+      const desMissing = desTotal - desHit;
+
+      if (desTotal > 0) {
+        desCard.classList.remove('hidden');
+        document.getElementById('designated-underline-note').classList.toggle('hidden', !q._requiresUnderline);
+        document.getElementById('designated-chips').innerHTML = desWords.map((dw, idx) => {
+          const checked = state.checkedDesignated.has(idx);
+          const fuzzyInfo = state.designatedFuzzyMap.get(idx);
+          const cls = checked
+            ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm'
+            : 'bg-white dark:bg-slate-800 text-rose-700 dark:text-rose-300 border-rose-300 dark:border-rose-700 hover:bg-rose-50 dark:hover:bg-rose-950/50';
+          const icon = checked ? 'fa-solid fa-check' : 'fa-solid fa-xmark text-rose-400';
+          const fuzzyTag = (checked && fuzzyInfo)
+            ? `<span class="text-[9px] bg-white/25 px-1 rounded" title="${escapeHtml(fuzzyInfo)}">揺れOK</span>`
+            : '';
+          return `
+            <button onclick="toggleDesignatedCheck(${idx})"
+              class="px-3 py-1.5 rounded-xl border-2 text-xs sm:text-sm font-extrabold flex items-center gap-1.5 transition active:scale-95 ${cls}">
+              <i class="${icon} text-xs"></i>
+              <span>${escapeHtml(dw)}</span>
+              ${fuzzyTag}
+            </button>`;
+        }).join('');
+
+        const desBadge = document.getElementById('designated-score-badge');
+        desBadge.textContent = `${desHit} / ${desTotal}語`;
+        desBadge.className = desMissing === 0
+          ? 'text-xs font-extrabold px-2.5 py-1 rounded-full bg-emerald-100 dark:bg-emerald-900/70 text-emerald-700 dark:text-emerald-200'
+          : 'text-xs font-extrabold px-2.5 py-1 rounded-full bg-rose-100 dark:bg-rose-900/70 text-rose-700 dark:text-rose-200';
+
+        const alertEl = document.getElementById('designated-missing-alert');
+        if (desMissing > 0) {
+          document.getElementById('designated-missing-alert-text').textContent =
+            `指定語句が ${desMissing} 語未達です！本番では大幅減点対象（要復習×を推奨）`;
+          alertEl.classList.remove('hidden');
+        } else {
+          alertEl.classList.add('hidden');
+        }
+      } else {
+        desCard.classList.add('hidden');
+      }
+
+      const regCard = document.getElementById('regular-kw-card');
+      const regContainer = document.getElementById('keyword-chips');
+      const regTotal = regWords.length;
+      const regHit = state.checkedKeywords.size;
+
+      if (regTotal === 0 && desTotal > 0) {
+        regContainer.innerHTML = '<span class="text-xs text-slate-400">この問題の必須キーワードはすべて上の「指定語句」に含まれています。</span>';
+      } else {
+        regContainer.innerHTML = regWords.map((kw, idx) => {
+          const checked = state.checkedKeywords.has(idx);
+          const fuzzyInfo = state.fuzzyMatchedMap.get(idx);
+          const cls = checked
+            ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm'
+            : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700';
+          const icon = checked ? 'fa-solid fa-check' : 'fa-regular fa-circle text-slate-300';
+          const fuzzyTag = (checked && fuzzyInfo)
+            ? `<span class="text-[9px] bg-white/25 px-1 rounded" title="${escapeHtml(fuzzyInfo)}">揺れOK</span>`
+            : '';
+          return `
+            <button onclick="toggleKeywordCheck(${idx})"
+              class="px-3 py-1.5 rounded-xl border text-xs sm:text-sm font-bold flex items-center gap-1.5 transition active:scale-95 ${cls}">
+              <i class="${icon} text-xs"></i>
+              <span>${escapeHtml(kw)}</span>
+              ${fuzzyTag}
+            </button>`;
+        }).join('');
+      }
+      regCard.classList.remove('hidden');
+
+      const totalAll = desTotal + regTotal;
+      const hitAll = desHit + regHit;
+      const pct = totalAll > 0 ? Math.round((hitAll / totalAll) * 100) : 0;
 
       const badge = document.getElementById('kw-score-badge');
-      badge.textContent = `${hit} / ${total}語 (${pct}%)`;
-      if (pct === 100 && total > 0) {
+      badge.textContent = `合計 ${hitAll} / ${totalAll}語 (${pct}%)`;
+      if (desMissing > 0) {
+        badge.className = 'text-xs font-extrabold px-2.5 py-1 rounded-full bg-rose-100 text-rose-700';
+      } else if (pct === 100 && totalAll > 0) {
         badge.className = 'text-xs font-extrabold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700';
       } else if (pct >= 70) {
         badge.className = 'text-xs font-extrabold px-2.5 py-1 rounded-full bg-blue-100 text-blue-700';
@@ -2654,26 +3172,29 @@
         badge.className = 'text-xs font-extrabold px-2.5 py-1 rounded-full bg-rose-100 text-rose-700';
       }
 
-      // Highlight recommended grade button (factor in whether hints were used)
+      const pace = getActivePace();
       const recText = document.getElementById('recommended-grade-text');
       const bx = document.getElementById('grade-btn-x');
       const bo = document.getElementById('grade-btn-o');
       const boo = document.getElementById('grade-btn-oo');
       [bx, bo, boo].forEach(b => b.classList.remove('ring-4', 'ring-offset-1', 'ring-rose-400', 'ring-blue-400', 'ring-emerald-400'));
 
-      if (total > 0) {
+      if (totalAll > 0) {
         const usedHint = state.hintStage > 0;
-        if (pct === 100 && !usedHint) {
-          recText.textContent = 'ヒントなしで全キーワード達成！因果も滑らかなら「◎ 完璧（7日後）」がおすすめ';
+        if (desMissing > 0) {
+          recText.textContent = `指定語句が${desMissing}語未達のため「× 要復習（${pace.xLbl}）」を強く推奨します`;
+          bx.classList.add('ring-4', 'ring-offset-1', 'ring-rose-400');
+        } else if (pct === 100 && !usedHint) {
+          recText.textContent = `ヒントなしで全要素達成！因果も滑らかなら「◎ 完璧（${pace.ooLbl}）」がおすすめ`;
           boo.classList.add('ring-4', 'ring-offset-1', 'ring-emerald-400');
         } else if (pct === 100 && usedHint) {
-          recText.textContent = `全キーワード達成（ヒント${state.hintStage}参照あり）：自力再現確認のため「○ 再現OK（3日後）」がおすすめ`;
+          recText.textContent = `全要素達成（ヒント${state.hintStage}参照あり）：自力再現確認のため「○ 再現OK（${pace.oLbl}）」がおすすめ`;
           bo.classList.add('ring-4', 'ring-offset-1', 'ring-blue-400');
         } else if (pct >= 70) {
-          recText.textContent = `達成率${pct}%：骨格OKなら「○ 再現OK（3日後）」、重要語が抜けたなら「×」`;
+          recText.textContent = `達成率${pct}%：骨格OKなら「○ 再現OK（${pace.oLbl}）」、重要語が抜けたなら「×」`;
           bo.classList.add('ring-4', 'ring-offset-1', 'ring-blue-400');
         } else {
-          recText.textContent = `達成率${pct}%：重要要素が抜けているため「× 要復習（翌日）」がおすすめ`;
+          recText.textContent = `達成率${pct}%：重要要素が抜けているため「× 要復習（${pace.xLbl}）」がおすすめ`;
           bx.classList.add('ring-4', 'ring-offset-1', 'ring-rose-400');
         }
       }
@@ -2685,35 +3206,76 @@
 
       const userEssay = (document.getElementById('write-answer').value || '').trim();
       const userOutline = (document.getElementById('write-outline').value || '').trim();
-      const hitKws = q.keywords.filter((_, i) => state.checkedKeywords.has(i));
-      const missKws = q.keywords.filter((_, i) => !state.checkedKeywords.has(i));
+      const desWords = q._designated || [];
+      const regWords = state.regularKeywords || [];
+      const hitDes = desWords.filter((_, i) => state.checkedDesignated.has(i));
+      const missDes = desWords.filter((_, i) => !state.checkedDesignated.has(i));
+      const hitKws = regWords.filter((_, i) => state.checkedKeywords.has(i));
+      const missKws = regWords.filter((_, i) => !state.checkedKeywords.has(i));
 
-      let promptText = `以下の世界史論述問題を、慶應法・慶應経済・MARCH入試の採点基準で厳密に添削してください。\n`;
-      promptText += `【問題】${q.title}（制限字数: ${q.limit}字）\n${q.prompt}\n\n`;
+      let promptText = `以下の世界史論述問題を、慶應法・慶應経済・MARCH入試の採点基準で厳密に添削してください。
+`;
+      promptText += `【問題】${q.title}（制限字数: ${q.limit}字）
+${q.prompt}
+
+`;
 
       if (userEssay) {
-        promptText += `【自分の答案】（${userEssay.replace(/\n/g, '').length}字）\n${userEssay}\n\n`;
-        if (userOutline) promptText += `【構成メモ】\n${userOutline}\n\n`;
+        promptText += `【自分の答案】（${userEssay.replace(/
+/g, '').length}字）
+${userEssay}
+
+`;
+        if (userOutline) promptText += `【構成メモ】
+${userOutline}
+
+`;
+        if (desWords.length > 0 && missDes.length > 0) {
+          promptText += `※自動判定で未達の指定語句: ${missDes.join('、')}
+
+`;
+        }
       } else {
-        promptText += `【口頭再現の自己チェック結果】\n`;
-        promptText += `・言えた要素: ${hitKws.length ? hitKws.join('、') : 'なし'}\n`;
-        promptText += `・抜けた要素: ${missKws.length ? missKws.join('、') : 'なし'}\n`;
-        if (state.hintStage > 0) promptText += `・ヒント使用: 段階${state.hintStage}まで参照\n`;
-        promptText += `\n`;
+        promptText += `【口頭再現の自己チェック結果】
+`;
+        if (desWords.length > 0) {
+          promptText += `・指定語句（達成）: ${hitDes.length ? hitDes.join('、') : 'なし'}
+`;
+          promptText += `・指定語句（未達）: ${missDes.length ? missDes.join('、') : 'なし'}
+`;
+        }
+        promptText += `・その他言えた要素: ${hitKws.length ? hitKws.join('、') : 'なし'}
+`;
+        promptText += `・その他抜けた要素: ${missKws.length ? missKws.join('、') : 'なし'}
+`;
+        if (state.hintStage > 0) promptText += `・ヒント使用: 段階${state.hintStage}まで参照
+`;
+        promptText += `
+`;
       }
 
-      promptText += `【テキスト模範解答】\n${q.modelAnswer}\n\n`;
+      promptText += `【テキスト模範解答】
+${q.modelAnswer}
+
+`;
       const currentMemo = (state.memos[q.id] || '').trim();
       if (currentMemo) {
-        promptText += `【自分の注意メモ】\n${currentMemo}\n\n`;
+        promptText += `【自分の注意メモ】
+${currentMemo}
+
+`;
       }
-      promptText += `【添削してほしい点】\n`;
+      promptText += `【添削してほしい点】
+`;
       if (userEssay) {
-        promptText += `1. 10点満点での採点と、減点ポイント（要素漏れ・因果のねじれ・主語述語の不備・字数バランス）\n`;
-        promptText += `2. 自分の答案をベースにした満点レベルのブラッシュアップ案（${q.limit}字以内）\n`;
+        promptText += `1. 10点満点での採点と、減点ポイント（指定語句・要素漏れ・因果のねじれ・主語述語の不備・字数バランス）
+`;
+        promptText += `2. 自分の答案をベースにした満点レベルのブラッシュアップ案（${q.limit}字以内）
+`;
         promptText += `3. 慶應・MARCH本番で狙われやすい関連知識・すり替えの注意点（1〜2行）`;
       } else {
-        promptText += `1. 抜けた要素を忘れないための「30秒因果ストーリー（青→緑→赤）」のつなぎ方\n`;
+        promptText += `1. 抜けた要素を忘れないための「30秒因果ストーリー（青→緑→赤）」のつなぎ方
+`;
         promptText += `2. この問題から派生して慶應法・経済で狙われやすい関連論点（1〜2行）`;
       }
 
@@ -2734,27 +3296,47 @@
       const q = state.currentQuestion;
       if (!q) return;
 
-      const offset = grade === 'x' ? 1 : (grade === 'o' ? 3 : 7);
-      const prev = state.progress[q.id] || { count: 0 };
+      const pace = getActivePace();
+      const offset = grade === 'x' ? pace.x : (grade === 'o' ? pace.o : pace.oo);
+      const today = getTodayStr(0);
+      const prev = state.progress[q.id] || { count: 0, missCount: 0, streak: 0 };
+      const prevMiss = getMissCount(prev);
+      const newMiss = grade === 'x' ? prevMiss + 1 : prevMiss;
+      const newStreak = grade === 'x' ? 0 : (prev.streak || 0) + 1;
+
       state.progress[q.id] = {
         grade,
-        lastDate: getTodayStr(0),
+        lastDate: today,
         nextDate: getTodayStr(offset),
-        count: (prev.count || 0) + 1
+        count: (prev.count || 0) + 1,
+        missCount: newMiss,
+        streak: newStreak
       };
 
-      localStorage.setItem(KEYS.PROGRESS, JSON.stringify(state.progress));
-      updateDashboardStats();
+      state.dailyLog[today] = (state.dailyLog[today] || 0) + 1;
 
-      const labelMap = { x: '× 要復習（翌日）', o: '○ 再現OK（3日後）', oo: '◎ 完璧（7日後）' };
+      localStorage.setItem(KEYS.PROGRESS, JSON.stringify(state.progress));
+      localStorage.setItem(KEYS.DAILY, JSON.stringify(state.dailyLog));
+      updateDashboardStats();
+      updateMissionBar();
+      updatePresetCounts();
+      renderLectureHeatmap();
+
+      const labelMap = {
+        x:  `× 要復習（${pace.xLbl}）`,
+        o:  `○ 再現OK（${pace.oLbl}）`,
+        oo: `◎ 完璧（${pace.ooLbl}）`
+      };
 
       if (state.prefs.autoNext && state.queueIndex < state.queue.length - 1) {
         showToast(`${labelMap[grade]} を記録 → 次の問題へ`);
         state.queueIndex++;
         loadCurrentQuestion();
+        saveCurrentSession();
         window.scrollTo({ top: 0, behavior: 'smooth' });
       } else if (state.prefs.autoNext && state.queueIndex >= state.queue.length - 1) {
-        showToast(`${labelMap[grade]} を記録！キューの全${state.queue.length}問を完走しました`);
+        clearSavedSession(false);
+        showToast(`${labelMap[grade]} を記録！全${state.queue.length}問を完走しました`);
         showListView();
       } else {
         showToast(`${labelMap[grade]} を記録しました`);
@@ -2764,6 +3346,11 @@
         stEl.className = `text-xs font-bold px-2 py-0.5 rounded-md ${st.cls}`;
         document.getElementById('p-next-review').textContent =
           `次回復習: ${state.progress[q.id].nextDate}（演習${state.progress[q.id].count}回）`;
+        const pSwampBadge = document.getElementById('p-swamp-badge');
+        if (newMiss >= 2) {
+          document.getElementById('p-swamp-badge-text').textContent = `沼 ×${newMiss}`;
+          pSwampBadge.classList.remove('hidden');
+        }
       }
     }
 
@@ -2832,6 +3419,7 @@
       document.getElementById('view-practice').classList.toggle('hidden', viewName !== 'practice');
       document.getElementById('view-creator').classList.toggle('hidden', viewName !== 'creator');
       document.getElementById('dashboard-stats').classList.toggle('hidden', viewName === 'practice');
+      document.getElementById('mission-bar').classList.toggle('hidden', viewName === 'practice');
 
       const btn = document.getElementById('btn-toggle-creator');
       if (viewName === 'creator') {
@@ -2932,6 +3520,7 @@
         progress: state.progress || {},
         memos: state.memos || {},
         customQuestions: state.customQuestions || [],
+        dailyLog: state.dailyLog || {},
         prefs: state.prefs || { autoNext: true }
       };
     }
@@ -3009,11 +3598,27 @@
         state.customQuestions = Array.from(customMap.values());
       }
 
-      if (data.prefs && typeof data.prefs.autoNext === 'boolean') {
-        state.prefs.autoNext = data.prefs.autoNext;
+      if (data.dailyLog && typeof data.dailyLog === 'object') {
+        if (mode === 'replace') {
+          state.dailyLog = { ...data.dailyLog };
+        } else {
+          Object.entries(data.dailyLog).forEach(([day, cnt]) => {
+            const n = Number(cnt) || 0;
+            state.dailyLog[day] = Math.max(state.dailyLog[day] || 0, n);
+          });
+        }
+        localStorage.setItem(KEYS.DAILY, JSON.stringify(state.dailyLog));
+      }
+      if (data.prefs && typeof data.prefs === 'object') {
+        if (typeof data.prefs.autoNext === 'boolean') state.prefs.autoNext = data.prefs.autoNext;
+        if (data.prefs.reviewPace && REVIEW_PACES[data.prefs.reviewPace]) state.prefs.reviewPace = data.prefs.reviewPace;
+        if (Number(data.prefs.dailyGoal) > 0) state.prefs.dailyGoal = Number(data.prefs.dailyGoal);
+        if (typeof data.prefs.examDate === 'string' && data.prefs.examDate) state.prefs.examDate = data.prefs.examDate;
+        if (typeof data.prefs.examLabel === 'string' && data.prefs.examLabel) state.prefs.examLabel = data.prefs.examLabel;
         const chkAuto = document.getElementById('chk-auto-next');
         if (chkAuto) chkAuto.checked = state.prefs.autoNext;
         localStorage.setItem(KEYS.PREFS, JSON.stringify(state.prefs));
+        applyReviewPaceUI();
       }
 
       localStorage.setItem(KEYS.PROGRESS, JSON.stringify(state.progress));
@@ -3072,6 +3677,10 @@
       document.getElementById('cfg-owner').value = state.config.owner;
       document.getElementById('cfg-repo').value = state.config.repo;
       document.getElementById('cfg-branch').value = state.config.branch || 'main';
+      document.getElementById('cfg-review-pace').value = state.prefs.reviewPace || 'normal';
+      document.getElementById('cfg-daily-goal').value = state.prefs.dailyGoal || 15;
+      document.getElementById('cfg-exam-date').value = state.prefs.examDate || '2027-02-13';
+      document.getElementById('cfg-exam-label').value = state.prefs.examLabel || '慶應入試まで';
       document.getElementById('modal-cache-info').textContent = state.cacheMeta
         ? `最終同期: ${formatDateTime(state.cacheMeta.syncedAt)} / ${state.cacheMeta.fileCount}ファイル / ${state.cacheMeta.questionCount}問キャッシュ済`
         : 'まだキャッシュされていません（下のボタンで同期してください）';
@@ -3293,6 +3902,8 @@
       } else if (tab === 'practice') {
         if (state.currentQuestion && state.queue.length > 0) {
           switchView('practice');
+        } else if (state.savedSession && Array.isArray(state.savedSession.queue) && state.savedSession.queue.length > 0) {
+          resumeSavedSession();
         } else {
           startContinuousSession(false);
         }
@@ -3319,6 +3930,193 @@
       } else if (tab === 'settings') {
         openSettingsModal('github');
       }
+    }
+
+    // =========================================================================
+    // 10.8. MISSION BAR, LECTURE HEATMAP & PRE-EXAM PACE (NEW in v2.5)
+    // =========================================================================
+    function updateMissionBar() {
+      const today = getTodayStr(0);
+      const todayDone = state.dailyLog[today] || 0;
+      const goal = state.prefs.dailyGoal || 15;
+      const pct = Math.min(100, Math.round((todayDone / goal) * 100));
+
+      document.getElementById('mission-exam-label').textContent = state.prefs.examLabel || '慶應入試まで';
+
+      const targetStr = state.prefs.examDate || '2027-02-13';
+      const nowDate = new Date();
+      nowDate.setHours(0, 0, 0, 0);
+      const targetParts = targetStr.split('-').map(Number);
+      let daysLeft = '--';
+      if (targetParts.length === 3) {
+        const targetDate = new Date(targetParts[0], targetParts[1] - 1, targetParts[2]);
+        const diff = Math.ceil((targetDate.getTime() - nowDate.getTime()) / (1000 * 60 * 60 * 24));
+        daysLeft = diff >= 0 ? String(diff) : '0';
+      }
+      document.getElementById('mission-days-left').textContent = daysLeft;
+
+      const pace = getActivePace();
+      document.getElementById('mission-pace-pill').textContent = pace.short;
+
+      const goalText = document.getElementById('daily-goal-text');
+      const goalBar = document.getElementById('daily-goal-bar');
+      const goalIcon = document.getElementById('daily-goal-icon');
+      goalText.textContent = todayDone >= goal ? `${todayDone} / ${goal}問 達成！` : `${todayDone} / ${goal}問`;
+      goalBar.style.width = `${pct}%`;
+
+      if (todayDone >= goal) {
+        goalText.className = 'font-mono font-extrabold text-emerald-300';
+        goalIcon.className = 'fa-solid fa-trophy text-emerald-400';
+      } else {
+        goalText.className = 'font-mono font-extrabold text-amber-300';
+        goalIcon.className = 'fa-solid fa-fire text-amber-400';
+      }
+    }
+
+    function applyReviewPaceUI() {
+      const pace = getActivePace();
+      const lx = document.getElementById('grade-label-x');
+      const lo = document.getElementById('grade-label-o');
+      const loo = document.getElementById('grade-label-oo');
+      const pb = document.getElementById('grade-pace-badge');
+      if (lx) lx.textContent = pace.xLbl;
+      if (lo) lo.textContent = pace.oLbl;
+      if (loo) loo.textContent = pace.ooLbl;
+      if (pb) pb.textContent = pace.short;
+      updateMissionBar();
+    }
+
+    function saveStudySettings() {
+      const paceVal = document.getElementById('cfg-review-pace').value;
+      const goalVal = Math.max(1, Math.min(100, Number(document.getElementById('cfg-daily-goal').value) || 15));
+      const examDateVal = document.getElementById('cfg-exam-date').value || '2027-02-13';
+      const examLabelVal = (document.getElementById('cfg-exam-label').value || '').trim() || '慶應入試まで';
+
+      if (REVIEW_PACES[paceVal]) state.prefs.reviewPace = paceVal;
+      state.prefs.dailyGoal = goalVal;
+      state.prefs.examDate = examDateVal;
+      state.prefs.examLabel = examLabelVal;
+
+      localStorage.setItem(KEYS.PREFS, JSON.stringify(state.prefs));
+      applyReviewPaceUI();
+      if (state.answerRevealed) renderKeywordChips();
+      showToast('直前期・復習ペース設定を保存しました', 'info');
+    }
+
+    function toggleHeatmapPanel() {
+      state.heatmapOpen = !state.heatmapOpen;
+      document.getElementById('heatmap-body').classList.toggle('hidden', !state.heatmapOpen);
+      const chev = document.getElementById('heatmap-chevron');
+      if (chev) chev.style.transform = state.heatmapOpen ? 'rotate(180deg)' : 'rotate(0deg)';
+      if (state.heatmapOpen) renderLectureHeatmap();
+    }
+
+    function setLectureFilter(lectureKey) {
+      state.lectureFilter = (state.lectureFilter === lectureKey) ? 'ALL' : lectureKey;
+      updateLectureFilterUI();
+      renderLectureHeatmap();
+      renderQuestionList();
+      if (state.lectureFilter !== 'ALL') {
+        const g = LECTURE_GROUPS.find(x => x.key === state.lectureFilter);
+        showToast(`${g ? g.title : ''} で絞り込みました`, 'info');
+      }
+    }
+
+    function updateLectureFilterUI() {
+      const chip = document.getElementById('active-lecture-chip');
+      const mapClearBtn = document.getElementById('btn-clear-lecture-in-map');
+      if (state.lectureFilter === 'ALL') {
+        if (chip) chip.classList.add('hidden');
+        if (mapClearBtn) mapClearBtn.classList.add('hidden');
+      } else {
+        const g = LECTURE_GROUPS.find(x => x.key === state.lectureFilter);
+        if (chip) {
+          document.getElementById('active-lecture-chip-text').textContent =
+            g ? `講フィルタ: ${g.title}（${g.sub}）` : `講フィルタ: ${state.lectureFilter}`;
+          chip.classList.remove('hidden');
+        }
+        if (mapClearBtn) mapClearBtn.classList.remove('hidden');
+      }
+    }
+
+    function renderLectureHeatmap() {
+      const container = document.getElementById('heatmap-grid-container');
+      const overallEl = document.getElementById('heatmap-overall-pct');
+      if (!container) return;
+
+      const statsMap = new Map();
+      LECTURE_GROUPS.forEach(g => statsMap.set(g.key, { total: 0, mastered: 0, wrong: 0, swamp: 0 }));
+
+      let totalAll = 0, masteredAll = 0;
+      state.allQuestions.forEach(q => {
+        const key = q._lectureKey || 'other';
+        const st = statsMap.get(key) || statsMap.get('other');
+        st.total++;
+        totalAll++;
+        const rec = state.progress[q.id];
+        if (rec) {
+          if (rec.grade === 'o' || rec.grade === 'oo') {
+            st.mastered++;
+            masteredAll++;
+          } else if (rec.grade === 'x') {
+            st.wrong++;
+          }
+          if (isSwampQuestion(q.id)) st.swamp++;
+        }
+      });
+
+      const overallPct = totalAll > 0 ? Math.round((masteredAll / totalAll) * 100) : 0;
+      if (overallEl) overallEl.textContent = `全体習得 ${overallPct}%`;
+
+      const sections = [
+        { label: '基礎シリーズ（第1〜14講：古代〜近世）', items: LECTURE_GROUPS.filter(g => g.series === '基礎') },
+        { label: '完成シリーズ（第15〜28講：近代〜現代）', items: LECTURE_GROUPS.filter(g => g.series === '完成') },
+        { label: '慶應厳選・自作', items: LECTURE_GROUPS.filter(g => g.series === '厳選') }
+      ];
+
+      container.innerHTML = sections.map(sec => {
+        const activeItems = sec.items.filter(g => (statsMap.get(g.key) || { total: 0 }).total > 0);
+        if (activeItems.length === 0) return '';
+        const cardsHtml = activeItems.map(g => {
+          const st = statsMap.get(g.key);
+          const mPct = st.total > 0 ? Math.round((st.mastered / st.total) * 100) : 0;
+          const wPct = st.total > 0 ? Math.round((st.wrong / st.total) * 100) : 0;
+          const isSelected = state.lectureFilter === g.key;
+          const ringCls = isSelected
+            ? 'ring-2 ring-blue-500 border-blue-500 bg-blue-50/70 dark:bg-blue-950/50'
+            : (st.wrong > 0
+                ? 'border-rose-200 dark:border-rose-900/70 bg-slate-50/70 dark:bg-slate-800/70 hover:border-rose-400'
+                : (mPct === 100
+                    ? 'border-emerald-300 dark:border-emerald-800 bg-emerald-50/50 dark:bg-emerald-950/30'
+                    : 'border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/70 hover:border-blue-300'));
+          const wrongPill = st.wrong > 0
+            ? `<span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-rose-100 dark:bg-rose-950/80 text-rose-700 dark:text-rose-300">×${st.wrong}</span>`
+            : (mPct === 100 ? '<span class="text-[10px] font-extrabold text-emerald-600 dark:text-emerald-400">制覇!</span>' : '');
+          return `
+            <button onclick="setLectureFilter('${g.key}')"
+              class="text-left p-2.5 rounded-xl border transition active:scale-[0.98] ${ringCls}">
+              <div class="flex items-center justify-between gap-1">
+                <span class="text-xs font-extrabold text-slate-900 dark:text-white truncate">${escapeHtml(g.title)}</span>
+                ${wrongPill}
+              </div>
+              <div class="text-[10px] text-slate-500 dark:text-slate-400 truncate mt-0.5">${escapeHtml(g.sub)}</div>
+              <div class="w-full h-1.5 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden flex mt-2">
+                <div class="bg-emerald-500 h-full" style="width:${mPct}%"></div>
+                <div class="bg-rose-500 h-full" style="width:${wPct}%"></div>
+              </div>
+              <div class="flex items-center justify-between text-[10px] font-bold text-slate-500 dark:text-slate-400 mt-1">
+                <span>${st.mastered}/${st.total}</span>
+                <span>${mPct}%</span>
+              </div>
+            </button>`;
+        }).join('');
+
+        return `
+          <div class="space-y-1.5">
+            <div class="text-[11px] font-extrabold text-slate-500 dark:text-slate-400">${sec.label}</div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">${cardsHtml}</div>
+          </div>`;
+      }).join('');
     }
 
     // =========================================================================
