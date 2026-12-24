@@ -2,22 +2,40 @@
 <html lang="ja">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>世界史 記述・論述演習スタジオ | v2.3</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="世界史論述" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>世界史 記述・論述演習スタジオ | v2.4</title>
+  <!-- Early Dark Mode Init (Prevent Flash) -->
+  <script>
+    (function() {
+      try {
+        var p = JSON.parse(localStorage.getItem('wh_studio_prefs_v21') || 'null');
+        var theme = p && p.theme ? p.theme : null;
+        if (theme === 'dark' || (!theme && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+          document.documentElement.classList.add('dark');
+        }
+      } catch (e) {}
+    })();
+  </script>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts: Inter & Noto Sans JP -->
+  <!-- Google Fonts: Inter, Noto Sans JP & Cinzel (Medieval Serif) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Inter:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;700;800&display=swap" rel="stylesheet" />
   <!-- Font Awesome -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
   <script>
     tailwind.config = {
+      darkMode: 'class',
       theme: {
         extend: {
           fontFamily: {
             sans: ['"Inter"', '"Noto Sans JP"', 'sans-serif'],
+            medieval: ['"Cinzel"', '"Noto Serif JP"', 'Georgia', 'serif'],
           },
           colors: {
             navy: {
@@ -35,6 +53,11 @@
       font-family: 'Inter', 'Noto Sans JP', sans-serif;
       background-color: #f1f5f9;
       -webkit-tap-highlight-color: transparent;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+    html.dark body {
+      background-color: #090d16;
+      color: #e2e8f0;
     }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
@@ -43,12 +66,178 @@
       to { opacity: 1; transform: translateY(0); }
     }
     .animate-fade-in { animation: fadeIn 0.2s ease-out forwards; }
+
+    /* ===== Medieval / Game of Thrones Style Splash Loader ===== */
+    #medieval-loader {
+      background:
+        radial-gradient(circle at 50% 42%, rgba(180, 134, 48, 0.16) 0%, rgba(18, 16, 14, 0.94) 55%, #07080c 100%),
+        repeating-linear-gradient(45deg, rgba(212, 175, 55, 0.025) 0px, rgba(212, 175, 55, 0.025) 1px, transparent 1px, transparent 14px);
+      transition: opacity 0.55s ease, visibility 0.55s ease;
+    }
+    #medieval-loader.loader-hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .got-gold-text {
+      font-family: 'Cinzel', Georgia, serif;
+      background: linear-gradient(180deg, #fff3c4 0%, #e4be64 48%, #a67c2e 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 2px 10px rgba(212, 175, 55, 0.35));
+    }
+    @keyframes spinSlowCW {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    @keyframes spinSlowCCW {
+      from { transform: rotate(360deg); }
+      to { transform: rotate(0deg); }
+    }
+    @keyframes emberPulse {
+      0%, 100% { opacity: 0.72; transform: scale(0.97); }
+      50% { opacity: 1; transform: scale(1.04); }
+    }
+    @keyframes shimmerBar {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+    .astrolabe-cw {
+      transform-origin: 120px 120px;
+      animation: spinSlowCW 18s linear infinite;
+    }
+    .astrolabe-ccw {
+      transform-origin: 120px 120px;
+      animation: spinSlowCCW 11s linear infinite;
+    }
+    .astrolabe-inner {
+      transform-origin: 120px 120px;
+      animation: spinSlowCW 7s linear infinite;
+    }
+    .ember-glow {
+      animation: emberPulse 2.2s ease-in-out infinite;
+    }
+    .got-progress-fill {
+      background: linear-gradient(90deg, #8b5e1a 0%, #e6c169 45%, #fff0b8 50%, #e6c169 55%, #8b5e1a 100%);
+      background-size: 200% 100%;
+      animation: shimmerBar 1.8s linear infinite;
+      transition: width 0.25s ease-out;
+    }
+
+    /* Safe Area for Bottom Tab Bar on iOS */
+    .safe-pb {
+      padding-bottom: max(0.45rem, env(safe-area-inset-bottom));
+    }
   </style>
 </head>
-<body class="text-slate-800 antialiased pb-16">
+<body class="text-slate-800 dark:text-slate-100 antialiased pb-28">
 
-  <!-- Toast Notification -->
-  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden max-w-[92vw] bg-slate-900 text-white text-sm font-medium px-4 py-3 rounded-xl shadow-2xl flex items-center gap-2.5 transition-all">
+  <!-- ==================== MEDIEVAL / GOT STYLE LOADER (NEW in v2.4) ==================== -->
+  <div id="medieval-loader" onclick="dismissMedievalLoader()"
+    class="fixed inset-0 z-[100] flex flex-col items-center justify-center p-6 select-none cursor-pointer">
+    <!-- Ornate Parchment/Iron Outer Frame -->
+    <div class="relative w-full max-w-sm border border-amber-500/35 rounded-2xl p-6 sm:p-8 bg-black/40 backdrop-blur-sm shadow-[0_0_60px_rgba(212,175,55,0.12)] flex flex-col items-center text-center">
+      <!-- Corner Ornaments -->
+      <span class="absolute top-2.5 left-2.5 w-4 h-4 border-t-2 border-l-2 border-amber-400/70"></span>
+      <span class="absolute top-2.5 right-2.5 w-4 h-4 border-t-2 border-r-2 border-amber-400/70"></span>
+      <span class="absolute bottom-2.5 left-2.5 w-4 h-4 border-b-2 border-l-2 border-amber-400/70"></span>
+      <span class="absolute bottom-2.5 right-2.5 w-4 h-4 border-b-2 border-r-2 border-amber-400/70"></span>
+
+      <!-- Clockwork Astrolabe SVG (GoT Opening Inspired) -->
+      <div class="relative w-44 h-44 sm:w-48 sm:h-48 mb-4">
+        <svg viewBox="0 0 240 240" class="w-full h-full overflow-visible">
+          <defs>
+            <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#fff2be" />
+              <stop offset="45%" stop-color="#d4af37" />
+              <stop offset="100%" stop-color="#7c5718" />
+            </linearGradient>
+            <radialGradient id="sunCore" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#ffe799" stop-opacity="0.95" />
+              <stop offset="55%" stop-color="#c9962b" stop-opacity="0.35" />
+              <stop offset="100%" stop-color="#c9962b" stop-opacity="0" />
+            </radialGradient>
+          </defs>
+
+          <!-- Ambient Golden Halo -->
+          <circle cx="120" cy="120" r="96" fill="url(#sunCore)" opacity="0.22" />
+
+          <!-- Outer Astrolabe Ring (Clockwise) -->
+          <g class="astrolabe-cw">
+            <circle cx="120" cy="120" r="106" fill="none" stroke="url(#goldGrad)" stroke-width="2" stroke-opacity="0.85" />
+            <circle cx="120" cy="120" r="96" fill="none" stroke="#d4af37" stroke-width="1" stroke-dasharray="3 5" stroke-opacity="0.7" />
+            <g stroke="url(#goldGrad)" stroke-width="2.5" stroke-linecap="round">
+              <line x1="120" y1="6" x2="120" y2="18" />
+              <line x1="120" y1="222" x2="120" y2="234" />
+              <line x1="6" y1="120" x2="18" y2="120" />
+              <line x1="222" y1="120" x2="234" y2="120" />
+              <line x1="39" y1="39" x2="48" y2="48" />
+              <line x1="192" y1="192" x2="201" y2="201" />
+              <line x1="201" y1="39" x2="192" y2="48" />
+              <line x1="48" y1="192" x2="39" y2="201" />
+            </g>
+            <polygon points="120,17 124,23 120,29 116,23" fill="#f3d479" />
+            <polygon points="120,211 124,217 120,223 116,217" fill="#f3d479" />
+            <polygon points="17,120 23,116 29,120 23,124" fill="#f3d479" />
+            <polygon points="211,120 217,116 223,120 217,124" fill="#f3d479" />
+          </g>
+
+          <!-- Middle Clockwork Band (Counter-Clockwise) -->
+          <g class="astrolabe-ccw">
+            <circle cx="120" cy="120" r="78" fill="none" stroke="url(#goldGrad)" stroke-width="3.5" stroke-dasharray="14 6 4 6" />
+            <circle cx="120" cy="120" r="68" fill="none" stroke="#a67c2e" stroke-width="1.2" stroke-opacity="0.75" />
+            <circle cx="120" cy="42" r="5" fill="#fff0b8" stroke="#8b5e1a" stroke-width="1.5" />
+            <circle cx="120" cy="198" r="4" fill="#d4af37" />
+            <circle cx="42" cy="120" r="4" fill="#d4af37" />
+            <circle cx="198" cy="120" r="4" fill="#d4af37" />
+          </g>
+
+          <!-- Inner Mechanical Ring (Clockwise) -->
+          <g class="astrolabe-inner">
+            <circle cx="120" cy="120" r="50" fill="none" stroke="url(#goldGrad)" stroke-width="2" stroke-dasharray="6 4" />
+            <polygon points="120,74 132,108 166,120 132,132 120,166 108,132 74,120 108,108"
+              fill="none" stroke="#e4be64" stroke-width="1.4" stroke-opacity="0.8" />
+          </g>
+
+          <!-- Center Heraldic Crest (Crown + Sword + Shield) -->
+          <g class="ember-glow" style="transform-origin: 120px 120px;">
+            <circle cx="120" cy="120" r="30" fill="#13110e" stroke="url(#goldGrad)" stroke-width="2.2" />
+            <path d="M107,106 L133,106 L133,121 C133,131 120,138 120,138 C120,138 107,131 107,121 Z"
+              fill="rgba(212,175,55,0.16)" stroke="url(#goldGrad)" stroke-width="1.8" />
+            <line x1="120" y1="101" x2="120" y2="133" stroke="#fff0b8" stroke-width="2" stroke-linecap="round" />
+            <line x1="112" y1="112" x2="128" y2="112" stroke="#e4be64" stroke-width="2" stroke-linecap="round" />
+            <path d="M111,103 L114,96 L120,100 L126,96 L129,103 Z" fill="#f3d479" />
+          </g>
+        </svg>
+      </div>
+
+      <!-- Title & Subtitle -->
+      <div class="text-[10px] tracking-[0.35em] text-amber-400/80 font-medieval uppercase mb-1">
+        ANNO DOMINI MMXXVI
+      </div>
+      <h1 class="got-gold-text text-xl sm:text-2xl font-black tracking-[0.14em] leading-tight">
+        CHRONICLES OF<br />WORLD HISTORY
+      </h1>
+      <div class="w-32 h-px bg-gradient-to-r from-transparent via-amber-400/70 to-transparent my-3"></div>
+      <p id="loader-quote" class="text-xs text-amber-100/85 font-medium tracking-wider min-h-[1.25rem]">
+        因果の鎖を繋ぎ、論述の王座を射止めよ
+      </p>
+
+      <!-- Medieval Gold Progress Bar -->
+      <div class="w-full mt-5 space-y-1.5">
+        <div class="w-full h-2 rounded-full bg-stone-900 border border-amber-500/40 overflow-hidden p-[1px]">
+          <div id="loader-progress-bar" class="got-progress-fill h-full rounded-full" style="width: 15%"></div>
+        </div>
+        <div class="flex items-center justify-between text-[10px] font-medieval tracking-widest text-amber-300/70">
+          <span id="loader-status-text">UNROLLING SCROLLS...</span>
+          <span>TAP TO SKIP ▶</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification (Raised above Bottom Nav) -->
+  <div id="toast" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 hidden max-w-[92vw] bg-slate-900 dark:bg-slate-800 border border-slate-700 text-white text-sm font-medium px-4 py-3 rounded-xl shadow-2xl flex items-center gap-2.5 transition-all">
     <i id="toast-icon" class="fa-solid fa-circle-check text-emerald-400"></i>
     <span id="toast-msg"></span>
   </div>
@@ -63,13 +252,19 @@
         <div class="min-w-0">
           <div class="font-bold text-sm sm:text-base leading-tight truncate flex items-center gap-1.5">
             <span>世界史 記述スタジオ</span>
-            <span class="text-[10px] font-bold bg-emerald-500/30 text-emerald-200 px-1.5 py-0.5 rounded">v2.3</span>
+            <span class="text-[10px] font-bold bg-amber-500/25 text-amber-200 border border-amber-400/30 px-1.5 py-0.5 rounded">v2.4</span>
           </div>
           <div id="header-repo-label" class="text-[11px] text-slate-400 truncate">GitHub: 検出中...</div>
         </div>
       </button>
 
       <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <!-- Dark Mode Toggle (NEW in v2.4) -->
+        <button id="btn-theme-toggle" onclick="toggleDarkMode()" title="ダークモード切替"
+          class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 flex items-center justify-center text-amber-300 transition active:scale-95">
+          <i id="theme-icon" class="fa-solid fa-moon text-sm"></i>
+        </button>
+
         <!-- Manual Sync Button -->
         <button id="btn-sync" onclick="syncFromGitHub(true)" title="GitHubから最新JSONを同期"
           class="h-9 px-2.5 sm:px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 flex items-center gap-1.5 text-xs font-semibold transition active:scale-95">
@@ -103,7 +298,7 @@
   <main class="max-w-5xl mx-auto px-3 sm:px-5 pt-4 space-y-4">
 
     <!-- Sync Status Strip -->
-    <div id="sync-banner" class="bg-white border border-slate-200 rounded-xl px-3.5 py-2 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600 shadow-sm">
+    <div id="sync-banner" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl px-3.5 py-2 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600 dark:text-slate-300 shadow-sm">
       <div class="flex items-center gap-2 min-w-0">
         <i id="banner-icon" class="fa-solid fa-database text-blue-600"></i>
         <span id="banner-text" class="truncate">キャッシュを確認中...</span>
@@ -115,46 +310,46 @@
 
     <!-- Dashboard Stats (4 Cards) -->
     <section id="dashboard-stats" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3">
-      <button onclick="quickFilter('all')" class="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-sm text-left hover:border-blue-300 transition active:scale-[0.99]">
+      <button onclick="quickFilter('all')" class="bg-white dark:bg-slate-900 rounded-2xl p-3.5 border border-slate-200 dark:border-slate-800 shadow-sm text-left hover:border-blue-300 dark:hover:border-blue-500 transition active:scale-[0.99]">
         <div class="flex items-center justify-between">
           <span class="text-[11px] font-semibold text-slate-500">収録・同期済み総数</span>
-          <span class="w-8 h-8 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center"><i class="fa-solid fa-layer-group text-xs"></i></span>
+          <span class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 flex items-center justify-center"><i class="fa-solid fa-layer-group text-xs"></i></span>
         </div>
         <div class="mt-1.5 flex items-baseline gap-1">
-          <span id="stat-total" class="text-2xl font-extrabold text-slate-900">0</span>
+          <span id="stat-total" class="text-2xl font-extrabold text-slate-900 dark:text-white">0</span>
           <span class="text-xs font-medium text-slate-500">問</span>
         </div>
       </button>
 
-      <button onclick="quickFilter('due')" class="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-sm text-left hover:border-rose-300 transition active:scale-[0.99]">
+      <button onclick="quickFilter('due')" class="bg-white dark:bg-slate-900 rounded-2xl p-3.5 border border-slate-200 dark:border-slate-800 shadow-sm text-left hover:border-rose-300 dark:hover:border-rose-500 transition active:scale-[0.99]">
         <div class="flex items-center justify-between">
           <span class="text-[11px] font-semibold text-slate-500">今日復習すべき問題</span>
-          <span class="w-8 h-8 rounded-xl bg-rose-50 text-rose-500 flex items-center justify-center"><i class="fa-solid fa-clock-rotate-left text-xs"></i></span>
+          <span class="w-8 h-8 rounded-xl bg-rose-50 dark:bg-rose-950/60 text-rose-500 dark:text-rose-400 flex items-center justify-center"><i class="fa-solid fa-clock-rotate-left text-xs"></i></span>
         </div>
         <div class="mt-1.5 flex items-baseline gap-1">
-          <span id="stat-due" class="text-2xl font-extrabold text-rose-600">0</span>
+          <span id="stat-due" class="text-2xl font-extrabold text-rose-600 dark:text-rose-400">0</span>
           <span class="text-xs font-medium text-slate-500">問</span>
         </div>
       </button>
 
-      <button onclick="quickFilter('mastered')" class="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-sm text-left hover:border-emerald-300 transition active:scale-[0.99]">
+      <button onclick="quickFilter('mastered')" class="bg-white dark:bg-slate-900 rounded-2xl p-3.5 border border-slate-200 dark:border-slate-800 shadow-sm text-left hover:border-emerald-300 dark:hover:border-emerald-500 transition active:scale-[0.99]">
         <div class="flex items-center justify-between">
           <span class="text-[11px] font-semibold text-slate-500">習得済み（○ / ◎）</span>
-          <span class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center"><i class="fa-solid fa-check-double text-xs"></i></span>
+          <span class="w-8 h-8 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center"><i class="fa-solid fa-check-double text-xs"></i></span>
         </div>
         <div class="mt-1.5 flex items-baseline gap-1">
-          <span id="stat-mastered" class="text-2xl font-extrabold text-emerald-600">0</span>
+          <span id="stat-mastered" class="text-2xl font-extrabold text-emerald-600 dark:text-emerald-400">0</span>
           <span class="text-xs font-medium text-slate-500">問</span>
         </div>
       </button>
 
-      <button onclick="quickFilter('todo')" class="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-sm text-left hover:border-amber-300 transition active:scale-[0.99]">
+      <button onclick="quickFilter('todo')" class="bg-white dark:bg-slate-900 rounded-2xl p-3.5 border border-slate-200 dark:border-slate-800 shadow-sm text-left hover:border-amber-300 dark:hover:border-amber-500 transition active:scale-[0.99]">
         <div class="flex items-center justify-between">
           <span class="text-[11px] font-semibold text-slate-500">未演習 / 要復習（×）</span>
-          <span class="w-8 h-8 rounded-xl bg-amber-50 text-amber-500 flex items-center justify-center"><i class="fa-solid fa-fire text-xs"></i></span>
+          <span class="w-8 h-8 rounded-xl bg-amber-50 dark:bg-amber-950/60 text-amber-500 dark:text-amber-400 flex items-center justify-center"><i class="fa-solid fa-fire text-xs"></i></span>
         </div>
         <div class="mt-1.5 flex items-baseline gap-1">
-          <span id="stat-todo" class="text-2xl font-extrabold text-amber-600">0</span>
+          <span id="stat-todo" class="text-2xl font-extrabold text-amber-600 dark:text-amber-400">0</span>
           <span class="text-xs font-medium text-slate-500">問</span>
         </div>
       </button>
@@ -163,7 +358,7 @@
     <!-- ==================== LIST VIEW ==================== -->
     <section id="view-list" class="space-y-3.5 animate-fade-in">
       <!-- Search & Filter Box -->
-      <div class="bg-white rounded-2xl p-3.5 sm:p-4 border border-slate-200 shadow-sm space-y-3">
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-3.5 sm:p-4 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
 
         <!-- Target School / Study Presets (NEW in v2.2) -->
         <div class="space-y-1.5">
@@ -179,28 +374,28 @@
               <span>全範囲</span>
               <span class="preset-count text-[10px] px-1.5 py-0.5 rounded-full bg-white/20" data-preset-cnt="ALL">0</span>
             </button>
-            <button data-preset="keio_econ" onclick="setPresetFilter('keio_econ')" class="preset-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 shrink-0 flex items-center gap-1.5 transition">
+            <button data-preset="keio_econ" onclick="setPresetFilter('keio_econ')" class="preset-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 shrink-0 flex items-center gap-1.5 transition">
               <i class="fa-solid fa-chart-line text-[11px]"></i>
               <span>慶應経済（16c〜）</span>
-              <span class="preset-count text-[10px] px-1.5 py-0.5 rounded-full bg-slate-200 text-slate-600" data-preset-cnt="keio_econ">0</span>
+              <span class="preset-count text-[10px] px-1.5 py-0.5 rounded-full bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300" data-preset-cnt="keio_econ">0</span>
             </button>
-            <button data-preset="keio_law" onclick="setPresetFilter('keio_law')" class="preset-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 shrink-0 flex items-center gap-1.5 transition">
+            <button data-preset="keio_law" onclick="setPresetFilter('keio_law')" class="preset-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 shrink-0 flex items-center gap-1.5 transition">
               <i class="fa-solid fa-scale-balanced text-[11px]"></i>
               <span>慶應法フォーカス</span>
-              <span class="preset-count text-[10px] px-1.5 py-0.5 rounded-full bg-slate-200 text-slate-600" data-preset-cnt="keio_law">0</span>
+              <span class="preset-count text-[10px] px-1.5 py-0.5 rounded-full bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300" data-preset-cnt="keio_law">0</span>
             </button>
-            <button data-preset="designated" onclick="setPresetFilter('designated')" class="preset-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 shrink-0 flex items-center gap-1.5 transition">
+            <button data-preset="designated" onclick="setPresetFilter('designated')" class="preset-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 shrink-0 flex items-center gap-1.5 transition">
               <i class="fa-solid fa-tags text-[11px]"></i>
               <span>指定語句特訓</span>
-              <span class="preset-count text-[10px] px-1.5 py-0.5 rounded-full bg-slate-200 text-slate-600" data-preset-cnt="designated">0</span>
+              <span class="preset-count text-[10px] px-1.5 py-0.5 rounded-full bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300" data-preset-cnt="designated">0</span>
             </button>
-            <button data-preset="modern" onclick="setPresetFilter('modern')" class="preset-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 shrink-0 flex items-center gap-1.5 transition">
+            <button data-preset="modern" onclick="setPresetFilter('modern')" class="preset-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 shrink-0 flex items-center gap-1.5 transition">
               <span>完成（15〜28講）</span>
-              <span class="preset-count text-[10px] px-1.5 py-0.5 rounded-full bg-slate-200 text-slate-600" data-preset-cnt="modern">0</span>
+              <span class="preset-count text-[10px] px-1.5 py-0.5 rounded-full bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300" data-preset-cnt="modern">0</span>
             </button>
-            <button data-preset="premodern" onclick="setPresetFilter('premodern')" class="preset-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 shrink-0 flex items-center gap-1.5 transition">
+            <button data-preset="premodern" onclick="setPresetFilter('premodern')" class="preset-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 shrink-0 flex items-center gap-1.5 transition">
               <span>基礎（1〜14講）</span>
-              <span class="preset-count text-[10px] px-1.5 py-0.5 rounded-full bg-slate-200 text-slate-600" data-preset-cnt="premodern">0</span>
+              <span class="preset-count text-[10px] px-1.5 py-0.5 rounded-full bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300" data-preset-cnt="premodern">0</span>
             </button>
           </div>
         </div>
@@ -209,7 +404,7 @@
           <i class="fa-solid fa-magnifying-glass text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 text-sm"></i>
           <input id="filter-search" type="text" placeholder="テーマ・時代・キーワード検索..."
             oninput="renderQuestionList()"
-            class="w-full pl-10 pr-9 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition" />
+            class="w-full pl-10 pr-9 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white dark:focus:bg-slate-800 transition" />
           <button id="btn-clear-search" onclick="clearSearch()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
             <i class="fa-solid fa-circle-xmark"></i>
           </button>
@@ -218,21 +413,21 @@
         <!-- Tier Pills -->
         <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
           <span class="text-xs font-semibold text-slate-500 mr-1 shrink-0">Tier:</span>
-          <button data-tier="ALL" onclick="setTierFilter('ALL')" class="tier-btn px-3 py-1 rounded-full text-xs font-bold bg-navy-900 text-white shrink-0">全て</button>
-          <button data-tier="SS" onclick="setTierFilter('SS')" class="tier-btn px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 shrink-0">SS</button>
-          <button data-tier="S" onclick="setTierFilter('S')" class="tier-btn px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 shrink-0">S</button>
-          <button data-tier="A" onclick="setTierFilter('A')" class="tier-btn px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 shrink-0">A</button>
-          <button data-tier="B" onclick="setTierFilter('B')" class="tier-btn px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 shrink-0">B</button>
+          <button data-tier="ALL" onclick="setTierFilter('ALL')" class="tier-btn px-3 py-1 rounded-full text-xs font-bold bg-navy-900 dark:bg-blue-600 text-white shrink-0">全て</button>
+          <button data-tier="SS" onclick="setTierFilter('SS')" class="tier-btn px-3 py-1 rounded-full text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 shrink-0">SS</button>
+          <button data-tier="S" onclick="setTierFilter('S')" class="tier-btn px-3 py-1 rounded-full text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 shrink-0">S</button>
+          <button data-tier="A" onclick="setTierFilter('A')" class="tier-btn px-3 py-1 rounded-full text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 shrink-0">A</button>
+          <button data-tier="B" onclick="setTierFilter('B')" class="tier-btn px-3 py-1 rounded-full text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 shrink-0">B</button>
         </div>
 
         <!-- Dropdowns -->
         <div class="grid grid-cols-2 gap-2.5">
           <select id="filter-tag" onchange="renderQuestionList()"
-            class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500">
+            class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500">
             <option value="ALL">タグ: すべて</option>
           </select>
           <select id="filter-status" onchange="renderQuestionList()"
-            class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500">
+            class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500">
             <option value="ALL">状態: すべて</option>
             <option value="due">今日復習すべき</option>
             <option value="todo">未演習 / 要復習(×)</option>
@@ -244,9 +439,9 @@
         </div>
 
         <!-- Continuous Study Launch Bar -->
-        <div class="pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+        <div class="pt-2 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
           <div class="text-xs text-slate-500 font-medium">
-            該当: <span id="filtered-count" class="font-bold text-slate-900">0</span> 問
+            該当: <span id="filtered-count" class="font-bold text-slate-900 dark:text-white">0</span> 問
           </div>
           <div class="flex items-center gap-2 w-full sm:w-auto">
             <button onclick="startContinuousSession(false)"
@@ -255,7 +450,7 @@
               <span>連続演習スタート</span>
             </button>
             <button onclick="startContinuousSession(true)"
-              class="px-3.5 py-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition active:scale-95">
+              class="px-3.5 py-2.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition active:scale-95">
               <i class="fa-solid fa-shuffle"></i>
               <span>シャッフル</span>
             </button>
@@ -270,21 +465,21 @@
     <!-- ==================== PRACTICE VIEW ==================== -->
     <section id="view-practice" class="hidden space-y-3.5 animate-fade-in">
       <!-- Top Navigation Bar in Practice -->
-      <div class="bg-white rounded-2xl px-3.5 py-2.5 border border-slate-200 shadow-sm flex items-center justify-between gap-2">
-        <button onclick="showListView()" class="text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 flex items-center gap-1.5 py-1">
+      <div class="bg-white dark:bg-slate-900 rounded-2xl px-3.5 py-2.5 border border-slate-200 dark:border-slate-800 shadow-sm flex items-center justify-between gap-2">
+        <button onclick="showListView()" class="text-xs sm:text-sm font-bold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white flex items-center gap-1.5 py-1">
           <i class="fa-solid fa-arrow-left"></i>
           <span>一覧へ</span>
         </button>
 
         <div class="flex items-center gap-2">
-          <span id="queue-progress-badge" class="text-xs font-extrabold bg-blue-50 text-blue-700 border border-blue-200 px-2.5 py-1 rounded-full">
+          <span id="queue-progress-badge" class="text-xs font-extrabold bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800 px-2.5 py-1 rounded-full">
             1 / 1
           </span>
           <div class="flex items-center gap-1">
-            <button id="btn-prev-q" onclick="navigateQueue(-1)" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center disabled:opacity-35 transition">
+            <button id="btn-prev-q" onclick="navigateQueue(-1)" class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 flex items-center justify-center disabled:opacity-35 transition">
               <i class="fa-solid fa-chevron-left text-xs"></i>
             </button>
-            <button id="btn-next-q" onclick="navigateQueue(1)" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center disabled:opacity-35 transition">
+            <button id="btn-next-q" onclick="navigateQueue(1)" class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 flex items-center justify-center disabled:opacity-35 transition">
               <i class="fa-solid fa-chevron-right text-xs"></i>
             </button>
           </div>
@@ -292,24 +487,24 @@
       </div>
 
       <!-- Question Prompt Card -->
-      <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm space-y-3">
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="flex items-center gap-2 flex-wrap">
             <span id="p-tier" class="px-2 py-0.5 rounded-md text-xs font-extrabold">SS</span>
-            <span id="p-limit" class="text-xs font-bold bg-slate-100 text-slate-700 px-2 py-0.5 rounded-md">100字</span>
+            <span id="p-limit" class="text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 px-2 py-0.5 rounded-md">100字</span>
             <span id="p-status-badge" class="text-xs font-bold px-2 py-0.5 rounded-md bg-slate-100 text-slate-500">未演習</span>
             <span id="p-memo-badge" class="hidden text-xs font-bold px-2 py-0.5 rounded-md bg-amber-100 text-amber-800"><i class="fa-solid fa-note-sticky mr-1"></i>メモあり</span>
           </div>
           <div id="p-next-review" class="text-[11px] font-medium text-slate-400"></div>
         </div>
 
-        <h1 id="p-title" class="text-base sm:text-lg font-extrabold text-slate-900 leading-snug"></h1>
+        <h1 id="p-title" class="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white leading-snug"></h1>
         <div id="p-tags" class="flex flex-wrap gap-1.5"></div>
 
-        <div id="p-prompt" class="p-3.5 sm:p-4 rounded-xl bg-slate-50 border border-slate-200 text-sm sm:text-base text-slate-800 leading-relaxed whitespace-pre-wrap font-medium"></div>
+        <div id="p-prompt" class="p-3.5 sm:p-4 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-sm sm:text-base text-slate-800 dark:text-slate-100 leading-relaxed whitespace-pre-wrap font-medium"></div>
 
         <!-- Mode Switch Tabs -->
-        <div class="grid grid-cols-2 gap-1.5 p-1 bg-slate-100 rounded-xl">
+        <div class="grid grid-cols-2 gap-1.5 p-1 bg-slate-100 dark:bg-slate-800 rounded-xl">
           <button id="tab-oral" onclick="setPracticeMode('oral')"
             class="py-2 rounded-lg text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition">
             <i class="fa-solid fa-stopwatch"></i>
@@ -357,10 +552,10 @@
         <!-- ===== WRITE MODE PANEL ===== -->
         <div id="panel-write" class="hidden space-y-3 pt-1">
           <!-- Write Timer -->
-          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2">
+          <div class="bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-1.5">
               <i class="fa-regular fa-clock text-slate-500"></i>
-              <span id="write-timer-display" class="font-mono text-base font-extrabold text-slate-800">05:00</span>
+              <span id="write-timer-display" class="font-mono text-base font-extrabold text-slate-800 dark:text-slate-100">05:00</span>
               <div class="flex gap-1 ml-1">
                 <button onclick="setWriteDuration(180)" class="write-dur-btn text-[11px] px-2 py-0.5 rounded bg-slate-200 text-slate-700" data-sec="180">3分</button>
                 <button onclick="setWriteDuration(300)" class="write-dur-btn text-[11px] px-2 py-0.5 rounded bg-blue-600 text-white" data-sec="300">5分</button>
@@ -377,36 +572,36 @@
           <div>
             <label class="text-xs font-bold text-slate-500 block mb-1">構成メモ（矢印・対比・要素3〜5語）</label>
             <textarea id="write-outline" rows="2" placeholder="例: 原因 → 政策①② → 結果・意義"
-              class="w-full p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white"></textarea>
+              class="w-full p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white dark:focus:bg-slate-800"></textarea>
           </div>
 
           <!-- Main Essay Input -->
           <div>
             <div class="flex items-center justify-between mb-1">
-              <label class="text-xs font-bold text-slate-600">記述答案</label>
+              <label class="text-xs font-bold text-slate-600 dark:text-slate-300">記述答案</label>
               <span id="char-counter" class="text-xs font-extrabold px-2 py-0.5 rounded-md bg-slate-100 text-slate-600">0 / 100字</span>
             </div>
             <textarea id="write-answer" rows="5" oninput="updateCharCounter()" placeholder="ここに答案を入力してください（表記揺れは自動吸収して採点されます）..."
-              class="w-full p-3 rounded-xl bg-white border border-slate-300 text-sm leading-relaxed focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+              class="w-full p-3 rounded-xl bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm text-slate-900 dark:text-slate-100 leading-relaxed focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
           </div>
         </div>
 
         <!-- Progressive Hint Panel (NEW in v2.2) -->
         <div id="hint-area" class="space-y-2">
-          <div id="hint-stage-blue" class="hidden bg-blue-50/90 border-l-4 border-blue-600 rounded-xl p-3 space-y-1 animate-fade-in">
+          <div id="hint-stage-blue" class="hidden bg-blue-50/90 dark:bg-blue-950/45 border-l-4 border-blue-600 dark:border-blue-400 rounded-xl p-3 space-y-1 animate-fade-in">
             <div class="text-xs font-extrabold text-blue-800 flex items-center justify-between">
               <span><i class="fa-solid fa-route mr-1"></i>ヒント1（青：因果ルート・要素）</span>
               <span class="text-[10px] font-bold bg-blue-100 text-blue-700 px-1.5 py-0.5 rounded">STEP 1/2</span>
             </div>
-            <div id="hint-blue-text" class="text-xs sm:text-sm text-slate-800 leading-relaxed whitespace-pre-wrap"></div>
+            <div id="hint-blue-text" class="text-xs sm:text-sm text-slate-800 dark:text-slate-200 leading-relaxed whitespace-pre-wrap"></div>
           </div>
 
-          <div id="hint-stage-green" class="hidden bg-emerald-50/90 border-l-4 border-emerald-600 rounded-xl p-3 space-y-1 animate-fade-in">
+          <div id="hint-stage-green" class="hidden bg-emerald-50/90 dark:bg-emerald-950/45 border-l-4 border-emerald-600 dark:border-emerald-400 rounded-xl p-3 space-y-1 animate-fade-in">
             <div class="text-xs font-extrabold text-emerald-800 flex items-center justify-between">
               <span><i class="fa-solid fa-scale-balanced mr-1"></i>ヒント2（緑：対比軸・対立構造）</span>
               <span class="text-[10px] font-bold bg-emerald-100 text-emerald-700 px-1.5 py-0.5 rounded">STEP 2/2</span>
             </div>
-            <div id="hint-green-text" class="text-xs sm:text-sm text-slate-800 leading-relaxed whitespace-pre-wrap"></div>
+            <div id="hint-green-text" class="text-xs sm:text-sm text-slate-800 dark:text-slate-200 leading-relaxed whitespace-pre-wrap"></div>
           </div>
         </div>
 
@@ -419,7 +614,7 @@
           </button>
 
           <button id="btn-reveal-answer" onclick="revealAnswer()"
-            class="sm:col-span-3 py-3.5 px-4 rounded-xl bg-navy-900 hover:bg-slate-800 text-white font-bold text-sm sm:text-base shadow flex items-center justify-center gap-2 transition active:scale-[0.99]">
+            class="sm:col-span-3 py-3.5 px-4 rounded-xl bg-navy-900 dark:bg-blue-600 hover:bg-slate-800 dark:hover:bg-blue-500 text-white font-bold text-sm sm:text-base shadow flex items-center justify-center gap-2 transition active:scale-[0.99]">
             <i class="fa-solid fa-eye"></i>
             <span>解答・キーワード採点を見る</span>
           </button>
@@ -430,10 +625,10 @@
       <div id="answer-section" class="hidden space-y-3.5 animate-fade-in">
 
         <!-- Interactive Keyword Checklist (Tap for Oral / Smart Fuzzy Auto+Tap for Write) -->
-        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm space-y-3">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h2 class="text-sm font-extrabold text-slate-900 flex items-center gap-1.5">
+              <h2 class="text-sm font-extrabold text-slate-900 dark:text-white flex items-center gap-1.5">
                 <i class="fa-solid fa-list-check text-blue-600"></i>
                 <span id="kw-panel-title">必須キーワード判定（言えた語句をタップ）</span>
               </h2>
@@ -448,22 +643,22 @@
           <div id="keyword-chips" class="flex flex-wrap gap-2"></div>
 
           <!-- Fuzzy Match Note (shown when write mode matched aliases/variants) -->
-          <div id="fuzzy-match-note" class="hidden text-[11px] font-medium px-3 py-1.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 flex items-center gap-1.5">
+          <div id="fuzzy-match-note" class="hidden text-[11px] font-medium px-3 py-1.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300 flex items-center gap-1.5">
             <i class="fa-solid fa-check-double text-emerald-600"></i>
             <span id="fuzzy-match-note-text"></span>
           </div>
 
           <!-- Recommended Grade Hint -->
-          <div id="recommended-grade-box" class="text-xs font-medium px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-slate-600 flex items-center gap-2">
+          <div id="recommended-grade-box" class="text-xs font-medium px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 flex items-center gap-2">
             <i class="fa-solid fa-wand-magic-sparkles text-indigo-500"></i>
             <span id="recommended-grade-text">言えたキーワードをタップすると推奨評価が表示されます</span>
           </div>
         </div>
 
         <!-- Model Answer & Gemini AI Copy Card -->
-        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm space-y-3">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <h2 class="text-sm font-extrabold text-slate-900 flex items-center gap-1.5">
+            <h2 class="text-sm font-extrabold text-slate-900 dark:text-white flex items-center gap-1.5">
               <i class="fa-solid fa-award text-amber-500"></i>
               <span>模範解答</span>
               <span id="model-char-count" class="text-xs font-semibold text-slate-400"></span>
@@ -477,40 +672,40 @@
             </button>
           </div>
 
-          <div id="p-model-answer" class="p-3.5 rounded-xl bg-amber-50/70 border border-amber-200 text-sm sm:text-base text-slate-900 leading-relaxed font-medium"></div>
+          <div id="p-model-answer" class="p-3.5 rounded-xl bg-amber-50/70 dark:bg-amber-950/35 border border-amber-200 dark:border-amber-800/70 text-sm sm:text-base text-slate-900 dark:text-amber-50 leading-relaxed font-medium"></div>
         </div>
 
         <!-- 3-Color Structured Cards -->
         <div class="grid grid-cols-1 gap-2.5">
-          <div id="card-blue" class="bg-blue-50/80 border-l-4 border-blue-600 rounded-xl p-3.5 space-y-1">
-            <div class="text-xs font-extrabold text-blue-800 flex items-center gap-1.5">
+          <div id="card-blue" class="bg-blue-50/80 dark:bg-blue-950/40 border-l-4 border-blue-600 dark:border-blue-400 rounded-xl p-3.5 space-y-1">
+            <div class="text-xs font-extrabold text-blue-800 dark:text-blue-300 flex items-center gap-1.5">
               <i class="fa-solid fa-route"></i>
               <span>青：因果ルート・並列要素（①②③ / →）</span>
             </div>
-            <div id="p-blue" class="text-xs sm:text-sm text-slate-800 leading-relaxed whitespace-pre-wrap"></div>
+            <div id="p-blue" class="text-xs sm:text-sm text-slate-800 dark:text-slate-200 leading-relaxed whitespace-pre-wrap"></div>
           </div>
 
-          <div id="card-green" class="bg-emerald-50/80 border-l-4 border-emerald-600 rounded-xl p-3.5 space-y-1">
-            <div class="text-xs font-extrabold text-emerald-800 flex items-center gap-1.5">
+          <div id="card-green" class="bg-emerald-50/80 dark:bg-emerald-950/40 border-l-4 border-emerald-600 dark:border-emerald-400 rounded-xl p-3.5 space-y-1">
+            <div class="text-xs font-extrabold text-emerald-800 dark:text-emerald-300 flex items-center gap-1.5">
               <i class="fa-solid fa-scale-balanced"></i>
               <span>緑：対比軸・対立構造（⇔ / vs）</span>
             </div>
-            <div id="p-green" class="text-xs sm:text-sm text-slate-800 leading-relaxed whitespace-pre-wrap"></div>
+            <div id="p-green" class="text-xs sm:text-sm text-slate-800 dark:text-slate-200 leading-relaxed whitespace-pre-wrap"></div>
           </div>
 
-          <div id="card-red" class="bg-rose-50/80 border-l-4 border-rose-600 rounded-xl p-3.5 space-y-1">
-            <div class="text-xs font-extrabold text-rose-800 flex items-center gap-1.5">
+          <div id="card-red" class="bg-rose-50/80 dark:bg-rose-950/40 border-l-4 border-rose-600 dark:border-rose-400 rounded-xl p-3.5 space-y-1">
+            <div class="text-xs font-extrabold text-rose-800 dark:text-rose-300 flex items-center gap-1.5">
               <i class="fa-solid fa-flag-checkered"></i>
               <span>赤：歴史的意義・結論（着地点）</span>
             </div>
-            <div id="p-red" class="text-xs sm:text-sm text-slate-800 leading-relaxed whitespace-pre-wrap"></div>
+            <div id="p-red" class="text-xs sm:text-sm text-slate-800 dark:text-slate-200 leading-relaxed whitespace-pre-wrap"></div>
           </div>
         </div>
 
         <!-- Per-Question My Memo Card (NEW in v2.3) -->
-        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-amber-200/80 shadow-sm space-y-2.5">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-amber-200/80 dark:border-amber-800/60 shadow-sm space-y-2.5">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <h2 class="text-sm font-extrabold text-slate-900 flex items-center gap-1.5">
+            <h2 class="text-sm font-extrabold text-slate-900 dark:text-white flex items-center gap-1.5">
               <i class="fa-solid fa-note-sticky text-amber-500"></i>
               <span>マイメモ（A3ノート・一問一答・弱点リンク）</span>
             </h2>
@@ -518,43 +713,43 @@
           </div>
 
           <div class="flex flex-wrap gap-1.5">
-            <button type="button" onclick="insertMemoTemplate('【A3ノート】')" class="px-2 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 border border-amber-200 text-[11px] font-bold text-amber-800 transition active:scale-95">+ A3ノート</button>
-            <button type="button" onclick="insertMemoTemplate('【一問一答 p.】')" class="px-2 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 border border-amber-200 text-[11px] font-bold text-amber-800 transition active:scale-95">+ 一問一答p.</button>
-            <button type="button" onclick="insertMemoTemplate('【混同注意】')" class="px-2 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 border border-amber-200 text-[11px] font-bold text-amber-800 transition active:scale-95">+ 混同注意</button>
-            <button type="button" onclick="insertMemoTemplate('【ミス傾向】')" class="px-2 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 border border-amber-200 text-[11px] font-bold text-amber-800 transition active:scale-95">+ ミス傾向</button>
+            <button type="button" onclick="insertMemoTemplate('【A3ノート】')" class="px-2 py-1 rounded-lg bg-amber-50 dark:bg-amber-950/50 hover:bg-amber-100 dark:hover:bg-amber-900/50 border border-amber-200 dark:border-amber-800 text-[11px] font-bold text-amber-800 dark:text-amber-300 transition active:scale-95">+ A3ノート</button>
+            <button type="button" onclick="insertMemoTemplate('【一問一答 p.】')" class="px-2 py-1 rounded-lg bg-amber-50 dark:bg-amber-950/50 hover:bg-amber-100 dark:hover:bg-amber-900/50 border border-amber-200 dark:border-amber-800 text-[11px] font-bold text-amber-800 dark:text-amber-300 transition active:scale-95">+ 一問一答p.</button>
+            <button type="button" onclick="insertMemoTemplate('【混同注意】')" class="px-2 py-1 rounded-lg bg-amber-50 dark:bg-amber-950/50 hover:bg-amber-100 dark:hover:bg-amber-900/50 border border-amber-200 dark:border-amber-800 text-[11px] font-bold text-amber-800 dark:text-amber-300 transition active:scale-95">+ 混同注意</button>
+            <button type="button" onclick="insertMemoTemplate('【ミス傾向】')" class="px-2 py-1 rounded-lg bg-amber-50 dark:bg-amber-950/50 hover:bg-amber-100 dark:hover:bg-amber-900/50 border border-amber-200 dark:border-amber-800 text-[11px] font-bold text-amber-800 dark:text-amber-300 transition active:scale-95">+ ミス傾向</button>
           </div>
 
           <textarea id="my-memo-input" rows="3" oninput="saveCurrentMemo()" placeholder="例: 【A3ノート】シンクロ年表②参照 / 【一問一答 p.400】 / よく「条約名」を落とす"
-            class="w-full p-3 rounded-xl bg-amber-50/40 border border-amber-200 text-xs sm:text-sm text-slate-800 leading-relaxed focus:outline-none focus:ring-2 focus:ring-amber-400 focus:bg-white transition"></textarea>
+            class="w-full p-3 rounded-xl bg-amber-50/40 dark:bg-slate-800 border border-amber-200 dark:border-amber-800/70 text-xs sm:text-sm text-slate-800 dark:text-slate-100 leading-relaxed focus:outline-none focus:ring-2 focus:ring-amber-400 focus:bg-white dark:focus:bg-slate-800 transition"></textarea>
         </div>
 
         <!-- Spaced Repetition Grade Recording -->
-        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm space-y-3">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
           <div class="flex items-center justify-between gap-2">
-            <h2 class="text-sm font-extrabold text-slate-900">復習ログを記録（分散復習）</h2>
+            <h2 class="text-sm font-extrabold text-slate-900 dark:text-white">復習ログを記録（分散復習）</h2>
             <label class="flex items-center gap-1.5 cursor-pointer select-none">
               <input id="chk-auto-next" type="checkbox" checked onchange="saveAutoNextPref()" class="w-4 h-4 rounded accent-blue-600" />
-              <span class="text-xs font-semibold text-slate-600">記録後に自動で次へ</span>
+              <span class="text-xs font-semibold text-slate-600 dark:text-slate-300">記録後に自動で次へ</span>
             </label>
           </div>
 
           <div class="grid grid-cols-3 gap-2">
             <button id="grade-btn-x" onclick="recordGrade('x')"
-              class="py-3 px-2 rounded-xl border-2 border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 font-extrabold text-xs sm:text-sm flex flex-col items-center gap-0.5 transition active:scale-95">
+              class="py-3 px-2 rounded-xl border-2 border-rose-200 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/50 hover:bg-rose-100 dark:hover:bg-rose-900/60 text-rose-700 dark:text-rose-300 font-extrabold text-xs sm:text-sm flex flex-col items-center gap-0.5 transition active:scale-95">
               <span class="text-lg">×</span>
               <span>要復習</span>
               <span class="text-[10px] font-semibold opacity-75">翌日復習</span>
             </button>
 
             <button id="grade-btn-o" onclick="recordGrade('o')"
-              class="py-3 px-2 rounded-xl border-2 border-blue-200 bg-blue-50 hover:bg-blue-100 text-blue-700 font-extrabold text-xs sm:text-sm flex flex-col items-center gap-0.5 transition active:scale-95">
+              class="py-3 px-2 rounded-xl border-2 border-blue-200 dark:border-blue-800 bg-blue-50 dark:bg-blue-950/50 hover:bg-blue-100 dark:hover:bg-blue-900/60 text-blue-700 dark:text-blue-300 font-extrabold text-xs sm:text-sm flex flex-col items-center gap-0.5 transition active:scale-95">
               <span class="text-lg">○</span>
               <span>再現OK</span>
               <span class="text-[10px] font-semibold opacity-75">3日後復習</span>
             </button>
 
             <button id="grade-btn-oo" onclick="recordGrade('oo')"
-              class="py-3 px-2 rounded-xl border-2 border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-extrabold text-xs sm:text-sm flex flex-col items-center gap-0.5 transition active:scale-95">
+              class="py-3 px-2 rounded-xl border-2 border-emerald-200 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/50 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 text-emerald-700 dark:text-emerald-300 font-extrabold text-xs sm:text-sm flex flex-col items-center gap-0.5 transition active:scale-95">
               <span class="text-lg">◎</span>
               <span>完璧</span>
               <span class="text-[10px] font-semibold opacity-75">7日後復習</span>
@@ -566,36 +761,36 @@
 
     <!-- ==================== CREATOR / JSON EXPORT VIEW ==================== -->
     <section id="view-creator" class="hidden space-y-4 animate-fade-in">
-      <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm space-y-4">
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
         <div class="flex items-center justify-between gap-2">
           <div>
-            <h2 class="text-base sm:text-lg font-extrabold text-slate-900 flex items-center gap-2">
+            <h2 class="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
               <i class="fa-solid fa-file-code text-blue-600"></i>
               <span>問題作成 & GitHub追加用JSON生成</span>
             </h2>
             <p class="text-xs text-slate-500 mt-0.5">追加した問題は即座にローカルへ反映され、GitHubの <code class="bg-slate-100 px-1 rounded">data/</code> 用JSONとして書き出せます。</p>
           </div>
-          <button onclick="showListView()" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700 shrink-0">
+          <button onclick="showListView()" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 shrink-0">
             ← 戻る
           </button>
         </div>
 
         <form id="creator-form" onsubmit="handleCreateQuestion(event)" class="space-y-3">
           <div>
-            <label class="text-xs font-bold text-slate-700 block mb-1">問題タイトル *</label>
+            <label class="text-xs font-bold text-slate-700 dark:text-slate-300 block mb-1">問題タイトル *</label>
             <input id="c-title" required type="text" placeholder="例: 【慶應法2025】ブレトン＝ウッズ体制の成立"
-              class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+              class="w-full px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
           </div>
 
           <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
             <div>
-              <label class="text-xs font-bold text-slate-700 block mb-1">指定字数 *</label>
+              <label class="text-xs font-bold text-slate-700 dark:text-slate-300 block mb-1">指定字数 *</label>
               <input id="c-limit" required type="number" value="120" min="10" max="1000"
-                class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                class="w-full px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
             </div>
             <div>
-              <label class="text-xs font-bold text-slate-700 block mb-1">優先度 Tier</label>
-              <select id="c-tier" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm bg-white">
+              <label class="text-xs font-bold text-slate-700 dark:text-slate-300 block mb-1">優先度 Tier</label>
+              <select id="c-tier" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 text-sm bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100">
                 <option value="SS">SS（最優先）</option>
                 <option value="S">S（重要）</option>
                 <option value="A">A（標準）</option>
@@ -603,45 +798,45 @@
               </select>
             </div>
             <div class="col-span-2 sm:col-span-1">
-              <label class="text-xs font-bold text-slate-700 block mb-1">タグ（カンマ区切り）</label>
+              <label class="text-xs font-bold text-slate-700 dark:text-slate-300 block mb-1">タグ（カンマ区切り）</label>
               <input id="c-tags" type="text" value="自作,慶應法"
-                class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                class="w-full px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
             </div>
           </div>
 
           <div>
-            <label class="text-xs font-bold text-slate-700 block mb-1">問題文 *</label>
+            <label class="text-xs font-bold text-slate-700 dark:text-slate-300 block mb-1">問題文 *</label>
             <textarea id="c-prompt" required rows="3" placeholder="設問文を入力..."
-              class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+              class="w-full px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
           </div>
 
           <div>
-            <label class="text-xs font-bold text-slate-700 block mb-1">必須キーワード（カンマ区切り）*</label>
+            <label class="text-xs font-bold text-slate-700 dark:text-slate-300 block mb-1">必須キーワード（カンマ区切り）*</label>
             <input id="c-keywords" required type="text" placeholder="例: IMF, GATT, 固定為替相場制, ドル"
-              class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+              class="w-full px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
           </div>
 
           <div>
-            <label class="text-xs font-bold text-slate-700 block mb-1">模範解答 *</label>
+            <label class="text-xs font-bold text-slate-700 dark:text-slate-300 block mb-1">模範解答 *</label>
             <textarea id="c-model" required rows="3" placeholder="模範解答を入力..."
-              class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+              class="w-full px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
             <div>
               <label class="text-xs font-bold text-blue-700 block mb-1">青：因果・並列</label>
               <textarea id="c-blue" rows="2" placeholder="①〜 → ②〜"
-                class="w-full px-3 py-2 rounded-xl border border-blue-200 bg-blue-50/40 text-xs"></textarea>
+                class="w-full px-3 py-2 rounded-xl border border-blue-200 dark:border-blue-800 bg-blue-50/40 dark:bg-slate-800 text-slate-900 dark:text-slate-100 text-xs"></textarea>
             </div>
             <div>
               <label class="text-xs font-bold text-emerald-700 block mb-1">緑：対比・視点</label>
               <textarea id="c-green" rows="2" placeholder="A ⇔ B"
-                class="w-full px-3 py-2 rounded-xl border border-emerald-200 bg-emerald-50/40 text-xs"></textarea>
+                class="w-full px-3 py-2 rounded-xl border border-emerald-200 dark:border-emerald-800 bg-emerald-50/40 dark:bg-slate-800 text-slate-900 dark:text-slate-100 text-xs"></textarea>
             </div>
             <div>
               <label class="text-xs font-bold text-rose-700 block mb-1">赤：意義・結論</label>
               <textarea id="c-red" rows="2" placeholder="歴史的意義..."
-                class="w-full px-3 py-2 rounded-xl border border-rose-200 bg-rose-50/40 text-xs"></textarea>
+                class="w-full px-3 py-2 rounded-xl border border-rose-200 dark:border-rose-800 bg-rose-50/40 dark:bg-slate-800 text-slate-900 dark:text-slate-100 text-xs"></textarea>
             </div>
           </div>
 
@@ -653,7 +848,7 @@
         <!-- Export Box -->
         <div class="pt-4 border-t border-slate-200 space-y-2.5">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <h3 class="text-xs font-extrabold text-slate-700">作成済みローカル問題（<span id="custom-count">0</span>問）</h3>
+            <h3 class="text-xs font-extrabold text-slate-700 dark:text-slate-200">作成済みローカル問題（<span id="custom-count">0</span>問）</h3>
             <div class="flex gap-2">
               <button onclick="copyCustomJson()" class="px-3 py-1.5 rounded-lg bg-slate-800 text-white text-xs font-bold">JSONコピー</button>
               <button onclick="downloadCustomJson()" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-bold">JSONダウンロード</button>
@@ -666,11 +861,49 @@
 
   </main>
 
+  <!-- ==================== BOTTOM NAVIGATION TAB BAR (NEW in v2.4) ==================== -->
+  <nav id="bottom-nav" class="fixed bottom-0 inset-x-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 shadow-[0_-4px_20px_rgba(0,0,0,0.06)] safe-pb">
+    <div class="max-w-5xl mx-auto grid grid-cols-5 h-14">
+      <button id="bnav-list" onclick="handleBottomNav('list')"
+        class="bnav-btn flex flex-col items-center justify-center gap-0.5 text-blue-600 dark:text-blue-400 font-bold transition active:scale-95">
+        <i class="fa-solid fa-layer-group text-base"></i>
+        <span class="text-[10px]">一覧</span>
+      </button>
+
+      <button id="bnav-practice" onclick="handleBottomNav('practice')"
+        class="bnav-btn flex flex-col items-center justify-center gap-0.5 text-slate-400 dark:text-slate-500 font-semibold transition active:scale-95">
+        <i class="fa-solid fa-pen-to-square text-base"></i>
+        <span class="text-[10px]">演習</span>
+      </button>
+
+      <button id="bnav-review" onclick="handleBottomNav('review')"
+        class="bnav-btn relative flex flex-col items-center justify-center gap-0.5 text-slate-400 dark:text-slate-500 font-semibold transition active:scale-95">
+        <div class="relative">
+          <i class="fa-solid fa-clock-rotate-left text-base"></i>
+          <span id="bnav-due-badge" class="hidden absolute -top-1.5 -right-3 min-w-[16px] h-4 px-1 rounded-full bg-rose-600 text-white text-[9px] font-extrabold flex items-center justify-center">0</span>
+        </div>
+        <span class="text-[10px]">復習</span>
+      </button>
+
+      <button id="bnav-creator" onclick="handleBottomNav('creator')"
+        class="bnav-btn flex flex-col items-center justify-center gap-0.5 text-slate-400 dark:text-slate-500 font-semibold transition active:scale-95">
+        <i class="fa-solid fa-circle-plus text-base"></i>
+        <span class="text-[10px]">追加</span>
+      </button>
+
+      <button id="bnav-settings" onclick="handleBottomNav('settings')"
+        class="bnav-btn flex flex-col items-center justify-center gap-0.5 text-slate-400 dark:text-slate-500 font-semibold transition active:scale-95">
+        <i class="fa-solid fa-sliders text-base"></i>
+        <span class="text-[10px]">設定</span>
+      </button>
+    </div>
+  </nav>
+
   <!-- ==================== SETTINGS & BACKUP MODAL (v2.3) ==================== -->
   <div id="settings-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
-    <div class="bg-white rounded-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-5 shadow-2xl space-y-4 animate-fade-in">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-5 shadow-2xl space-y-4 animate-fade-in">
       <div class="flex items-center justify-between">
-        <h3 class="font-extrabold text-base text-slate-900 flex items-center gap-2">
+        <h3 class="font-extrabold text-base text-slate-900 dark:text-white flex items-center gap-2">
           <i class="fa-solid fa-sliders text-blue-600"></i>
           <span>設定・データ管理</span>
         </h3>
@@ -680,7 +913,7 @@
       </div>
 
       <!-- Modal Tabs -->
-      <div class="grid grid-cols-2 gap-1.5 p-1 bg-slate-100 rounded-xl">
+      <div class="grid grid-cols-2 gap-1.5 p-1 bg-slate-100 dark:bg-slate-800 rounded-xl">
         <button id="modal-tab-github" onclick="switchSettingsTab('github')"
           class="py-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 bg-white text-blue-700 shadow-sm transition">
           <i class="fa-brands fa-github"></i>
@@ -695,52 +928,77 @@
 
       <!-- TAB 1: GITHUB SYNC -->
       <div id="modal-panel-github" class="space-y-3 text-xs">
-        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
-          <div class="font-bold text-slate-700">キャッシュ状態（オフライン対応）</div>
-          <div id="modal-cache-info" class="text-slate-600">未取得</div>
+        <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 space-y-1">
+          <div class="font-bold text-slate-700 dark:text-slate-200">キャッシュ状態（オフライン対応）</div>
+          <div id="modal-cache-info" class="text-slate-600 dark:text-slate-300">未取得</div>
         </div>
 
         <div>
-          <label class="font-bold text-slate-700 block mb-1">GitHub ユーザー名（Owner）</label>
+          <label class="font-bold text-slate-700 dark:text-slate-300 block mb-1">GitHub ユーザー名（Owner）</label>
           <input id="cfg-owner" type="text" placeholder="例: g5d8296ddf-design"
-            class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+            class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 text-sm" />
         </div>
         <div>
-          <label class="font-bold text-slate-700 block mb-1">リポジトリ名（Repo）</label>
+          <label class="font-bold text-slate-700 dark:text-slate-300 block mb-1">リポジトリ名（Repo）</label>
           <input id="cfg-repo" type="text" placeholder="例: HISTORY"
-            class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+            class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 text-sm" />
         </div>
         <div>
-          <label class="font-bold text-slate-700 block mb-1">ブランチ名</label>
+          <label class="font-bold text-slate-700 dark:text-slate-300 block mb-1">ブランチ名</label>
           <input id="cfg-branch" type="text" value="main"
-            class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+            class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 text-sm" />
         </div>
 
         <div class="flex flex-col gap-2 pt-1">
           <button onclick="saveRepoSettingsAndSync()" class="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm">
             設定を保存して今すぐ同期
           </button>
-          <button onclick="clearQuestionCache()" class="w-full py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs">
+          <button onclick="clearQuestionCache()" class="w-full py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold text-xs">
             キャッシュをクリアして再取得
           </button>
+        </div>
+
+        <!-- Display & Medieval Loader Settings (NEW in v2.4) -->
+        <div class="pt-3 border-t border-slate-200 dark:border-slate-700 space-y-2.5">
+          <div class="font-extrabold text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
+            <i class="fa-solid fa-palette text-amber-500"></i>
+            <span>表示・演出設定</span>
+          </div>
+          <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+            <span class="font-bold text-slate-700 dark:text-slate-200">ダークモード</span>
+            <button type="button" onclick="toggleDarkMode()" id="modal-theme-btn"
+              class="px-3 py-1 rounded-lg bg-slate-200 dark:bg-amber-500/20 text-slate-700 dark:text-amber-300 font-bold text-[11px] transition">
+              切替
+            </button>
+          </div>
+          <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+            <label class="flex items-center gap-2 cursor-pointer font-bold text-slate-700 dark:text-slate-200">
+              <input id="chk-medieval-loader" type="checkbox" checked onchange="saveLoaderPref()" class="w-4 h-4 rounded accent-amber-500" />
+              <span>起動時の中世ロード演出</span>
+            </label>
+            <button type="button" onclick="replayMedievalLoader()"
+              class="px-2.5 py-1 rounded-lg bg-amber-100 dark:bg-amber-900/50 text-amber-800 dark:text-amber-300 font-bold text-[11px] transition active:scale-95">
+              <i class="fa-solid fa-play mr-1"></i>再生
+            </button>
+          </div>
         </div>
       </div>
 
       <!-- TAB 2: BACKUP & RESTORE (NEW in v2.3) -->
       <div id="modal-panel-backup" class="hidden space-y-4 text-xs">
         <!-- Current Data Summary -->
-        <div class="p-3 rounded-xl bg-blue-50/70 border border-blue-200 space-y-1">
-          <div class="font-bold text-blue-900 flex items-center gap-1.5">
+        <div class="p-3 rounded-xl bg-blue-50/70 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800 space-y-1">
+          <div class="font-bold text-blue-900 dark:text-blue-200 flex items-center gap-1.5">
             <i class="fa-solid fa-shield-halved text-blue-600"></i>
             <span>現在のローカル学習データ</span>
           </div>
-          <div id="backup-summary-text" class="text-blue-800 font-medium">読み込み中...</div>
+          <div id="backup-summary-text" class="text-blue-800 dark:text-blue-300 font-medium">読み込み中...</div>
           <p class="text-[11px] text-blue-700/80">ブラウザ履歴削除や機種変更・PC併用時の消失防止に、定期的なバックアップがおすすめです。</p>
         </div>
 
         <!-- Export Buttons -->
         <div class="space-y-2">
-          <div class="font-extrabold text-slate-800">1. バックアップを書き出す</div>
+          <div class="font-extrabold text-slate-800 dark:text-slate-200">1. バックアップを書き出す</div>
           <div class="grid grid-cols-2 gap-2">
             <button onclick="copyBackupJson()" class="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-bold flex items-center justify-center gap-1.5 transition active:scale-95">
               <i class="fa-regular fa-copy"></i>
@@ -755,15 +1013,15 @@
 
         <!-- Restore Controls -->
         <div class="pt-3 border-t border-slate-200 space-y-2.5">
-          <div class="font-extrabold text-slate-800">2. バックアップから復元する</div>
+          <div class="font-extrabold text-slate-800 dark:text-slate-200">2. バックアップから復元する</div>
 
           <!-- Restore Mode -->
-          <div class="flex items-center gap-3 bg-slate-50 p-2.5 rounded-xl border border-slate-200">
-            <label class="flex items-center gap-1.5 cursor-pointer font-bold text-slate-700">
+          <div class="flex items-center gap-3 bg-slate-50 dark:bg-slate-800 p-2.5 rounded-xl border border-slate-200 dark:border-slate-700">
+            <label class="flex items-center gap-1.5 cursor-pointer font-bold text-slate-700 dark:text-slate-200">
               <input type="radio" name="restore-mode" value="merge" checked class="accent-blue-600" />
               <span>マージ統合（安全）</span>
             </label>
-            <label class="flex items-center gap-1.5 cursor-pointer font-bold text-slate-700">
+            <label class="flex items-center gap-1.5 cursor-pointer font-bold text-slate-700 dark:text-slate-200">
               <input type="radio" name="restore-mode" value="replace" class="accent-rose-600" />
               <span>完全上書き</span>
             </label>
@@ -771,7 +1029,7 @@
 
           <!-- File Import -->
           <div>
-            <label class="block w-full py-2.5 px-3 rounded-xl border-2 border-dashed border-slate-300 hover:border-blue-400 bg-slate-50 text-center font-bold text-slate-600 cursor-pointer transition">
+            <label class="block w-full py-2.5 px-3 rounded-xl border-2 border-dashed border-slate-300 dark:border-slate-700 hover:border-blue-400 bg-slate-50 dark:bg-slate-800 text-center font-bold text-slate-600 dark:text-slate-300 cursor-pointer transition">
               <i class="fa-solid fa-file-arrow-up mr-1 text-blue-600"></i>
               <span>バックアップファイル (.json) を選んで復元</span>
               <input id="restore-file-input" type="file" accept=".json,application/json" onchange="handleRestoreFile(event)" class="hidden" />
@@ -782,7 +1040,7 @@
           <div class="space-y-1.5">
             <label class="font-bold text-slate-600 block">またはコピーしたバックアップJSONを貼り付け</label>
             <textarea id="restore-json-input" rows="3" placeholder='{"format":"wh_studio_backup_v1", ...}'
-              class="w-full p-2.5 rounded-xl border border-slate-300 font-mono text-[11px] focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+              class="w-full p-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 font-mono text-[11px] focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
             <button onclick="handleRestoreFromTextarea()" class="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs transition active:scale-95">
               貼り付けたJSONから復元を実行
             </button>
@@ -791,7 +1049,7 @@
 
         <!-- Reset Danger Zone -->
         <div class="pt-3 border-t border-slate-200">
-          <button onclick="resetAllProgressOnly()" class="w-full py-2 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 font-bold text-[11px] transition">
+          <button onclick="resetAllProgressOnly()" class="w-full py-2 rounded-xl bg-rose-50 dark:bg-rose-950/50 hover:bg-rose-100 dark:hover:bg-rose-900/60 border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300 font-bold text-[11px] transition">
             <i class="fa-solid fa-trash-can mr-1"></i>演習記録（×/○/◎）のみ全リセット
           </button>
         </div>
@@ -930,7 +1188,7 @@
       memos: {},             // NEW in v2.3: { [id]: "user memo text" }
       config: { owner: '', repo: '', branch: 'main' },
       cacheMeta: null,
-      prefs: { autoNext: true },
+      prefs: { autoNext: true, theme: null, showLoader: true },
 
       // Filters
       presetFilter: 'ALL',   // NEW in v2.2: 'ALL'|'keio_econ'|'keio_law'|'designated'|'modern'|'premodern'
@@ -1189,11 +1447,18 @@
 
       try {
         const prefs = JSON.parse(localStorage.getItem(KEYS.PREFS) || 'null');
-        if (prefs && typeof prefs.autoNext === 'boolean') state.prefs.autoNext = prefs.autoNext;
+        if (prefs) {
+          if (typeof prefs.autoNext === 'boolean') state.prefs.autoNext = prefs.autoNext;
+          if (prefs.theme === 'dark' || prefs.theme === 'light') state.prefs.theme = prefs.theme;
+          if (typeof prefs.showLoader === 'boolean') state.prefs.showLoader = prefs.showLoader;
+        }
       } catch (e) {}
 
       const chkAuto = document.getElementById('chk-auto-next');
       if (chkAuto) chkAuto.checked = state.prefs.autoNext;
+      const chkLoader = document.getElementById('chk-medieval-loader');
+      if (chkLoader) chkLoader.checked = state.prefs.showLoader;
+      applyThemeUI();
 
       try {
         const cached = JSON.parse(localStorage.getItem(KEYS.CACHE) || 'null');
@@ -1457,8 +1722,8 @@
           btn.className = 'preset-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 text-white shrink-0 flex items-center gap-1.5 shadow-sm transition';
           if (badge) badge.className = 'preset-count text-[10px] px-1.5 py-0.5 rounded-full bg-white/25 text-white';
         } else {
-          btn.className = 'preset-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 shrink-0 flex items-center gap-1.5 transition';
-          if (badge) badge.className = 'preset-count text-[10px] px-1.5 py-0.5 rounded-full bg-slate-200 text-slate-600';
+          btn.className = 'preset-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 shrink-0 flex items-center gap-1.5 transition';
+          if (badge) badge.className = 'preset-count text-[10px] px-1.5 py-0.5 rounded-full bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300';
         }
       });
       renderQuestionList();
@@ -1489,6 +1754,15 @@
       document.getElementById('stat-due').textContent = due;
       document.getElementById('stat-mastered').textContent = mastered;
       document.getElementById('stat-todo').textContent = todo;
+      const dueBadge = document.getElementById('bnav-due-badge');
+      if (dueBadge) {
+        if (due > 0) {
+          dueBadge.textContent = due > 99 ? '99+' : due;
+          dueBadge.classList.remove('hidden');
+        } else {
+          dueBadge.classList.add('hidden');
+        }
+      }
     }
 
     function populateTagDropdown() {
@@ -1510,9 +1784,9 @@
       state.tierFilter = tier;
       document.querySelectorAll('.tier-btn').forEach(btn => {
         if (btn.dataset.tier === tier) {
-          btn.className = 'tier-btn px-3 py-1 rounded-full text-xs font-bold bg-navy-900 text-white shrink-0';
+          btn.className = 'tier-btn px-3 py-1 rounded-full text-xs font-bold bg-navy-900 dark:bg-blue-600 text-white shrink-0';
         } else {
-          btn.className = 'tier-btn px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 shrink-0';
+          btn.className = 'tier-btn px-3 py-1 rounded-full text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 shrink-0';
         }
       });
       renderQuestionList();
@@ -1578,11 +1852,11 @@
 
     function getStatusDisplay(qId) {
       const rec = state.progress[qId];
-      if (!rec) return { label: '未演習', cls: 'bg-slate-100 text-slate-500' };
+      if (!rec) return { label: '未演習', cls: 'bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400' };
       const due = isDueToday(qId);
-      if (rec.grade === 'x') return { label: due ? '× 要復習(今日)' : '× 要復習', cls: 'bg-rose-100 text-rose-700' };
-      if (rec.grade === 'o') return { label: due ? '○ 復習日' : '○ 再現OK', cls: due ? 'bg-amber-100 text-amber-800' : 'bg-blue-100 text-blue-700' };
-      return { label: due ? '◎ 復習日' : '◎ 完璧', cls: due ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-700' };
+      if (rec.grade === 'x') return { label: due ? '× 要復習(今日)' : '× 要復習', cls: 'bg-rose-100 dark:bg-rose-950/70 text-rose-700 dark:text-rose-300' };
+      if (rec.grade === 'o') return { label: due ? '○ 復習日' : '○ 再現OK', cls: due ? 'bg-amber-100 dark:bg-amber-950/70 text-amber-800 dark:text-amber-300' : 'bg-blue-100 dark:bg-blue-950/70 text-blue-700 dark:text-blue-300' };
+      return { label: due ? '◎ 復習日' : '◎ 完璧', cls: due ? 'bg-amber-100 dark:bg-amber-950/70 text-amber-800 dark:text-amber-300' : 'bg-emerald-100 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300' };
     }
 
     function renderQuestionList() {
@@ -1592,7 +1866,7 @@
 
       if (list.length === 0) {
         container.innerHTML = `
-          <div class="bg-white rounded-2xl p-8 border border-slate-200 text-center space-y-2">
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-8 border border-slate-200 dark:border-slate-800 text-center space-y-2">
             <i class="fa-regular fa-folder-open text-3xl text-slate-300"></i>
             <p class="text-sm font-bold text-slate-600">該当する問題がありません</p>
             <button onclick="quickFilter('all')" class="text-xs font-bold text-blue-600 hover:underline">フィルターをすべてリセット</button>
@@ -1608,12 +1882,12 @@
           ? '<span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-amber-100 text-amber-800"><i class="fa-solid fa-note-sticky mr-0.5"></i>メモ</span>'
           : '';
         const memoPreview = memoText
-          ? `<div class="mt-1.5 text-[11px] text-amber-800 bg-amber-50/80 border border-amber-200/70 rounded-lg px-2 py-1 truncate"><i class="fa-solid fa-note-sticky text-amber-500 mr-1"></i>${escapeHtml(memoText)}</div>`
+          ? `<div class="mt-1.5 text-[11px] text-amber-800 dark:text-amber-300 bg-amber-50/80 dark:bg-amber-950/40 border border-amber-200/70 dark:border-amber-800/60 rounded-lg px-2 py-1 truncate"><i class="fa-solid fa-note-sticky text-amber-500 mr-1"></i>${escapeHtml(memoText)}</div>`
           : '';
         const tagsHtml = q.tags.slice(0, 4).map(t => `<span class="text-[11px] text-slate-400">#${escapeHtml(t)}</span>`).join(' ');
         return `
           <button onclick="openQuestionFromList('${escapeHtml(q.id)}')"
-            class="w-full text-left bg-white hover:bg-slate-50 rounded-2xl p-3.5 sm:p-4 border border-slate-200 border-l-4 ${ts.border} shadow-sm transition active:scale-[0.99] block">
+            class="w-full text-left bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800/80 rounded-2xl p-3.5 sm:p-4 border border-slate-200 dark:border-slate-800 border-l-4 ${ts.border} shadow-sm transition active:scale-[0.99] block">
             <div class="flex items-center justify-between gap-2 mb-1.5">
               <div class="flex items-center gap-1.5">
                 <span class="px-2 py-0.5 rounded-md text-[11px] font-extrabold ${ts.badge}">${escapeHtml(q.tier)}</span>
@@ -1622,7 +1896,7 @@
               </div>
               <span class="px-2 py-0.5 rounded-md text-[11px] font-bold ${st.cls}">${st.label}</span>
             </div>
-            <div class="font-bold text-sm sm:text-base text-slate-900 leading-snug">${escapeHtml(q.title)}</div>
+            <div class="font-bold text-sm sm:text-base text-slate-900 dark:text-slate-100 leading-snug">${escapeHtml(q.title)}</div>
             <div class="mt-1.5 flex flex-wrap gap-1.5">${tagsHtml}</div>
             ${memoPreview}
           </button>`;
@@ -1706,7 +1980,7 @@
 
       document.getElementById('p-title').textContent = q.title;
       document.getElementById('p-tags').innerHTML = q.tags
-        .map(t => `<span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">#${escapeHtml(t)}</span>`).join('');
+        .map(t => `<span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">#${escapeHtml(t)}</span>`).join('');
       document.getElementById('p-prompt').textContent = q.prompt;
 
       // Reset Progressive Hints
@@ -1764,22 +2038,22 @@
 
       if (!hasBlue && !hasGreen) {
         btn.disabled = true;
-        btn.className = 'sm:col-span-2 py-3 px-3 rounded-xl bg-slate-100 border border-slate-200 text-slate-400 font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 cursor-not-allowed';
+        btn.className = 'sm:col-span-2 py-3 px-3 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-400 font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 cursor-not-allowed';
         lbl.textContent = 'ヒントなし';
         return;
       }
 
       if (state.hintStage === 0) {
         btn.disabled = false;
-        btn.className = 'sm:col-span-2 py-3 px-3 rounded-xl bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-700 font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition active:scale-[0.99]';
+        btn.className = 'sm:col-span-2 py-3 px-3 rounded-xl bg-blue-50 dark:bg-blue-950/50 hover:bg-blue-100 dark:hover:bg-blue-900/60 border border-blue-200 dark:border-blue-800 text-blue-700 dark:text-blue-300 font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition active:scale-[0.99]';
         lbl.textContent = 'ヒント1（青：因果）を見る';
       } else if (state.hintStage === 1 && hasGreen) {
         btn.disabled = false;
-        btn.className = 'sm:col-span-2 py-3 px-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-700 font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition active:scale-[0.99]';
+        btn.className = 'sm:col-span-2 py-3 px-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition active:scale-[0.99]';
         lbl.textContent = 'ヒント2（緑：対比）を見る';
       } else {
         btn.disabled = true;
-        btn.className = 'sm:col-span-2 py-3 px-3 rounded-xl bg-slate-100 border border-slate-200 text-slate-400 font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 cursor-not-allowed';
+        btn.className = 'sm:col-span-2 py-3 px-3 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-400 font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 cursor-not-allowed';
         lbl.textContent = '全ヒント開示済み';
       }
     }
@@ -1792,12 +2066,12 @@
       const panelWrite = document.getElementById('panel-write');
 
       if (mode === 'oral') {
-        tabOral.className = 'py-2 rounded-lg text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 bg-white text-blue-700 shadow-sm';
+        tabOral.className = 'py-2 rounded-lg text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 bg-white dark:bg-slate-700 text-blue-700 dark:text-blue-300 shadow-sm';
         tabWrite.className = 'py-2 rounded-lg text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 text-slate-500 hover:text-slate-700';
         panelOral.classList.remove('hidden');
         panelWrite.classList.add('hidden');
       } else {
-        tabWrite.className = 'py-2 rounded-lg text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 bg-white text-blue-700 shadow-sm';
+        tabWrite.className = 'py-2 rounded-lg text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 bg-white dark:bg-slate-700 text-blue-700 dark:text-blue-300 shadow-sm';
         tabOral.className = 'py-2 rounded-lg text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 text-slate-500 hover:text-slate-700';
         panelWrite.classList.remove('hidden');
         panelOral.classList.add('hidden');
@@ -2031,7 +2305,7 @@
         const fuzzyInfo = state.fuzzyMatchedMap.get(idx);
         const cls = checked
           ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm'
-          : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50';
+          : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700';
         const icon = checked ? 'fa-solid fa-check' : 'fa-regular fa-circle text-slate-300';
         const fuzzyTag = (checked && fuzzyInfo)
           ? `<span class="text-[9px] bg-white/25 px-1 rounded" title="${escapeHtml(fuzzyInfo)}">揺れOK</span>`
@@ -2240,6 +2514,7 @@
       } else {
         btn.innerHTML = '<i class="fa-solid fa-plus"></i><span class="hidden sm:inline">問題追加</span>';
       }
+      updateBottomNavActive(viewName);
     }
 
     function showListView() {
@@ -2308,10 +2583,10 @@
       document.getElementById('modal-panel-backup').classList.toggle('hidden', isGithub);
 
       document.getElementById('modal-tab-github').className = isGithub
-        ? 'py-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 bg-white text-blue-700 shadow-sm transition'
+        ? 'py-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 bg-white dark:bg-slate-700 text-blue-700 dark:text-blue-300 shadow-sm transition'
         : 'py-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 text-slate-500 hover:text-slate-700 transition';
       document.getElementById('modal-tab-backup').className = !isGithub
-        ? 'py-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 bg-white text-blue-700 shadow-sm transition'
+        ? 'py-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 bg-white dark:bg-slate-700 text-blue-700 dark:text-blue-300 shadow-sm transition'
         : 'py-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 text-slate-500 hover:text-slate-700 transition';
 
       if (!isGithub) refreshBackupSummary();
@@ -2509,11 +2784,159 @@
     }
 
     // =========================================================================
+    // 10.7. MEDIEVAL LOADER, DARK MODE & BOTTOM NAVIGATION (NEW in v2.4)
+    // =========================================================================
+    const MEDIEVAL_QUOTES = [
+      '因果の鎖を繋ぎ、論述の王座を射止めよ',
+      '鉄と血ではなく、因果（青）と対比（緑）で語れ',
+      '過去を制する者が、現在と未来の扉を開く',
+      '30秒の口頭再現が、本番240字の剣を研ぐ',
+      '歴史は繰り返さないが、韻を踏む'
+    ];
+    let loaderTimers = [];
+
+    function startMedievalLoader(forcePlay = false) {
+      const el = document.getElementById('medieval-loader');
+      if (!el) return;
+      if (!forcePlay && state.prefs.showLoader === false) {
+        el.classList.add('loader-hidden');
+        return;
+      }
+      loaderTimers.forEach(t => clearTimeout(t));
+      loaderTimers = [];
+
+      const quoteEl = document.getElementById('loader-quote');
+      const barEl = document.getElementById('loader-progress-bar');
+      const statusEl = document.getElementById('loader-status-text');
+      if (quoteEl) {
+        quoteEl.textContent = MEDIEVAL_QUOTES[Math.floor(Math.random() * MEDIEVAL_QUOTES.length)];
+      }
+      if (barEl) barEl.style.width = '18%';
+      if (statusEl) statusEl.textContent = 'UNROLLING SCROLLS...';
+
+      el.classList.remove('loader-hidden');
+
+      loaderTimers.push(setTimeout(() => {
+        if (barEl) barEl.style.width = '62%';
+        if (statusEl) statusEl.textContent = 'FORGING CHRONICLES...';
+      }, 420));
+
+      loaderTimers.push(setTimeout(() => {
+        if (barEl) barEl.style.width = '100%';
+        if (statusEl) statusEl.textContent = 'REALM READY';
+      }, 1150));
+
+      loaderTimers.push(setTimeout(() => {
+        dismissMedievalLoader();
+      }, 1750));
+    }
+
+    function dismissMedievalLoader() {
+      loaderTimers.forEach(t => clearTimeout(t));
+      loaderTimers = [];
+      const el = document.getElementById('medieval-loader');
+      if (el) el.classList.add('loader-hidden');
+    }
+
+    function replayMedievalLoader() {
+      closeSettingsModal();
+      startMedievalLoader(true);
+    }
+
+    function saveLoaderPref() {
+      const chk = document.getElementById('chk-medieval-loader');
+      state.prefs.showLoader = chk ? chk.checked : true;
+      localStorage.setItem(KEYS.PREFS, JSON.stringify(state.prefs));
+      showToast(state.prefs.showLoader ? '起動時の中世ロード演出をONにしました' : '起動時のロード演出をOFFにしました', 'info');
+    }
+
+    function applyThemeUI() {
+      const isDark = state.prefs.theme === 'dark' ||
+        (!state.prefs.theme && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+      document.documentElement.classList.toggle('dark', isDark);
+
+      const icon = document.getElementById('theme-icon');
+      if (icon) {
+        icon.className = isDark ? 'fa-solid fa-sun text-sm' : 'fa-solid fa-moon text-sm';
+      }
+      const modalBtn = document.getElementById('modal-theme-btn');
+      if (modalBtn) {
+        modalBtn.textContent = isDark ? '現在: ダーク（ライトへ）' : '現在: ライト（ダークへ）';
+      }
+      const metaTheme = document.querySelector('meta[name="theme-color"]');
+      if (metaTheme) metaTheme.setAttribute('content', isDark ? '#090d16' : '#0f172a');
+    }
+
+    function toggleDarkMode() {
+      const currentlyDark = document.documentElement.classList.contains('dark');
+      state.prefs.theme = currentlyDark ? 'light' : 'dark';
+      localStorage.setItem(KEYS.PREFS, JSON.stringify(state.prefs));
+      applyThemeUI();
+      showToast(state.prefs.theme === 'dark' ? 'ダークモードに切り替えました' : 'ライトモードに切り替えました', 'info');
+    }
+
+    function updateBottomNavActive(activeTab) {
+      const map = {
+        list: 'bnav-list',
+        practice: 'bnav-practice',
+        review: 'bnav-review',
+        creator: 'bnav-creator',
+        settings: 'bnav-settings'
+      };
+      document.querySelectorAll('.bnav-btn').forEach(btn => {
+        const isActive = btn.id === map[activeTab];
+        if (isActive) {
+          btn.classList.remove('text-slate-400', 'dark:text-slate-500', 'font-semibold');
+          btn.classList.add('text-blue-600', 'dark:text-blue-400', 'font-bold');
+        } else {
+          btn.classList.remove('text-blue-600', 'dark:text-blue-400', 'font-bold');
+          btn.classList.add('text-slate-400', 'dark:text-slate-500', 'font-semibold');
+        }
+      });
+    }
+
+    function handleBottomNav(tab) {
+      if (tab === 'list') {
+        showListView();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else if (tab === 'practice') {
+        if (state.currentQuestion && state.queue.length > 0) {
+          switchView('practice');
+        } else {
+          startContinuousSession(false);
+        }
+      } else if (tab === 'review') {
+        const dueList = state.allQuestions.filter(q => isDueToday(q.id));
+        const xList = state.allQuestions.filter(q => state.progress[q.id] && state.progress[q.id].grade === 'x');
+        if (dueList.length > 0) {
+          quickFilter('due');
+          updateBottomNavActive('review');
+          showToast(`今日復習すべき問題 ${dueList.length}問 を表示しました`, 'info');
+        } else if (xList.length > 0) {
+          quickFilter('x');
+          updateBottomNavActive('review');
+          showToast(`今日の復習は0問！要復習(×) ${xList.length}問 を表示しました`, 'info');
+        } else {
+          quickFilter('todo');
+          updateBottomNavActive('review');
+          showToast('今日の復習は完了！未演習の問題を表示しました', 'info');
+        }
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else if (tab === 'creator') {
+        switchView('creator');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else if (tab === 'settings') {
+        openSettingsModal('github');
+      }
+    }
+
+    // =========================================================================
     // 11. INITIALIZATION
     // =========================================================================
     window.addEventListener('DOMContentLoaded', () => {
       detectRepoConfig();
       loadLocalState();
+      startMedievalLoader(false);
       if (!state.cacheMeta) {
         syncFromGitHub(false);
       }
